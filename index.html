@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>揀科人生｜A11BLOOMS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F6FB;--card:#FFFFFF;--ink:#141A33;--muted:#5B6180;--line:#E1E5F0;
+  --primary:#3D5AFE;--on-primary:#FFFFFF;--err:#D92D5B;
+  --c-math:#2F6BFF;--c-mem:#7C4DFF;--c-art:#E8366F;--c-field:#0E9F4F;--c-team:#E07800;--c-hunt:#0898AE;
+  color-scheme:light;box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1222;--card:#171C33;--ink:#EEF1FF;--muted:#A0A6C8;--line:#262C4A;
+    --primary:#8794FF;--on-primary:#0E1222;--err:#FF7A9C;
+    --c-math:#6E9BFF;--c-mem:#B39AFF;--c-art:#FF7AA2;--c-field:#3DD68C;--c-team:#FFB547;--c-hunt:#4FD6E6;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1222;--card:#171C33;--ink:#EEF1FF;--muted:#A0A6C8;--line:#262C4A;
+  --primary:#8794FF;--on-primary:#0E1222;--err:#FF7A9C;
+  --c-math:#6E9BFF;--c-mem:#B39AFF;--c-art:#FF7AA2;--c-field:#3DD68C;--c-team:#FFB547;--c-hunt:#4FD6E6;
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans TC","PingFang HK","Microsoft JhengHei",system-ui,sans-serif;font-size:17px;line-height:1.7;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:520px;margin:0 auto;padding:22px 18px 56px}
+h1,h2,h3{font-family:"Noto Sans TC","PingFang HK",sans-serif;font-weight:900;letter-spacing:-.01em}
+.serif{font-family:"Noto Serif TC","Songti TC","PMingLiU",serif}
+h1{font-size:clamp(64px,20vw,96px);line-height:.98;margin:0;letter-spacing:-.04em}
+h2{font-size:26px;line-height:1.35;margin:0 0 14px}
+h3{font-size:19px;margin:26px 0 10px}
+p{margin:0 0 14px}
+.muted{color:var(--muted)}
+.small{font-size:14px;line-height:1.6}
+.center{text-align:center}
+button{font:inherit;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}
+button:active:not(:disabled){transform:scale(.98)}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:16px 18px;background:var(--primary);color:var(--on-primary);font-weight:700;font-size:18px}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn+.btn{margin-top:10px}
+:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+.choice{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:15px 16px;margin-bottom:10px;font-size:17px;line-height:1.5;transition:border-color .15s}
+.choice:hover{border-color:var(--primary)}
+.choice small{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 20px}
+.tog{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px;font-size:15px;text-align:left;line-height:1.4;font-weight:500}
+.tog{position:relative}
+.tog[aria-pressed="true"]{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 24%,var(--card));font-weight:700;padding-right:30px}
+.tog[aria-pressed="true"]::after{content:"✓";position:absolute;top:10px;right:11px;width:20px;height:20px;border-radius:50%;background:var(--primary);color:var(--on-primary);font-size:12px;line-height:20px;text-align:center;font-weight:900}
+.tog small{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:12px;font-weight:400;margin-top:3px}
+.tog small i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+input{width:100%;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:18px;padding:13px 14px;margin:4px 0 14px}
+input:focus{border-color:var(--primary);outline:none}
+textarea{width:100%;min-height:90px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;padding:12px 14px;margin:4px 0 16px;resize:vertical}
+/* 主頁：五個站嘅顏色就係呢個遊戲嘅記認 */
+.stripes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:22px 0 10px}
+.stripes span{height:10px;border-radius:5px;background:var(--c)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);margin-bottom:22px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.hero{display:none}
+.screen{animation:in .3s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.hud{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:10px 0 12px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.hud-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.age{font-weight:900;font-size:22px}
+.prog{height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-bottom:10px}
+.prog i{display:block;height:100%;background:var(--primary);transition:width .4s}
+.meters{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.meter{font-size:12px;color:var(--muted)}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:3px}
+.bar i{display:block;height:100%;border-radius:3px;transition:width .4s}
+.subs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.subs span{font-size:12px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.verse{background:var(--card);border-radius:18px;padding:20px 20px 16px;margin:16px 0 18px;border:1px solid var(--line)}
+.verse blockquote{margin:0 0 8px;font-family:"Noto Serif TC","Songti TC",serif;font-size:19px;line-height:1.9}
+.verse cite{font-style:normal;font-size:14px;color:var(--muted)}
+.outcome{background:var(--card);border-radius:16px;padding:16px;border:1px solid var(--line);margin:6px 0 18px}
+.station{display:inline-flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--c,var(--primary)) 14%,var(--card));color:var(--c,var(--primary));border-radius:999px;padding:4px 14px;font-weight:700;font-size:15px;margin-bottom:12px}
+.task{background:color-mix(in srgb,var(--c,var(--primary)) 7%,var(--card));border:2px solid var(--c,var(--primary));border-radius:22px;padding:26px 18px;text-align:center;margin:4px 0 18px}
+.task .big{font-weight:900;font-size:27px;line-height:1.4}
+.task .note{font-size:14px;color:var(--muted);margin-top:10px}
+.timer{font-weight:900;font-size:60px;text-align:center;line-height:1.1;margin:6px 0;font-variant-numeric:tabular-nums}
+.q{font-weight:900;font-size:46px;text-align:center;margin:10px 0;font-variant-numeric:tabular-nums}
+.seq{font-size:42px;text-align:center;letter-spacing:.15em;margin:16px 0}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 16px}
+.pad button{font-size:34px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 0}
+.pad button:disabled{opacity:.25}
+.score{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:6px 0 14px}
+.score button{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 0;font-size:20px;font-weight:700}
+.score button[aria-pressed="true"]{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 18%,var(--card))}
+.bigcode{font-weight:900;font-size:56px;letter-spacing:.14em;text-align:center;margin:6px 0 14px;padding:10px 0;border-radius:18px;background:var(--card);border:1.5px dashed var(--line);font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;margin:4px 0 18px}
+td{padding:10px 4px;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;font-weight:900;font-size:22px}
+.goalres{list-style:none;padding:0;margin:0 0 18px}
+.goalres li{padding:10px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+details{border:1.5px solid var(--line);border-radius:16px;padding:12px 16px;margin-top:24px;background:var(--card)}
+summary{font-weight:700;cursor:pointer}
+details ol,.qs{padding-left:20px;margin:10px 0 4px}
+details li,.qs li{margin-bottom:6px}
+.err{color:var(--err);font-size:15px;margin:-6px 0 12px}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 18px}
+.badge{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px 6px;text-align:center;font-size:13px;line-height:1.4;font-weight:700}
+.badge b{display:block;font-size:32px;line-height:1.2;margin-bottom:2px}
+.badge.on{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 10%,var(--card))}
+.badge.off{opacity:.3;filter:grayscale(1)}
+.badge.new{box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 40%,transparent)}
+.card{background:var(--card);border:1.5px dashed var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.card .bigcode{font-size:40px;margin:8px 0 0}
+@media (prefers-reduced-motion:reduce){.screen{animation:none}button:active:not(:disabled){transform:none}}
+</style>
+</head>
+<body>
+<main class="wrap" id="app"></main>
+<script>
+// ===== 設定（組長可改）=====
+const LEADER_PIN='102047';
+const ST={math:'📐 心算（手機）',mem:'🧠 記憶（手機）',art:'🎨 創作站',field:'🏃 操場站',team:'🤝 團隊站'};
+// 尋寶卡：印出嚟收埋喺學校，卡上嘅碼學生自己輸入
+const HUNT=[
+ {c:'3188',v:'你的話是我腳前的燈，是我路上的光。',r:'詩篇 119:105'},
+ {c:'7240',v:'耶和華說：我知道我向你們所懷的意念是賜平安的意念，不是降災禍的意念，要叫你們末後有指望。',r:'耶利米書 29:11'},
+ {c:'5316',v:'你要專心仰賴耶和華，不可倚靠自己的聰明，在你一切所行的事上都要認定他，他必指引你的路。',r:'箴言 3:5–6'},
+ {c:'8421',v:'我靠着那加給我力量的，凡事都能做。',r:'腓立比書 4:13'},
+ {c:'2659',v:'但那等候耶和華的必從新得力。他們必如鷹展翅上騰；他們奔跑卻不困倦，行走卻不疲乏。',r:'以賽亞書 40:31'}
+];
+
+// ===== 選修科（簡化）；t = 現實任務類型 =====
+const SUB=[
+ {k:'phy',n:'物理',t:'math'},{k:'chem',n:'化學',t:'math'},{k:'bio',n:'生物',t:'mem'},
+ {k:'m1',n:'數學延伸 M1/M2',t:'math'},{k:'ict',n:'資訊及通訊科技',t:'math'},{k:'econ',n:'經濟',t:'math'},
+ {k:'bafs',n:'企會財',t:'math'},{k:'geog',n:'地理',t:'mem'},{k:'hist',n:'歷史',t:'mem'},
+ {k:'chist',n:'中國歷史',t:'mem'},{k:'clit',n:'中國文學',t:'mem'},{k:'ers',n:'倫理與宗教',t:'mem'},
+ {k:'hmsc',n:'健康管理與社會關懷',t:'mem'},{k:'thm',n:'旅遊與款待',t:'mem'},{k:'va',n:'視覺藝術',t:'draw'},
+ {k:'dat',n:'設計與應用科技',t:'draw'},{k:'pe',n:'體育',t:'run'},{k:'music',n:'音樂',t:'perform'},
+ {k:'elit',n:'英國文學',t:'mem'},{k:'tl',n:'科技與生活',t:'draw'},{k:'csci',n:'組合科學',t:'math'},
+ {k:'apl',n:'應用學習（ApL）',t:'draw'},{k:'lang',n:'其他語言（日文、法文等）',t:'mem'}
+];
+const TST={math:'math',mem:'mem',draw:'art',perform:'art',run:'field'};
+const OTYPES=[['math','計數類'],['mem','記憶類'],['draw','創作類'],['run','體能類']];
+const REASONS=['興趣','將來搵工','成績好','朋友都揀','屋企人想','未諗過'];
+const GOALS=[
+ {k:'uni',n:'讀大學',ok:S=>S.path&&S.path.uni},
+ {k:'money',n:'高人工',ok:S=>S.m.r>=70},
+ {k:'love',n:'做自己鍾意嘅嘢',ok:S=>S.flags.love},
+ {k:'friends',n:'有好朋友',ok:S=>S.m.b>=70},
+ {k:'help',n:'幫到人',ok:S=>S.helped>=1},
+ {k:'health',n:'身體健康',ok:S=>S.m.h>=65},
+ {k:'faith',n:'有信仰生活',ok:S=>S.flags.fel},
+ {k:'peace',n:'心入面有平安',ok:S=>S.m.p>=75},
+ {k:'top',n:'DSE 考到 5* 或以上',ok:S=>!!S.grades&&Object.values(S.grades).some(g=>g>=6)},
+ {k:'proud',n:'屋企人以我為傲',ok:S=>(S.path&&S.path.uni)||S.m.r>=60},
+ {k:'family',n:'成家立室',ok:S=>S.flags.family},
+ {k:'abroad',n:'去外國生活',ok:S=>S.flags.abroad},
+ {k:'sporty',n:'運動叻',ok:S=>S.tk.some(t=>t.st==='field')&&S.tk.filter(t=>t.st==='field').every(t=>t.p>=.8)},
+ {k:'creative',n:'有創意',ok:S=>S.tk.some(t=>t.st==='art'&&t.p>=.8)}
+];
+const GL=['','1','2','3','4','5','5*','5**'];
+const lvl=s=>s<20?1:s<35?2:s<50?3:s<65?4:s<78?5:s<90?6:7;
+const PATHS=[
+ {n:'醫科',uni:1,job:'醫生',r:35,link:['chem','bio'],req:g=>g('chem')>=6&&g('bio')>=6},
+ {n:'護理',uni:1,job:'護士',r:22,link:['bio','chem','hmsc'],req:g=>g('bio')>=3||g('chem')>=3||g('hmsc')>=4},
+ {n:'工程',uni:1,job:'工程師',r:22,link:['phy','m1','dat'],req:g=>g('phy')>=4||g('m1')>=4},
+ {n:'電腦科學',uni:1,job:'程式員',r:25,link:['ict','m1'],req:g=>g('ict')>=4||g('m1')>=4},
+ {n:'商科／會計',uni:1,job:'會計師',r:25,link:['bafs','econ'],req:(g,b)=>g('bafs')>=4||g('econ')>=4||b>=5},
+ {n:'法律',uni:1,job:'律師',r:30,link:['hist','chist','clit','ers','econ','elit'],req:(g,b,a)=>b>=6&&a>=5},
+ {n:'社工／心理',uni:1,job:'社工',r:12,link:['ers','hmsc','hist','bio'],req:(g,b)=>b>=3},
+ {n:'教育',uni:1,job:'老師',r:18,link:'*',req:(g,b)=>b>=4},
+ {n:'設計／藝術',uni:1,job:'設計師',r:12,link:['va','dat','music','tl','apl'],req:g=>g('va')>=3||g('dat')>=3||g('music')>=3},
+ {n:'運動科學',uni:1,job:'體育教練',r:12,link:['pe','bio','hmsc'],req:g=>g('pe')>=3},
+ {n:'酒店及旅遊',uni:1,job:'酒店管理',r:14,link:['thm','geog','tl','lang'],req:(g,b)=>g('thm')>=3||b>=4},
+ {n:'文史哲／宗教',uni:1,job:'編輯／研究',r:10,link:['hist','chist','clit','ers','geog','elit','lang'],req:g=>['hist','chist','clit','ers','geog','elit','lang'].some(k=>g(k)>=4)},
+ {n:'IVE／副學士',uni:0,job:'技術員',r:12,link:'*',req:()=>true},
+ {n:'出嚟做嘢',uni:0,job:'零售／飲食',r:8,link:[],req:()=>true}
+];
+// 聖經：和合本
+const V={
+ gift:{t:'按我們所得的恩賜，各有不同。',c:'羅馬書 12:6（和合本）',q:'你覺得神畀咗你啲咩恩賜？你揀科嗰陣，有冇諗過呢樣？'},
+ dse:{t:'人心籌算自己的道路；惟耶和華指引他的腳步。',c:'箴言 16:9（和合本）',q:'放榜同出路，同你預期一唔一樣？你點睇「人計劃，神指引」？'},
+ r30:{t:'無論做甚麼，都要從心裏做，像是給主做的，不是給人做的。',c:'歌羅西書 3:23（和合本）',q:'30歲嘅你做緊嘅嘢，係「做給人」定「做給主」？分別喺邊？'},
+ end:{t:'你們要先求他的國和他的義，這些東西都要加給你們了。',c:'馬太福音 6:33（和合本）'}
+};
+// 成就
+const BADGES=[
+ {k:'start',i:'⭐',n:'第一步',ok:()=>true},
+ {k:'run',i:'🏃',n:'跑手',ok:S=>S.tk.some(t=>t.st==='field')&&S.tk.filter(t=>t.st==='field').every(t=>t.p>=.6)},
+ {k:'math',i:'🧠',n:'心算王',ok:S=>S.tk.some(t=>t.st==='math'&&t.p===1)},
+ {k:'mem',i:'🐘',n:'記憶大師',ok:S=>S.tk.some(t=>t.st==='mem'&&t.p===1)},
+ {k:'art',i:'🎨',n:'創作人',ok:S=>S.tk.some(t=>t.st==='art'&&t.p===1)},
+ {k:'team',i:'🤝',n:'好隊友',ok:S=>S.helped>=1||S.tk.some(t=>t.st==='team'&&t.p>=.8)},
+ {k:'hunt',i:'🗺️',n:'尋寶者',ok:S=>S.hunt},
+ {k:'top',i:'📚',n:'學霸',ok:S=>S.grades&&Object.values(S.grades).includes(7)},
+ {k:'brave',i:'🔄',n:'勇氣',ok:S=>!!S.dropped},
+ {k:'heart',i:'❤️',n:'跟住心走',ok:S=>S.flags.love},
+ {k:'walk',i:'🙏',n:'同行者',ok:S=>S.flags.fel},
+ {k:'goal',i:'🎯',n:'理想達成',ok:S=>S.goals.every(k=>GOALS.find(g=>g.k===k).ok(S))}
+];
+
+// ===== 工具 =====
+const app=document.getElementById('app');
+const R=Math.random, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const pad4=n=>String(n).padStart(4,'0');
+// 導師解鎖碼：由任務碼＋評分（0 = 只確認）推算；唔同評分一定出唔同碼
+const unlockCode=(ch,sc)=>pad4(((+ch*9973+sc*7919+4241)*31)%10000);
+let S,timers=[],leaderOK=false;
+const clearTimers=()=>{timers.forEach(clearInterval);timers=[]};
+function show(html){clearTimers();app.innerHTML=`<div class="screen">${html}</div>`;window.scrollTo(0,0)}
+function apply(fx){for(const k in fx){if(k in S.m)S.m[k]=clamp(S.m[k]+fx[k],0,100);else S.flags[k]=fx[k]}}
+const addAll=n=>S.subs.forEach(s=>s.score+=n);
+function hud(){
+  const M=[['健康','h','--c-art'],['關係','b','--c-field'],['錢','r','--c-team'],['平安','p','--c-mem']];
+  const pct=Math.round(Math.max(0,S.i+1)/STEPS().length*100);
+  return `<div class="hud"><div class="prog" aria-hidden="true"><i style="width:${pct}%"></i></div><div class="hud-top"><span class="age">${S.label}</span><span class="small muted">${esc(S.name)}</span></div>
+  <div class="meters">${M.map(([n,k,c])=>`<div class="meter">${n}<div class="bar"><i style="width:${S.m[k]}%;background:var(${c})"></i></div></div>`).join('')}</div>
+  ${S.subs.length?`<div class="subs">${S.subs.map(s=>`<span>${s.n}${S.grades?' '+GL[S.grades[s.k]]:''}</span>`).join('')}</div>`:''}</div>`;
+}
+
+// ===== 主頁 =====
+function home(){
+  const lives=store.get('a11-subject-lives',[]), got=store.get('a11-badges',[]);
+  show(`<h1>揀科<br>人生</h1>
+  <p style="font-size:18px;font-weight:700;margin:14px 0 0">A11BLOOMS 中三揀科週會</p>
+  <div class="stripes">${Object.keys(ST).map(k=>`<span style="--c:var(--c-${k})"></span>`).join('')}</div>
+  <div class="legend">${Object.keys(ST).map(k=>`<span style="--c:var(--c-${k})"><i></i>${ST[k].slice(ST[k].indexOf(' ')+1)}</span>`).join('')}</div>
+  <p class="muted">揀你嘅選修科，快轉到30歲。心算同記憶喺自己手機完成；實體任務就要跑去搵站長導師，由導師解鎖先可以行下一步。</p>
+  <button class="btn" id="go" style="margin-top:18px">開始</button>
+  ${got.length?`<p class="small muted" style="margin:18px 0 0">你嘅成就簿：${BADGES.filter(b=>got.includes(b.k)).map(b=>b.i).join(' ')}（${got.length}/${BADGES.length}）</p>`:''}
+  ${lives.length?`<p class="small muted" style="margin:6px 0 0">你玩過：${lives.slice(-3).map(l=>esc(l)).join('；')}</p>`:''}
+  <details><summary>組長流程（2小時）</summary>
+   <p class="small" style="margin:10px 0 4px"><b>站點（每站一位導師）</b></p>
+   <ol class="small">
+    <li>${ST.art}：預備紙筆，畫畫或表演</li>
+    <li>${ST.field}：操場，跑圈、掌上壓、平板支撐</li>
+    <li>${ST.team}：二人三足（預備毛巾或繩）、欣賞團友、幫人</li>
+   </ol>
+   <p class="small" style="margin:10px 0 4px"><b>時間表</b></p>
+   <ol class="small">
+    <li>0:00 破冰、唱詩、講解站點（20分鐘）</li>
+    <li>0:20 開場：「你理想人生係點？揀科最擔心咩？」（10分鐘）</li>
+    <li>0:30 遊戲：照自己真心想揀嘅科玩（50分鐘）</li>
+    <li>1:20 分組分享，用結尾問題（20分鐘）</li>
+    <li>1:40 信息：羅馬書12:6、歌羅西書3:23（10分鐘）</li>
+    <li>1:50 為大家揀科互相代禱（10分鐘）</li>
+   </ol>
+   <p class="small muted">開始前：喺組長模式睇「尋寶卡」，截圖印出嚟，收埋喺學校唔同地方。</p>
+   <button class="btn ghost" id="leader" style="margin-top:6px">組長模式</button>
+  </details>
+  <p class="small muted" style="margin-top:22px">遊戲經過簡化。實際科目組合、大學入學要求，以學校同 JUPAS 資料為準，記得同班主任或升學輔導老師傾。</p>`);
+  $('go').onclick=setup;$('leader').onclick=leader;
+}
+
+// ===== 組長模式 =====
+function leader(){
+  let okPin=leaderOK;try{okPin=okPin||sessionStorage.getItem('a11-leader')==='1'}catch{}
+  if(!okPin){
+    show(`<h2>組長模式</h2><label for="pin" class="small muted">密碼</label>
+     <input id="pin" type="password" autocomplete="off"><p class="err" id="pe" hidden>密碼唔啱</p>
+     <button class="btn" id="go">進入</button><button class="btn ghost" id="back">返主頁</button>`);
+    $('back').onclick=home;
+    $('go').onclick=()=>{if($('pin').value===LEADER_PIN){leaderOK=true;try{sessionStorage.setItem('a11-leader','1')}catch{}leader()}else $('pe').hidden=false};
+    return;
+  }
+  show(`<h2>導師解鎖</h2>
+   <p class="small muted">輸入學生手機上嘅任務碼，揀評分，然後親手喺學生部機輸入解鎖碼。</p>
+   <label for="tc" class="small muted">任務碼</label>
+   <input id="tc" inputmode="numeric" maxlength="4" autocomplete="off">
+   <p class="small muted" style="margin:0">心算、記憶任務㩒「確認」；其他任務按表現評 1–5 分</p>
+   <div class="score" style="grid-template-columns:repeat(6,1fr)">
+    <button data-s="0">✓</button>${[1,2,3,4,5].map(n=>`<button data-s="${n}">${n}</button>`).join('')}</div>
+   <div id="uc"></div>
+   <button class="btn ghost" id="cards">尋寶卡</button><button class="btn ghost" id="back">返主頁</button>`);
+  app.querySelectorAll('.score button').forEach(b=>b.onclick=()=>{
+    const c=$('tc').value.trim();
+    if(!/^\d{4}$/.test(c)){$('uc').innerHTML='<p class="err" style="margin:4px 0 12px">任務碼要係4位數字</p>';return}
+    const s=+b.dataset.s;
+    $('uc').innerHTML=`<p class="small muted center" style="margin:6px 0 0">解鎖碼（${s?s+'分':'確認'}）</p><div class="bigcode">${unlockCode(c,s)}</div>`;
+  });
+  $('back').onclick=home;
+  $('cards').onclick=()=>{
+    show(`<h2>尋寶卡</h2><p class="small muted">截圖或者抄落卡紙，收埋喺學校唔同地方。學生搵到就輸入卡上嘅碼。</p>
+     ${HUNT.map(h=>`<div class="card"><div class="serif">${h.v}</div><div class="small muted">${h.r}（和合本）</div><div class="bigcode">${h.c}</div></div>`).join('')}
+     <button class="btn ghost" id="back">返導師解鎖</button>`);
+    $('back').onclick=leader;
+  };
+}
+
+// ===== 1. 理想人生 =====
+function setup(){
+  const sel=new Set();
+  show(`<h2>30歲嘅你，理想人生係點？</h2>
+  <label for="nm" class="small muted">你個名</label>
+  <input id="nm" maxlength="12" autocomplete="off" value="${esc(store.get('a11-name',''))}">
+  <p class="small muted" style="margin:0">揀3樣你最想擁有嘅（<span id="cnt">0</span>/3）：</p>
+  <div class="grid">${GOALS.map(g=>`<button class="tog" aria-pressed="false" data-k="${g.k}">${g.n}</button>`).join('')}</div>
+  <button class="btn" id="go" disabled>下一步</button>`);
+  app.querySelectorAll('.tog').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.k;if(sel.has(k))sel.delete(k);else if(sel.size<3)sel.add(k);
+    app.querySelectorAll('.tog').forEach(x=>x.setAttribute('aria-pressed',sel.has(x.dataset.k)));
+    $('go').disabled=sel.size!==3;$('cnt').textContent=sel.size;
+  });
+  $('go').onclick=()=>{
+    const nm=$('nm').value.trim()||'無名氏';store.set('a11-name',nm);
+    S={name:nm,goals:[...sel],subs:[],m:{h:70,b:60,r:30,p:60},flags:{},helped:0,tuition:0,label:'中三',notes:[],tk:[],hunt:null,i:-1};
+    next();
+  };
+}
+
+// ===== 流程 =====
+const STEPS=()=>[
+ ()=>reflect('gift'), choose, ()=>reasons(0), intro4,
+ ()=>subjEvent(0,'中四'), ev4, ()=>groupEvent('field','中四'),
+ ()=>subjEvent(1,'中五'), ev5, ()=>groupEvent('team','中五'),
+ ()=>subjEvent(2,'中六'), ()=>groupEvent('hunt','中六'), ev6,
+ dse, path, ()=>reflect('dse'), job, workTask, ev25, ev27, task28, ev28, ()=>reflect('r30'), end
+];
+const next=()=>STEPS()[++S.i]();
+
+function reflect(k){
+  const v=V[k];
+  show(`${hud()}<p class="muted small">停一停，諗一諗</p>
+   <div class="verse"><blockquote>${v.t}</blockquote><cite>${v.c}</cite></div>
+   <p class="serif" style="font-size:20px">${v.q}</p>
+   <label for="note" class="small muted">寫低你嘅諗法（只留喺你部手機，可以留空）</label>
+   <textarea id="note"></textarea><button class="btn" id="n">繼續</button>`);
+  $('n').onclick=()=>{const t=$('note').value.trim();if(t)S.notes.push({l:S.label,t});next()};
+}
+
+// ===== 2. 揀科 =====
+function choose(){
+  const sel=new Set();
+  show(`${hud()}<h2>揀你5月真係諗緊揀嘅科</h2>
+  <p class="muted small">揀2或3科。3科功課多啲、出路多啲；2科輕鬆啲，可以專心讀好。下面寫住讀呢科要去邊個站做任務。</p>
+  <div class="grid">${SUB.map(s=>`<button class="tog" aria-pressed="false" data-k="${s.k}">${s.n}<small style="--c:var(--c-${TST[s.t]})"><i></i>${ST[TST[s.t]]}</small></button>`).join('')}
+   <button class="tog" aria-pressed="false" data-k="other">＋ 其他<small>表入面冇，自己填</small></button></div>
+  <div id="oth" hidden>
+   <label for="on" class="small muted">科目名稱</label>
+   <input id="on" maxlength="16" autocomplete="off">
+   <p class="small muted" style="margin:0">呢科比較似邊類？（決定去邊個站）</p>
+   <div class="grid" style="margin-top:8px">${OTYPES.map(([t,n])=>`<button class="tog ot" aria-pressed="false" data-t="${t}">${n}<small style="--c:var(--c-${TST[t]})"><i></i>${ST[TST[t]]}</small></button>`).join('')}</div>
+  </div>
+  <button class="btn" id="go" disabled>確定</button>`);
+  let ot='';
+  const check=()=>{const okOther=!sel.has('other')||($('on').value.trim()&&ot);$('go').disabled=sel.size<2||!okOther};
+  app.querySelectorAll('.tog:not(.ot)').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.k;if(sel.has(k))sel.delete(k);else if(sel.size<3)sel.add(k);
+    app.querySelectorAll('.tog:not(.ot)').forEach(x=>x.setAttribute('aria-pressed',sel.has(x.dataset.k)));
+    $('oth').hidden=!sel.has('other');if(k==='other'&&sel.has(k))$('on').focus();
+    check();
+  });
+  app.querySelectorAll('.ot').forEach(b=>b.onclick=()=>{ot=b.dataset.t;app.querySelectorAll('.ot').forEach(x=>x.setAttribute('aria-pressed',x===b));check()});
+  $('on').oninput=check;
+  $('go').onclick=()=>{
+    S.subs=SUB.filter(s=>sel.has(s.k)).map(s=>({...s,score:45,reason:''}));
+    if(sel.has('other'))S.subs.push({k:'other',n:esc($('on').value.trim()),t:ot,score:45,reason:''});
+    S.real=S.subs.map(s=>s.n);next();
+  };
+}
+// 過渡：解釋高中三年點玩
+function intro4(){
+  S.label='中四開學';
+  const phone=t=>t==='math'||t==='mem';
+  show(`${hud()}<h2>中四開學喇！</h2>
+   <p>接住落嚟三年，你會遇到唔同事情：測驗、交作品、陸運會、模擬試…… <b>遇到嗰陣先要做任務</b>。認真應戰會令成績上升，求其就會跌。</p>
+   <h3>你嘅科目</h3>
+   ${S.subs.map(s=>`<div class="outcome" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;padding:12px 14px">
+     <b>${s.n}</b><span class="station" style="--c:var(--c-${TST[s.t]});margin:0">${ST[TST[s.t]]}</span></div>`).join('')}
+   <h3>點玩</h3>
+   <ul class="qs" style="margin-bottom:18px">
+    <li><b>手機任務</b>（心算、記憶）：自己做，App 自動計分</li>
+    <li><b>實體任務</b>：跑去對應嘅站搵站長，做完由站長評分同解鎖</li>
+    <li>有啲活動可以揀參加或者唔參加，例如陸運會、二人三足、尋寶</li>
+    <li>其他人生選擇喺手機揀就得，會影響成績同生活</li>
+   </ul>
+   ${S.subs.some(s=>!phone(s.t))?'':'<p class="small muted">你嘅科全部都係手機任務，但陸運會、二人三足呢啲活動要跑去搵站長。</p>'}
+   <button class="btn" id="n">開學！</button>`);
+  $('n').onclick=next;
+}
+function reasons(i){
+  const s=S.subs[i];
+  show(`${hud()}<h2>你點解揀${s.n}？</h2>${REASONS.map(r=>`<button class="choice" data-r="${r}">${r}</button>`).join('')}`);
+  app.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
+    s.reason=b.dataset.r;
+    if(s.reason==='興趣')s.score+=8;if(s.reason==='成績好')s.score+=6;if(s.reason==='朋友都揀')apply({b:5});
+    i+1<S.subs.length?reasons(i+1):next();
+  });
+}
+
+// ===== 3. 高中：每科一個站＋每年一個全體任務 =====
+// 科目事件：遇到事先做任務；可以揀唔理，但會扣分
+const SEV={
+ math:['{n}第一次測驗，老師即場考心算。','{n}要交實驗報告，啲數據要計清楚。','{n}模擬試，限時作答。'],
+ mem:['{n}第一次測驗，要記好多資料。','{n}考試範圍好闊，重點要記熟。','{n}模擬試，要記嘅嘢多到爆。'],
+ draw:['{n}要交第一份作品，限時完成。','{n}要準備 SBA 作品集。','{n}模擬試，即場創作。'],
+ perform:['{n}要喺全班面前表演。','{n}要準備演奏考試。','{n}模擬試，即場表演。'],
+ run:['{n}術科考試：跑圈加掌上壓。','{n}要考體適能。','{n}模擬試，術科部分。']
+};
+function subjEvent(yi,label){
+  S.label=label;
+  const sub=S.subs[yi]||S.subs[Math.floor(R()*S.subs.length)];
+  const txt=SEV[sub.t][Math.min(yi,2)].replace('{n}',sub.n);
+  show(`${hud()}<span class="station" style="--c:var(--c-${TST[sub.t]})">${sub.n}</span>
+   <p class="serif" style="font-size:21px;line-height:1.7">${txt}</p>
+   <button class="choice" id="a">認真應戰<small>${ST[TST[sub.t]]}｜做任務，表現決定${sub.n}成績</small></button>
+   <button class="choice" id="b">求其算數<small>唔使做任務，但${sub.n}成績會跌</small></button>`);
+  $('a').onclick=()=>doTask(sub.t,`${label}・${sub.n}`,perf=>{
+    const d=Math.round(35*perf)-5;sub.score+=d;
+    show(`${hud()}<h2>${perf>=.8?'表現好好！':perf>=.5?'過關':'有啲吃力'}</h2>
+     <div class="outcome">${sub.n}成績 ${d>=0?'+'+d:d}</div><button class="btn" id="n">繼續</button>`);
+    $('n').onclick=next;
+  });
+  $('b').onclick=()=>{sub.score-=8;
+    show(`${hud()}<div class="outcome">你冇點準備，${sub.n}成績跌咗。</div><button class="btn" id="n">繼續</button>`);$('n').onclick=next};
+}
+// 全體事件：可以參加或者唔參加
+function groupEvent(kind,label){
+  S.label=label;
+  const E={
+   field:{t:'陸運會班際接力缺人，班長問你可唔可以頂上。',yes:'參加，去跑',no:'唔參加'},
+   team:{t:'班際活動日有二人三足比賽，有個同學搵你一齊。',yes:'答應佢',no:'推咗佢'},
+   hunt:{t:'DSE 前你好迷惘。聽講學校某處，有人收埋咗鼓勵卡。',yes:'去搵',no:'算啦，返去溫書'}
+  }[kind];
+  show(`${hud()}<p class="serif" style="font-size:21px;line-height:1.7">${E.t}</p>
+   <button class="choice" id="a">${E.yes}<small>${kind==='hunt'?'🗺️ 尋寶，自己手機輸入卡上嘅碼':ST[kind]+'｜要搵站長解鎖'}</small></button>
+   <button class="choice" id="b">${E.no}</button>`);
+  $('a').onclick=()=>{
+    if(kind==='hunt')return hunt(next);
+    if(kind==='field')return station('field','跑一個操場圈','跑完畀站長評分',`${label}・陸運會`,p=>{apply({h:Math.round(15*p)+3,b:5});next()});
+    station('team','同一個團友玩二人三足，由起點去到終點','兩個人一齊搵站長',`${label}・二人三足`,p=>{apply({b:Math.round(15*p)+3});next()});
+  };
+  $('b').onclick=()=>{apply(kind==='hunt'?{}:{b:-5});
+    show(`${hud()}<div class="outcome">${kind==='hunt'?'你留喺課室繼續溫書。':'你冇參加，之後聽到大家講得好開心。'}</div><button class="btn" id="n">繼續</button>`);$('n').onclick=next};
+}
+const DRAW=['一隻貓','你理想中嘅屋企','30歲嘅自己','一部未來交通工具','你最鍾意嘅食物','你嘅團契'];
+function doTask(t,title,cb){
+  if(t==='math')return goTo('math',title,'45秒內答5條心算',()=>mathTask(title,cb));
+  if(t==='mem')return goTo('mem',title,'記住5個圖案嘅次序',()=>memTask(title,cb));
+  if(t==='draw')return station('art',`30秒內喺紙上畫「${DRAW[Math.floor(R()*DRAW.length)]}」`,'畫完畀站長評分',title,cb,30);
+  if(t==='perform')return station('art','拍一段8拍節奏，或者唱兩句詩歌','表演畀站長睇',title,cb);
+  if(t==='run')return station('field','跑一個操場圈，再做10下掌上壓（可以跪住做）','站長睇住你做',title,cb);
+}
+// App 自動計分嘅任務：先去站，喺導師面前開始
+function goTo(st,title,desc,start){
+  show(`${hud()}<p class="small muted">${title}</p><span class="station" style="--c:var(--c-${st})">${ST[st]}</span>
+   <div class="task" style="--c:var(--c-${st})"><div class="big">${desc}</div><div class="note">喺自己手機完成，唔使搵導師</div></div>
+   <button class="btn" id="go">準備好，開始</button>`);
+  $('go').onclick=start;
+}
+// 手機任務：App 自動計分，唔使解鎖
+function selfDone(st,title,text,perf,cb){
+  S.tk.push({st,p:perf});
+  show(`${hud()}<p class="small muted">${title}</p><h2>完成！</h2><div class="outcome"><b>${text}</b></div><button class="btn" id="n">繼續</button>`);
+  $('n').onclick=()=>cb(perf);
+}
+// 導師評分嘅實體任務
+function station(st,desc,hint,title,cb,secs){
+  show(`${hud()}<p class="small muted">${title}</p><span class="station" style="--c:var(--c-${st})">${ST[st]}</span>
+   <div class="task" style="--c:var(--c-${st})"><div class="big">${desc}</div>${hint?`<div class="note">${hint}</div>`:''}</div>
+   ${secs?`<div class="timer" id="tm" aria-live="polite">${secs}</div><button class="btn ghost" id="st">開始計時</button>`:''}
+   <button class="btn" id="done" ${secs?'hidden':''}>做完，搵導師解鎖</button>`);
+  if(secs)$('st').onclick=()=>{$('st').disabled=true;let t=secs;
+    timers.push(setInterval(()=>{t--;$('tm').textContent=t>0?t:'夠鐘！';if(t<=0){clearTimers();$('st').hidden=true;$('done').hidden=false}},1000))};
+  $('done').onclick=()=>unlock(st,title,'',true,cb);
+}
+// 導師解鎖：任務碼 → 導師手機出解鎖碼 → 導師親手輸入
+function unlock(st,title,appText,scored,cb,appPerf){
+  const ch=pad4(Math.floor(R()*10000));
+  show(`${hud()}<p class="small muted">${title}</p><span class="station" style="--c:var(--c-${st})">${ST[st]}</span>
+   ${appText?`<div class="outcome"><b>${appText}</b></div>`:''}
+   <p class="center" style="margin:0">畀導師睇你嘅任務碼</p>
+   <div class="bigcode">${ch}</div>
+   <label for="uk" class="small muted">導師輸入解鎖碼</label>
+   <input id="uk" inputmode="numeric" maxlength="4" autocomplete="off">
+   <p class="err" id="ue" hidden>解鎖碼唔啱，請導師再試</p>
+   <button class="btn" id="go">解鎖</button>`);
+  $('go').onclick=()=>{
+    const v=$('uk').value.trim();
+    const sc=[0,1,2,3,4,5].find(s=>unlockCode(ch,s)===v);
+    if(sc===undefined){$('ue').hidden=false;return}
+    const p=scored?(sc?sc/5:.6):appPerf;
+    S.tk.push({st,p});
+    show(`${hud()}<h2>解鎖成功</h2><div class="outcome">${scored?(sc?`導師畀咗你 <b>${sc}/5</b> 分`:'導師確認咗你完成'):appText}</div><button class="btn" id="n">繼續</button>`);
+    $('n').onclick=()=>cb(p);
+  };
+}
+function mathTask(title,cb){
+  const qs=Array.from({length:5},()=>{
+    const op=['+','−','×'][Math.floor(R()*3)];let a,b;
+    if(op==='×'){a=3+Math.floor(R()*9);b=3+Math.floor(R()*9)}else{a=12+Math.floor(R()*80);b=5+Math.floor(R()*40);if(op==='−'&&b>a)[a,b]=[b,a]}
+    return {t:`${a} ${op} ${b}`,ans:op==='+'?a+b:op==='−'?a-b:a*b};
+  });
+  let i=0,right=0,t=45,over=false;
+  show(`${hud()}<div class="timer" id="tm" aria-live="polite">${t}</div>
+   <div class="q" id="q">${qs[0].t}</div>
+   <input id="ans" inputmode="numeric" autocomplete="off" aria-label="答案">
+   <button class="btn" id="sub">答</button><p class="small muted center" id="prog">第 1／5 題</p>`);
+  const fin=()=>{if(over)return;over=true;clearTimers();selfDone('math',title,`答啱 ${right}/5 題`,right/5,cb)};
+  const sub=()=>{const v=$('ans').value.trim();if(v==='')return;if(+v===qs[i].ans)right++;if(++i>=5)return fin();
+    $('q').textContent=qs[i].t;$('ans').value='';$('prog').textContent=`第 ${i+1}／5 題`;$('ans').focus()};
+  $('sub').onclick=sub;$('ans').onkeydown=e=>{if(e.key==='Enter')sub()};$('ans').focus();
+  timers.push(setInterval(()=>{t--;$('tm').textContent=t;if(t<=0)fin()},1000));
+}
+const EMO=['🍎','🚌','📖','⚽','🎧','🌙','🐱','✏️','☕','🌈','🔑','🎈'];
+function memTask(title,cb){
+  const seq=shuffle(EMO).slice(0,5), opts=shuffle([...seq,...shuffle(EMO.filter(e=>!seq.includes(e))).slice(0,3)]);
+  let t=6;
+  show(`${hud()}<p class="center muted">記住次序</p><div class="timer" id="tm">${t}</div><div class="seq">${seq.join(' ')}</div>`);
+  const recall=()=>{
+    const picked=[];
+    show(`${hud()}<p class="center muted">按次序㩒返出嚟</p><div class="seq" id="pk">＿ ＿ ＿ ＿ ＿</div>
+     <div class="pad">${opts.map((e,i)=>`<button data-i="${i}" aria-label="${e}">${e}</button>`).join('')}</div>`);
+    app.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>{
+      b.disabled=true;picked.push(opts[+b.dataset.i]);
+      $('pk').textContent=[...picked,...Array(5-picked.length).fill('＿')].join(' ');
+      if(picked.length===5){const ok=picked.filter((e,i)=>e===seq[i]).length;setTimeout(()=>selfDone('mem',title,`記啱 ${ok}/5 個位`,ok/5,cb),400)}
+    });
+  };
+  timers.push(setInterval(()=>{t--;$('tm').textContent=t;if(t<=0){clearTimers();recall()}},1000));
+}
+// 尋寶：搵到實體經文卡，輸入卡上嘅碼
+function hunt(cb){
+  show(`${hud()}<p class="small muted">${S.label}・全體任務</p><span class="station" style="--c:var(--c-hunt)">🗺️ 尋寶</span>
+   <div class="task" style="--c:var(--c-hunt)"><div class="big">喺學校搵一張收埋咗嘅經文卡</div><div class="note">輸入卡上面嘅4位數字</div></div>
+   <input id="hc" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="經文卡碼">
+   <p class="err" id="he" hidden>唔係呢個碼，再搵吓</p>
+   <button class="btn" id="go">確認</button>`);
+  $('go').onclick=()=>{
+    const h=HUNT.find(x=>x.c===$('hc').value.trim());
+    if(!h){$('he').hidden=false;return}
+    S.hunt=h;apply({p:10});S.tk.push({st:'hunt',p:1});
+    show(`${hud()}<h2>你搵到咗！</h2><div class="verse"><blockquote>${h.v}</blockquote><cite>${h.r}（和合本）</cite></div>
+     <p class="small muted">平安 +10。記住呢節經文，分享時講畀組員聽。</p><button class="btn" id="n">繼續</button>`);
+    $('n').onclick=cb;
+  };
+}
+
+// ===== 4. 高中事件 =====
+function choiceScreen(text,ch){
+  show(`${hud()}<p class="serif" style="font-size:21px;line-height:1.7">${text}</p>${ch.map((c,i)=>`<button class="choice" data-i="${i}">${c.l}</button>`).join('')}`);
+  app.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
+    const c=ch[+b.dataset.i];const o=c.f();
+    show(`${hud()}<p class="muted small">你揀咗：${c.l}</p><div class="outcome">${o}</div><button class="btn" id="n">繼續</button>`);$('n').onclick=next;
+  });
+}
+const ev4=()=>choiceScreen('中四開學，你嘅時間好緊。',[
+ {l:'報補習',f:()=>{S.tuition=1;addAll(5);apply({r:-5,p:-5});return '成績穩咗啲，但星期六日都要上堂。'}},
+ {l:'繼續返團契',f:()=>{apply({fel:true,b:10,p:10});return '你每個禮拜都有一班人一齊祈禱、一齊食飯。'}},
+ {l:'兩樣都做',f:()=>{S.tuition=1;addAll(5);apply({fel:true,h:-15});return '你好充實，但好多晚瞓唔夠。'}}
+]);
+function ev5(){
+  const low=S.subs.reduce((a,s)=>s.score<a.score?s:a);
+  const ch=[
+   {l:'搵老師同學幫手',f:()=>{low.score+=10;apply({b:5});return `有同學放學陪你溫${low.n}，你慢慢跟得上。`}},
+   {l:'自己頂硬上',f:()=>{low.score+=4;apply({h:-5});return '你逐課慢慢追，好辛苦，但冇放棄。'}}];
+  if(S.subs.length===3)ch.push({l:`退修${low.n}`,f:()=>{S.subs=S.subs.filter(s=>s!==low);addAll(8);S.dropped=low.n;return `你退咗${low.n}，其他科多咗時間溫，成績好返。`}});
+  choiceScreen(`中五，你發覺${low.n}愈嚟愈跟唔上。`,ch);
+}
+const ev6=()=>choiceScreen('中六，DSE 壓力好大，你開始失眠。',[
+ {l:'同朋友或導師傾，一齊祈禱',f:()=>{apply({p:15,h:10,b:5});return '講出嚟之後，你第一次覺得唔係得自己一個。'}},
+ {l:'通頂溫書',f:()=>{addAll(4);apply({h:-20,p:-5});return '你溫多咗，但考試前病咗一場。'}},
+ {l:'打機減壓',f:()=>{addAll(-2);apply({p:5});return '你放鬆咗，但時間過得好快。'}}
+]);
+
+// ===== 5. DSE 同出路 =====
+function dse(){
+  S.label='DSE';
+  S.grades={};S.subs.forEach(s=>S.grades[s.k]=lvl(clamp(s.score+Math.round((R()-.5)*12),0,100)));
+  const avgS=S.subs.reduce((a,s)=>a+s.score,0)/S.subs.length;
+  S.core=lvl(clamp(35+avgS*.4+(S.tuition?3:0)+Math.round((R()-.5)*16),0,100));
+  show(`${hud()}<h2>DSE 放榜</h2><table>
+   ${S.subs.map(s=>`<tr><td>${s.n}</td><td>${GL[S.grades[s.k]]}</td></tr>`).join('')}
+   <tr><td>核心科（中英數公，簡化）</td><td>${GL[S.core]}</td></tr></table>
+   <p class="muted small">${S.core>=3?'核心科達到大學基本要求。':'核心科未達大學基本要求，大學學位暫時入唔到。'}</p>
+   <button class="btn" id="n">睇出路</button>`);
+  $('n').onclick=next;
+}
+function path(){
+  const g=k=>S.grades[k]||0, gs=Object.values(S.grades), best=Math.max(...gs), avg=gs.reduce((a,b)=>a+b,0)/gs.length;
+  const open=PATHS.filter(p=>(!p.uni||S.core>=3)&&p.req(g,best,avg)), shut=PATHS.filter(p=>!open.includes(p));
+  show(`${hud()}<h2>你想行邊條路？</h2>
+   ${open.map(p=>`<button class="choice" data-n="${p.n}">${p.n}<small>${p.uni?'大學':'非大學'}｜將來：${p.job}</small></button>`).join('')}
+   ${shut.length?`<p class="small muted">未達要求：${shut.map(p=>p.n).join('、')}</p>`:''}`);
+  app.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
+    S.path=PATHS.find(p=>p.n===b.dataset.n);
+    const fun=S.subs.filter(s=>s.reason==='興趣').map(s=>s.k);
+    S.flags.love=S.path.link==='*'?fun.length>0:S.path.link.some(k=>fun.includes(k));
+    next();
+  });
+}
+
+// ===== 6. 工作同30歲 =====
+function job(){
+  S.label='22歲';apply({r:S.path.r,p:S.flags.love?10:0});
+  show(`${hud()}<h2>你做咗${S.path.job}</h2>
+   <div class="outcome">${S.flags.love?'你做緊同自己興趣有關嘅嘢，返工有動力。':'呢份工同你鍾意嘅嘢冇乜關係，你諗緊係咪要咁做落去。'}</div>
+   <button class="btn" id="n">繼續</button>`);
+  $('n').onclick=next;
+}
+const workTask=()=>{S.label='24歲';station('field','返工：做10下掌上壓（可以跪住做）','表現決定你幾多人工','24歲・返工',p=>{apply({r:Math.round(p*20)});next()})};
+function ev25(){
+  S.label='26歲';
+  if(S.flags.love)choiceScreen('有份工人工高三成搵你，但同你興趣冇關。',[
+   {l:'轉工',f:()=>{apply({r:20,p:-10,love:false});return '人工多咗，但返工好似機械咁。'}},
+   {l:'留低做自己鍾意嘅嘢',f:()=>{apply({p:10});return '人工唔算高，但你好清楚自己做緊乜。'}}]);
+  else choiceScreen('有機會轉去做你鍾意嘅嘢，但人工少三成。',[
+   {l:'轉',f:()=>{apply({r:-15,p:15,love:true});return '慳啲使，但你好耐冇試過咁期待返工。'}},
+   {l:'唔轉，穩陣啲',f:()=>{apply({r:5});return '你繼續做落去，偶然會諗：如果當初轉咗會點？'}}]);
+}
+const ev27=()=>{S.label='27歲';choiceScreen('27歲，你諷緊人生下一步。',[
+ {l:'同另一半結婚，成家立室',f:()=>{apply({family:true,b:15,r:-10});return '婚禮喺教會舉行，團契班朋友全部嚟咗。'}},
+ {l:'申請去外國工作幾年',f:()=>{apply({abroad:true,r:10,b:-10,p:5});return '你喺外國見咗好多新嘅嘢，但好挂住香港嘅人。'}},
+ {l:'留喺香港，專心事業',f:()=>{apply({r:10});return '你升咗職，工作愈嚟愈上手。'}}]);};
+function task28(){
+  S.label='28歲';
+  show(`${hud()}<h2>28歲，你想將時間放喺邊？</h2>
+   <button class="choice" data-k="b">🤝 關係：喺站長面前，同一個團友講一句真心欣賞佢嘅說話<small>${ST.team}｜關係 +15</small></button>
+   <button class="choice" data-k="h">🏃 健康：平板支撐 30 秒<small>${ST.field}｜健康 +15</small></button>
+   <button class="choice" data-k="help">🫶 幫人：陪一個未完成嘅團友去佢下一個站，幫佢打氣<small>${ST.team}｜幫到人</small></button>`);
+  app.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.k;
+    if(k==='b')station('team','同一個團友講一句真心欣賞佢嘅說話','',`28歲・關係`,p=>{apply({b:Math.round(15*p)+3});next()});
+    if(k==='h')station('field','平板支撐 30 秒','',`28歲・健康`,p=>{apply({h:Math.round(15*p)+3});next()},30);
+    if(k==='help')station('team','陪一個未完成嘅團友去佢下一個站，幫佢打氣','完成後一齊返嚟團隊站',`28歲・幫人`,()=>{S.helped++;apply({p:10,b:5});next()});
+  });
+}
+const ev28=()=>{S.label='30歲';choiceScreen('教會中三團契缺導師，有人問你可唔可以幫手。',[
+ {l:'答應',f:()=>{S.helped++;apply({fel:true,p:15,h:-5});return '你陪住一班揀緊科嘅中三生，好似見返以前嘅自己。'}},
+ {l:'工作太忙，遲啲先',f:()=>{apply({r:5});return '你繼續專心返工。'}}]);};
+
+// ===== 7. 結局＋成就卡 =====
+function end(){
+  const G=S.goals.map(k=>GOALS.find(g=>g.k===k)), hit=G.filter(g=>g.ok(S)).length;
+  const earned=BADGES.filter(b=>b.ok(S)).map(b=>b.k);
+  const before=store.get('a11-badges',[]);
+  store.set('a11-badges',[...new Set([...before,...earned])]);
+  const lives=store.get('a11-subject-lives',[]);
+  lives.push(`${S.real.join('＋')} → ${S.path.n}（${hit}/3）`);store.set('a11-subject-lives',lives.slice(-10));
+  show(`<h2>${esc(S.name)}嘅成就卡</h2>
+   <p class="muted">30歲，做緊${S.path.job}。理想人生達成 ${hit}/3。</p>
+   <div class="badges">${BADGES.map(b=>{const on=earned.includes(b.k);return `<div class="badge ${on?'on':'off'} ${on&&!before.includes(b.k)?'new':''}"><b>${b.i}</b>${b.n}</div>`}).join('')}</div>
+   <h3 class="serif">你嘅揀科</h3>
+   <table>${S.subs.map(s=>`<tr><td>${s.n}<br><span class="small muted">理由：${s.reason}</span></td><td>${GL[S.grades[s.k]]}</td></tr>`).join('')}</table>
+   ${S.dropped?`<p class="small muted">中五退修咗：${S.dropped}</p>`:''}
+   <h3 class="serif">理想人生</h3>
+   <ul class="goalres">${G.map(g=>`<li><span>${g.n}</span><span>${g.ok(S)?'✅ 達成':'— 未達成'}</span></li>`).join('')}</ul>
+   ${S.hunt?`<div class="verse"><blockquote>${S.hunt.v}</blockquote><cite>你搵到嘅經文：${S.hunt.r}（和合本）</cite></div>`:''}
+   ${S.notes.length?`<h3 class="serif">你途中寫低嘅諗法</h3>${S.notes.map(n=>`<div class="outcome small"><b>${n.l}</b>　${esc(n.t)}</div>`).join('')}`:''}
+   <div class="verse"><blockquote>${V.end.t}</blockquote><cite>${V.end.c}</cite></div>
+   <h3 class="serif" style="margin-top:0">小組分享</h3>
+   <ol class="qs">
+    <li>你揀科最大嘅理由係咩？興趣、前途、朋友，定屋企人？</li>
+    <li>邊一個站最難？邊一個最開心？同你揀嘅科有冇關係？</li>
+    <li>3個理想達成咗幾多？30歲嘅你，其實最在乎邊一樣？</li>
+    <li>「像是給主做的」：揀科同讀書，可以點樣做畀主？</li>
+    <li>講一樣你揀科最擔心嘅嘢，等組員為你祈禱。</li>
+   </ol>
+   <p class="small muted">截圖呢頁，分享時用。</p>
+   <button class="btn" id="again" style="margin-top:18px">揀過另一個組合</button>
+   <button class="btn ghost" id="home">返主頁</button>`);
+  $('again').onclick=setup;$('home').onclick=home;
+}
+home();
+</script>
+</body>
+</html>
