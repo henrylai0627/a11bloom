@@ -304,7 +304,7 @@ function leader(){
     return;
   }
   show(`<h2>導師解鎖</h2>
-   <p class="small muted">輸入學生手機上嘅任務碼，揀評分，然後親手喺學生部機輸入解鎖碼。</p>
+   <p class="small muted">輸入學生手機上嘅任務碼，揀評分，然後將解鎖碼話畀學生知。</p>
    <label for="tc" class="small muted">任務碼</label>
    <input id="tc" inputmode="numeric" maxlength="4" autocomplete="off">
    <p class="small muted" style="margin:0">心算、記憶任務㩒「確認」；其他任務按表現評 1–5 分</p>
@@ -591,7 +591,7 @@ function unlock(st,title,appText,scored,cb,appPerf){
    <div class="bigcode">${ch}</div>
    <label for="uk" class="small muted">輸入導師畀你嘅解鎖碼</label>
    <input id="uk" inputmode="numeric" maxlength="4" autocomplete="off">
-   <p class="err" id="ue" hidden>解鎖碼唔啱，請導師再試</p>
+   <p class="err" id="ue" hidden>解鎖碼唔啱，問返導師</p>
    <button class="btn" id="go">解鎖</button>
    ${demo?`<p class="small muted center" style="margin:18px 0 6px">🧪 試玩模式：自己揀評分</p><div class="score" style="grid-template-columns:repeat(6,1fr)"><button data-d="0">✓</button>${[1,2,3,4,5].map(n=>`<button data-d="${n}">${n}</button>`).join('')}</div>`:''}`);
   app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{$('uk').value=unlockCode(ch,+b.dataset.d);$('go').click()});
