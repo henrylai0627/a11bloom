@@ -225,6 +225,8 @@ const pad4=n=>String(n).padStart(4,'0');
 // 導師解鎖碼：由任務碼＋評分（0 = 只確認）推算；唔同評分一定出唔同碼
 const unlockCode=(ch,sc)=>pad4(((+ch*9973+sc*7919+4241)*31)%10000);
 const SKIP=9; // score slot for the leader-issued skip code
+// Test mode for leaders: opening the site with ?test lets them play without unlock codes
+const demo=(()=>{let d=new URLSearchParams(location.search).has('test');try{if(d)sessionStorage.setItem('a11-test','1');d=sessionStorage.getItem('a11-test')==='1'}catch{}return d})();
 let S,timers=[],leaderOK=false,delta={};
 const clearTimers=()=>{timers.forEach(clearInterval);timers=[]};
 // Wall-clock countdown: stays correct when the phone locks or the tab sleeps
@@ -265,7 +267,7 @@ function hud(){
 function home(){
   const lives=store.get('a11-subject-lives',[]), got=store.get('a11-badges',[]);
   let sv=store.get(SAVE,null);if(!sv||!sv.goals||!sv.subs||!sv.m)sv=null;
-  show(`<h1>揀科<br>人生</h1>
+  show(`${demo?'<div class="outcome small" style="margin-bottom:18px"><b>🧪 導師試玩模式</b><br>唔使解鎖碼，任務自己揀評分。正式週會請用正常網址。<button class="link" id="exit" style="padding-top:6px;text-align:left">離開試玩模式</button></div>':''}<h1>揀科<br>人生</h1>
   <p style="font-size:18px;font-weight:700;margin:14px 0 0">A11BLOOMS 中三揀科週會</p>
   <div class="stripes">${Object.keys(ST).map(k=>`<span style="--c:var(--c-${k})"></span>`).join('')}</div>
   <div class="legend">${Object.keys(ST).map(k=>`<span style="--c:var(--c-${k})"><i></i>${ST[k].slice(ST[k].indexOf(' ')+1)}</span>`).join('')}</div>
@@ -296,6 +298,7 @@ function home(){
   <p class="small muted" style="margin-top:22px">遊戲經過簡化。實際科目組合、大學入學要求，以學校同 JUPAS 資料為準，記得同班主任或升學輔導老師傾。</p>`);
   $('go').onclick=()=>{if(sv&&!sv.done&&!confirm('由頭開始會刪走上次未玩完嘅進度，確定？'))return;setup()};
   if(sv)$('cont').onclick=()=>resume(sv);
+  if(demo)$('exit').onclick=()=>{try{sessionStorage.removeItem('a11-test')}catch{}location.href=location.pathname};
   $('leader').onclick=leader;
 }
 
@@ -519,7 +522,9 @@ function unlock(st,title,appText,scored,cb,appPerf){
    <label for="uk" class="small muted">導師輸入解鎖碼</label>
    <input id="uk" inputmode="numeric" maxlength="4" autocomplete="off">
    <p class="err" id="ue" hidden>解鎖碼唔啱，請導師再試</p>
-   <button class="btn" id="go">解鎖</button>`);
+   <button class="btn" id="go">解鎖</button>
+   ${demo?`<p class="small muted center" style="margin:18px 0 6px">🧪 試玩模式：自己揀評分</p><div class="score" style="grid-template-columns:repeat(6,1fr)"><button data-d="0">✓</button>${[1,2,3,4,5].map(n=>`<button data-d="${n}">${n}</button>`).join('')}</div>`:''}`);
+  app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{$('uk').value=unlockCode(ch,+b.dataset.d);$('go').click()});
   $('go').onclick=()=>{
     const v=$('uk').value.trim();
     const sc=[0,1,2,3,4,5,SKIP].find(s=>unlockCode(ch,s)===v);
@@ -578,7 +583,9 @@ function hunt(){
    <input id="hc" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="經文卡碼">
    <p class="err" id="he" hidden>唔係呢個碼，再搵吓</p>
    <button class="btn" id="go">確認</button>
-   <p class="small muted center" style="margin-top:14px">真係搵唔到？去搵導師幫手。</p>`);
+   <p class="small muted center" style="margin-top:14px">真係搵唔到？去搵導師幫手。</p>
+   ${demo?'<button class="btn ghost" id="dh">🧪 試玩模式：當搵到一張卡</button>':''}`);
+  if(demo)$('dh').onclick=()=>{$('hc').value=HUNT[Math.floor(R()*HUNT.length)].c;$('go').click()};
   $('go').onclick=()=>{
     const h=HUNT.find(x=>x.c===$('hc').value.trim());
     if(!h){$('he').hidden=false;return}
