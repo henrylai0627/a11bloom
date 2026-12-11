@@ -106,6 +106,7 @@ details li,.qs li{margin-bottom:6px}
 .badge.new{box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 40%,transparent)}
 .card{background:var(--card);border:1.5px dashed var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
 .card .bigcode{font-size:40px;margin:8px 0 0}
+.scene{font-size:64px;line-height:1.1;text-align:center;margin:4px 0 12px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:-8px 0 18px}
 .chip{font-size:14px;font-weight:700;border-radius:999px;padding:3px 12px;background:color-mix(in srgb,var(--c-field) 16%,var(--card));color:var(--c-field)}
 .chip.down{background:color-mix(in srgb,var(--err) 14%,var(--card));color:var(--err)}
@@ -145,51 +146,51 @@ const HUNT=[
 
 // ===== 選修科（簡化）；t = 現實任務類型 =====
 const SUB=[
- {k:'phy',n:'物理',t:'math'},{k:'chem',n:'化學',t:'math'},{k:'bio',n:'生物',t:'mem'},
- {k:'m1',n:'數學延伸 M1/M2',t:'math'},{k:'ict',n:'資訊及通訊科技',t:'math'},{k:'econ',n:'經濟',t:'math'},
- {k:'bafs',n:'企會財',t:'math'},{k:'geog',n:'地理',t:'mem'},{k:'hist',n:'歷史',t:'mem'},
- {k:'chist',n:'中國歷史',t:'mem'},{k:'clit',n:'中國文學',t:'mem'},{k:'ers',n:'倫理與宗教',t:'mem'},
- {k:'hmsc',n:'健康管理與社會關懷',t:'mem'},{k:'thm',n:'旅遊與款待',t:'mem'},{k:'va',n:'視覺藝術',t:'draw'},
- {k:'dat',n:'設計與應用科技',t:'draw'},{k:'pe',n:'體育',t:'run'},{k:'music',n:'音樂',t:'perform'},
- {k:'elit',n:'英國文學',t:'mem'},{k:'tl',n:'科技與生活',t:'draw'},{k:'csci',n:'組合科學',t:'math'},
- {k:'apl',n:'應用學習（ApL）',t:'draw'},{k:'lang',n:'其他語言（日文、法文等）',t:'mem'}
+ {k:'phy',e:'⚛️',n:'物理',t:'math'},{k:'chem',e:'🧪',n:'化學',t:'math'},{k:'bio',e:'🧬',n:'生物',t:'mem'},
+ {k:'m1',e:'📐',n:'數學延伸 M1/M2',t:'math'},{k:'ict',e:'💻',n:'資訊及通訊科技',t:'math'},{k:'econ',e:'📈',n:'經濟',t:'math'},
+ {k:'bafs',e:'💼',n:'企會財',t:'math'},{k:'geog',e:'🌏',n:'地理',t:'mem'},{k:'hist',e:'🏛️',n:'歷史',t:'mem'},
+ {k:'chist',e:'🏯',n:'中國歷史',t:'mem'},{k:'clit',e:'📜',n:'中國文學',t:'mem'},{k:'ers',e:'🙏',n:'倫理與宗教',t:'mem'},
+ {k:'hmsc',e:'🏥',n:'健康管理與社會關懷',t:'mem'},{k:'thm',e:'🧳',n:'旅遊與款待',t:'mem'},{k:'va',e:'🎨',n:'視覺藝術',t:'draw'},
+ {k:'dat',e:'🛠️',n:'設計與應用科技',t:'draw'},{k:'pe',e:'🏃',n:'體育',t:'run'},{k:'music',e:'🎵',n:'音樂',t:'perform'},
+ {k:'elit',e:'📚',n:'英國文學',t:'mem'},{k:'tl',e:'🍳',n:'科技與生活',t:'draw'},{k:'csci',e:'🔬',n:'組合科學',t:'math'},
+ {k:'apl',e:'🧰',n:'應用學習（ApL）',t:'draw'},{k:'lang',e:'🗣️',n:'其他語言（日文、法文等）',t:'mem'}
 ];
 const TST={math:'math',mem:'mem',draw:'art',perform:'art',run:'field'};
 const OTYPES=[['math','計數類'],['mem','記憶類'],['draw','創作類'],['run','體能類']];
 const REASONS=['興趣','將來搵工','成績好','朋友都揀','屋企人想','未諗過'];
 const GOALS=[
- {k:'uni',n:'讀大學',ok:S=>S.path&&S.path.uni},
- {k:'money',n:'高人工',ok:S=>S.m.r>=70},
- {k:'love',n:'做自己鍾意嘅嘢',ok:S=>S.flags.love},
- {k:'friends',n:'有好朋友',ok:S=>S.m.b>=70},
- {k:'help',n:'幫到人',ok:S=>S.helped>=1},
- {k:'health',n:'身體健康',ok:S=>S.m.h>=65},
- {k:'faith',n:'有信仰生活',ok:S=>S.flags.fel},
- {k:'peace',n:'心入面有平安',ok:S=>S.m.p>=75},
- {k:'top',n:'DSE 考到 5* 或以上',ok:S=>!!S.grades&&Object.values(S.grades).some(g=>g>=6)},
- {k:'proud',n:'屋企人以我為傲',ok:S=>(S.path&&S.path.uni)||S.m.r>=60},
- {k:'family',n:'成家立室',ok:S=>S.flags.family},
- {k:'abroad',n:'去外國生活',ok:S=>S.flags.abroad},
- {k:'sporty',n:'運動叻',ok:S=>S.tk.some(t=>t.st==='field')&&S.tk.filter(t=>t.st==='field').every(t=>t.p>=.8)},
- {k:'creative',n:'有創意',ok:S=>S.tk.some(t=>t.st==='art'&&t.p>=.8)}
+ {k:'uni',n:'🎓 讀大學',ok:S=>S.path&&S.path.uni},
+ {k:'money',n:'💰 高人工',ok:S=>S.m.r>=70},
+ {k:'love',n:'❤️ 做自己鍾意嘅嘢',ok:S=>S.flags.love},
+ {k:'friends',n:'🧑‍🤝‍🧑 有好朋友',ok:S=>S.m.b>=70},
+ {k:'help',n:'🫶 幫到人',ok:S=>S.helped>=1},
+ {k:'health',n:'💪 身體健康',ok:S=>S.m.h>=65},
+ {k:'faith',n:'🙏 有信仰生活',ok:S=>S.flags.fel},
+ {k:'peace',n:'🕊️ 心入面有平安',ok:S=>S.m.p>=75},
+ {k:'top',n:'🏆 DSE 考到 5* 或以上',ok:S=>!!S.grades&&Object.values(S.grades).some(g=>g>=6)},
+ {k:'proud',n:'👨‍👩‍👧 屋企人以我為傲',ok:S=>(S.path&&S.path.uni)||S.m.r>=60},
+ {k:'family',n:'💍 成家立室',ok:S=>S.flags.family},
+ {k:'abroad',n:'✈️ 去外國生活',ok:S=>S.flags.abroad},
+ {k:'sporty',n:'⚽ 運動叻',ok:S=>S.tk.some(t=>t.st==='field')&&S.tk.filter(t=>t.st==='field').every(t=>t.p>=.8)},
+ {k:'creative',n:'💡 有創意',ok:S=>S.tk.some(t=>t.st==='art'&&t.p>=.8)}
 ];
 const GL=['','1','2','3','4','5','5*','5**'];
 const lvl=s=>s<20?1:s<35?2:s<50?3:s<65?4:s<78?5:s<90?6:7;
 const PATHS=[
- {n:'醫科',uni:1,job:'醫生',r:35,link:['chem','bio'],req:g=>g('chem')>=6&&g('bio')>=6},
- {n:'護理',uni:1,job:'護士',r:22,link:['bio','chem','hmsc'],req:g=>g('bio')>=3||g('chem')>=3||g('hmsc')>=4},
- {n:'工程',uni:1,job:'工程師',r:22,link:['phy','m1','dat'],req:g=>g('phy')>=4||g('m1')>=4},
- {n:'電腦科學',uni:1,job:'程式員',r:25,link:['ict','m1'],req:g=>g('ict')>=4||g('m1')>=4},
- {n:'商科／會計',uni:1,job:'會計師',r:25,link:['bafs','econ'],req:(g,b)=>g('bafs')>=4||g('econ')>=4||b>=5},
- {n:'法律',uni:1,job:'律師',r:30,link:['hist','chist','clit','ers','econ','elit'],req:(g,b,a)=>b>=6&&a>=5},
- {n:'社工／心理',uni:1,job:'社工',r:12,link:['ers','hmsc','hist','bio'],req:(g,b)=>b>=3},
- {n:'教育',uni:1,job:'老師',r:18,link:'*',req:(g,b)=>b>=4},
- {n:'設計／藝術',uni:1,job:'設計師',r:12,link:['va','dat','music','tl','apl'],req:g=>g('va')>=3||g('dat')>=3||g('music')>=3},
- {n:'運動科學',uni:1,job:'體育教練',r:12,link:['pe','bio','hmsc'],req:g=>g('pe')>=3},
- {n:'酒店及旅遊',uni:1,job:'酒店管理',r:14,link:['thm','geog','tl','lang'],req:(g,b)=>g('thm')>=3||b>=4},
- {n:'文史哲／宗教',uni:1,job:'編輯／研究',r:10,link:['hist','chist','clit','ers','geog','elit','lang'],req:g=>['hist','chist','clit','ers','geog','elit','lang'].some(k=>g(k)>=4)},
- {n:'IVE／副學士',uni:0,job:'技術員',r:12,link:'*',req:()=>true},
- {n:'出嚟做嘢',uni:0,job:'零售／飲食',r:8,link:[],req:()=>true}
+ {n:'醫科',uni:1,job:'醫生',e:'🩺',r:35,link:['chem','bio'],req:g=>g('chem')>=6&&g('bio')>=6},
+ {n:'護理',uni:1,job:'護士',e:'💉',r:22,link:['bio','chem','hmsc'],req:g=>g('bio')>=3||g('chem')>=3||g('hmsc')>=4},
+ {n:'工程',uni:1,job:'工程師',e:'🏗️',r:22,link:['phy','m1','dat'],req:g=>g('phy')>=4||g('m1')>=4},
+ {n:'電腦科學',uni:1,job:'程式員',e:'💻',r:25,link:['ict','m1'],req:g=>g('ict')>=4||g('m1')>=4},
+ {n:'商科／會計',uni:1,job:'會計師',e:'📊',r:25,link:['bafs','econ'],req:(g,b)=>g('bafs')>=4||g('econ')>=4||b>=5},
+ {n:'法律',uni:1,job:'律師',e:'⚖️',r:30,link:['hist','chist','clit','ers','econ','elit'],req:(g,b,a)=>b>=6&&a>=5},
+ {n:'社工／心理',uni:1,job:'社工',e:'🫶',r:12,link:['ers','hmsc','hist','bio'],req:(g,b)=>b>=3},
+ {n:'教育',uni:1,job:'老師',e:'🧑‍🏫',r:18,link:'*',req:(g,b)=>b>=4},
+ {n:'設計／藝術',uni:1,job:'設計師',e:'🎨',r:12,link:['va','dat','music','tl','apl'],req:g=>g('va')>=3||g('dat')>=3||g('music')>=3},
+ {n:'運動科學',uni:1,job:'體育教練',e:'🏋️',r:12,link:['pe','bio','hmsc'],req:g=>g('pe')>=3},
+ {n:'酒店及旅遊',uni:1,job:'酒店管理',e:'🏨',r:14,link:['thm','geog','tl','lang'],req:(g,b)=>g('thm')>=3||b>=4},
+ {n:'文史哲／宗教',uni:1,job:'編輯／研究',e:'📚',r:10,link:['hist','chist','clit','ers','geog','elit','lang'],req:g=>['hist','chist','clit','ers','geog','elit','lang'].some(k=>g(k)>=4)},
+ {n:'IVE／副學士',uni:0,job:'技術員',e:'🔧',r:12,link:'*',req:()=>true},
+ {n:'出嚟做嘢',uni:0,job:'零售／飲食',e:'🛍️',r:8,link:[],req:()=>true}
 ];
 // 聖經：和合本
 const V={
@@ -249,9 +250,9 @@ const SAVE='a11-save';
 const save=()=>store.set(SAVE,{...S,path:S.path?S.path.n:null});
 function resume(sv){S=sv;S.found=S.found||[];S.path=PATHS.find(p=>p.n===sv.path)||null;run()}
 // Result screen for a finished step; the step is committed before the screen shows
-function outcome(html,title,pre){
+function outcome(html,title,pre,ico){
   const go=commit(),c=chips();
-  show(`${hud()}${pre?`<p class="muted small">${pre}</p>`:''}${title?`<h2>${title}</h2>`:''}<div class="outcome">${html}</div>${c}<button class="btn" id="n">繼續</button>`);
+  show(`${hud()}${ico?`<div class="scene">${ico}</div>`:''}${pre?`<p class="muted small">${pre}</p>`:''}${title?`<h2>${title}</h2>`:''}<div class="outcome">${html}</div>${c}<button class="btn" id="n">繼續</button>`);
   $('n').onclick=go;
 }
 const addAll=n=>S.subs.forEach(s=>s.score+=n);
@@ -387,7 +388,7 @@ function choose(){
   const sel=new Set();
   show(`${hud()}<h2>揀你5月真係諗緊揀嘅科</h2>
   <p class="muted small">揀2或3科。3科功課多啲、出路多啲；2科輕鬆啲，可以專心讀好。下面寫住讀呢科要去邊個站做任務。</p>
-  <div class="grid">${SUB.map(s=>`<button class="tog" aria-pressed="false" data-k="${s.k}">${s.n}<small style="--c:var(--c-${TST[s.t]})"><i></i>${ST[TST[s.t]]}</small></button>`).join('')}
+  <div class="grid">${SUB.map(s=>`<button class="tog" aria-pressed="false" data-k="${s.k}">${s.e} ${s.n}<small style="--c:var(--c-${TST[s.t]})"><i></i>${ST[TST[s.t]]}</small></button>`).join('')}
    <button class="tog" aria-pressed="false" data-k="other">＋ 其他<small>表入面冇，自己填</small></button></div>
   <div id="oth" hidden>
    <label for="on" class="small muted">科目名稱</label>
@@ -416,11 +417,11 @@ function choose(){
 function intro4(){
   S.label='中四開學';
   const phone=t=>t==='math'||t==='mem';
-  show(`${hud()}<h2>中四開學喇！</h2>
+  show(`${hud()}<div class="scene">🏫</div><h2>中四開學喇！</h2>
    <p>接住落嚟三年，你會遇到唔同事情：測驗、交作品、陸運會、模擬試…… <b>遇到嗰陣先要做任務</b>。認真應戰會令成績上升，求其就會跌。</p>
    <h3>你嘅科目</h3>
    ${S.subs.map(s=>`<div class="outcome" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;padding:12px 14px">
-     <b>${s.n}</b><span class="station" style="--c:var(--c-${TST[s.t]});margin:0">${ST[TST[s.t]]}</span></div>`).join('')}
+     <b>${s.e||'📘'} ${s.n}</b><span class="station" style="--c:var(--c-${TST[s.t]});margin:0">${ST[TST[s.t]]}</span></div>`).join('')}
    <h3>點玩</h3>
    <ul class="qs" style="margin-bottom:18px">
     <li><b>手機任務</b>（心算、記憶）：自己做，App 自動計分</li>
@@ -434,7 +435,7 @@ function intro4(){
 }
 function reasons(i){
   const s=S.subs[i];
-  show(`${hud()}<h2>你點解揀${s.n}？</h2>${REASONS.map(r=>`<button class="choice" data-r="${r}">${r}</button>`).join('')}`);
+  show(`${hud()}<div class="scene">${s.e||'📘'}</div><h2>你點解揀${s.n}？</h2>${REASONS.map((r,i)=>`<button class="choice" data-r="${r}">${['❤️','💼','💯','🧑‍🤝‍🧑','👨‍👩‍👧','🤷'][i]} ${r}</button>`).join('')}`);
   app.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
     s.reason=b.dataset.r;
     if(s.reason==='興趣')s.score+=8;if(s.reason==='成績好')s.score+=6;if(s.reason==='朋友都揀')apply({b:5});
@@ -455,10 +456,10 @@ function subjEvent(yi,label){
   S.label=label;
   const sub=S.subs[yi]||S.subs[Math.floor(R()*S.subs.length)];
   const txt=SEV[sub.t][Math.min(yi,2)].replace('{n}',sub.n);
-  show(`${hud()}<span class="station" style="--c:var(--c-${TST[sub.t]})">${sub.n}</span>
+  show(`${hud()}<div class="scene">${{math:'📝',mem:'📖',draw:'🎨',perform:'🎤',run:'🏃'}[sub.t]}</div><span class="station" style="--c:var(--c-${TST[sub.t]})">${sub.n}</span>
    <p class="serif" style="font-size:21px;line-height:1.7">${txt}</p>
-   <button class="choice" id="a">認真應戰<small>${ST[TST[sub.t]]}｜做任務，表現決定${sub.n}成績</small></button>
-   <button class="choice" id="b">求其算數<small>唔使做任務，但${sub.n}成績會跌</small></button>`);
+   <button class="choice" id="a">💪 認真應戰<small>${ST[TST[sub.t]]}｜做任務，表現決定${sub.n}成績</small></button>
+   <button class="choice" id="b">😴 求其算數<small>唔使做任務，但${sub.n}成績會跌</small></button>`);
   $('a').onclick=()=>doTask(sub.t,`${label}・${sub.n}`,(perf,res,skipped)=>{
     // A skipped task counts the same as not trying, never better
     const d=skipped?-8:Math.round(35*perf)-5;sub.score+=d;
@@ -470,11 +471,11 @@ function subjEvent(yi,label){
 function groupEvent(kind,label){
   S.label=label;
   const E={
-   field:{t:'陸運會班際接力缺人，班長問你可唔可以頂上。',yes:'參加，去跑',no:'唔參加'},
-   team:{t:'班際活動日有二人三足比賽，有個同學搵你一齊。',yes:'答應佢',no:'推咗佢'},
-   hunt:{t:{中四:'有師兄師姐話，學校某處收埋咗金句卡，搵到嘅人會得到鼓勵。',中五:'功課愈嚟愈多，你想搵啲嘢支撐自己。學校仲有金句卡未俾人搵到。',中六:'返學返咗咁多年，你開始問：讀書之外，人生仲有咩意義？學校仲有金句卡等緊你。'}[label],yes:'去追求，去搵',no:'冇時間，返去溫書'}
+   field:{e:'🏟️',t:'陸運會班際接力缺人，班長問你可唔可以頂上。',yes:'🏃 參加，去跑',no:'🙅 唔參加'},
+   team:{e:'🎽',t:'班際活動日有二人三足比賽，有個同學搵你一齊。',yes:'🤝 答應佢',no:'🙅 推咗佢'},
+   hunt:{e:'📖',t:{中四:'有師兄師姐話，學校某處收埋咗金句卡，搵到嘅人會得到鼓勵。',中五:'功課愈嚟愈多，你想搵啲嘢支撐自己。學校仲有金句卡未俾人搵到。',中六:'返學返咗咁多年，你開始問：讀書之外，人生仲有咩意義？學校仲有金句卡等緊你。'}[label],yes:'🔎 去追求，去搵',no:'📚 冇時間，返去溫書'}
   }[kind];
-  show(`${hud()}<p class="serif" style="font-size:21px;line-height:1.7">${E.t}</p>
+  show(`${hud()}<div class="scene">${E.e}</div><p class="serif" style="font-size:21px;line-height:1.7">${E.t}</p>
    <button class="choice" id="a">${E.yes}<small>${kind==='hunt'?'📖 追求信仰｜搵金句卡，自己手機輸入卡上嘅碼':ST[kind]+'｜要搵站長解鎖'}</small></button>
    <button class="choice" id="b">${E.no}</button>`);
   $('a').onclick=()=>{
@@ -598,57 +599,63 @@ function hunt(){
 }
 
 // ===== 4. 高中事件 =====
-function choiceScreen(text,ch){
-  show(`${hud()}<p class="serif" style="font-size:21px;line-height:1.7">${text}</p>${ch.map((c,i)=>`<button class="choice" data-i="${i}">${c.l}</button>`).join('')}`);
+function choiceScreen(ico,text,ch){
+  show(`${hud()}<div class="scene">${ico}</div><p class="serif" style="font-size:21px;line-height:1.7">${text}</p>${ch.map((c,i)=>`<button class="choice" data-i="${i}">${c.l}</button>`).join('')}`);
   app.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
-    const c=ch[+b.dataset.i];outcome(c.f(),'',`你揀咗：${c.l}`);
+    const c=ch[+b.dataset.i];outcome(c.f(),'',`你揀咗：${c.l}`,ico);
   });
 }
-const ev4=()=>choiceScreen('中四開學，你嘅時間好緊。',[
- {l:'報補習',f:()=>{S.tuition=1;addAll(5);apply({r:-5,p:-5});return '成績穩咗啲，但星期六日都要上堂。'}},
- {l:'繼續返團契',f:()=>{apply({fel:true,b:10,p:10});return '你每個禮拜都有一班人一齊祈禱、一齊食飯。'}},
- {l:'兩樣都做',f:()=>{S.tuition=1;addAll(5);apply({fel:true,h:-15});return '你好充實，但好多晚瞓唔夠。'}}
+const ev4=()=>choiceScreen('📅','中四開學，功課、測驗、課外活動一齊嚟，星期六日你只得一個空檔。',[
+ {l:'📚 報補習社',f:()=>{S.tuition=1;addAll(5);apply({r:-5,p:-5});return '成績穩咗啲，但星期六日都要上堂。'}},
+ {l:'🙏 繼續返團契',f:()=>{apply({fel:true,b:10,p:10});return '你每個禮拜都有一班人一齊祈禱、一齊食飯。'}},
+ {l:'🥵 兩樣都做',f:()=>{S.tuition=1;addAll(5);apply({fel:true,h:-15});return '你好充實，但好多晚瞓唔夠。'}}
 ]);
 function ev5(){
   const low=S.subs.reduce((a,s)=>s.score<a.score?s:a);
   const ch=[
-   {l:'搵老師同學幫手',f:()=>{low.score+=10;apply({b:5});return `有同學放學陪你溫${low.n}，你慢慢跟得上。`}},
-   {l:'自己頂硬上',f:()=>{low.score+=4;apply({h:-5});return '你逐課慢慢追，好辛苦，但冇放棄。'}}];
-  if(S.subs.length===3)ch.push({l:`退修${low.n}`,f:()=>{S.subs=S.subs.filter(s=>s!==low);addAll(8);S.dropped=low.n;return `你退咗${low.n}，其他科多咗時間溫，成績好返。`}});
-  choiceScreen(`中五，你發覺${low.n}愈嚟愈跟唔上。`,ch);
+   {l:'🙋 搵老師同學幫手',f:()=>{low.score+=10;apply({b:5});return `有同學放學陪你溫${low.n}，你慢慢跟得上。`}},
+   {l:'😤 自己頂硬上',f:()=>{low.score+=4;apply({h:-5});return '你逐課慢慢追，好辛苦，但冇放棄。'}}];
+  if(S.subs.length===3)ch.push({l:`✂️ 退修${low.n}`,f:()=>{S.subs=S.subs.filter(s=>s!==low);addAll(8);S.dropped=low.n;return `你退咗${low.n}，其他科多咗時間溫，成績好返。`}});
+  choiceScreen('😵',`中五，你發覺${low.n}愈嚟愈跟唔上，測驗卷愈嚟愈多紅筆。`,ch);
 }
-const ev6=()=>choiceScreen('中六，DSE 壓力好大，你開始失眠。',[
- {l:'同朋友或導師傾，一齊祈禱',f:()=>{apply({p:15,h:10,b:5});return '講出嚟之後，你第一次覺得唔係得自己一個。'}},
- {l:'通頂溫書',f:()=>{addAll(4);apply({h:-20,p:-5});return '你溫多咗，但考試前病咗一場。'}},
- {l:'打機減壓',f:()=>{addAll(-2);apply({p:5});return '你放鬆咗，但時間過得好快。'}}
+const ev6=()=>choiceScreen('🌙','中六，mock 完又到 DSE，自修室坐到夜晚十點，你開始失眠。',[
+ {l:'🙏 同朋友或導師傾，一齊祈禱',f:()=>{apply({p:15,h:10,b:5});return '講出嚟之後，你第一次覺得唔係得自己一個。'}},
+ {l:'☕ 通頂溫書',f:()=>{addAll(4);apply({h:-20,p:-5});return '你溫多咗，但考試前病咗一場。'}},
+ {l:'🎮 打機減壓',f:()=>{addAll(-2);apply({p:5});return '你放鬆咗，但時間過得好快。'}}
 ]);
 
 // Random life events: one in secondary school, one in working life
 const CHANCE={
  school:[
-  {t:'你病咗成個禮拜，追唔切功課。',fx:{h:-10},sub:-3},
-  {t:'屋企人入咗醫院，你放學要去探病。',fx:{p:-8,b:5}},
-  {t:'你喺團契識到一個好傾得嘅朋友。',fx:{b:10}},
-  {t:'你去咗教會夏令營，返嚟之後心定咗好多。',fx:{p:10}},
-  {t:'老師喺全班面前讚你有進步。',fx:{p:5},sub:4},
-  {t:'你同好朋友嗌咗大交，成個月冇講嘢。',fx:{b:-10,p:-5}}],
+  {e:'🤒',t:'你病咗成個禮拜，追唔切功課。',fx:{h:-10},sub:-3},
+  {e:'🏥',t:'屋企人入咗醫院，你放學要去探病。',fx:{p:-8,b:5}},
+  {e:'🧑‍🤝‍🧑',t:'你喺團契識到一個好傾得嘅朋友。',fx:{b:10}},
+  {e:'🏕️',t:'你去咗教會夏令營，返嚟之後心定咗好多。',fx:{p:10}},
+  {e:'👏',t:'老師喺全班面前讚你有進步。',fx:{p:5},sub:4},
+  {e:'💢',t:'你同好朋友嗌咗大交，成個月冇講嘢。',fx:{b:-10,p:-5}},
+  {e:'📱',t:'你晚晚碌手機碌到凌晨，第二日上堂恰眼瞓。',fx:{h:-6},sub:-3},
+  {e:'🧓',t:'學校義工服務，你去探訪獨居長者，傾咗成個下晝。',fx:{b:5,p:6}},
+  {e:'🏠',t:'屋企地方細，夜晚冇位溫書，你改去自修室。',fx:{p:-4},sub:2}],
  adult:[
-  {t:'公司業績差，全部人減人工。',fx:{r:-10,p:-5}},
-  {t:'上司欣賞你，加咗你人工。',fx:{r:10}},
-  {t:'中學同學搞聚會，大家傾到好夜。',fx:{b:8}},
-  {t:'屋企人急需用錢，你攞咗積蓄出嚟幫手。',fx:{r:-10,b:6}},
-  {t:'你長期加班，身體開始出毛病。',fx:{h:-12}},
-  {t:'朋友邀請你返教會小組，你開始每星期都去。',fx:{p:8,b:4}}]
+  {e:'📉',t:'公司業績差，全部人減人工。',fx:{r:-10,p:-5}},
+  {e:'📈',t:'上司欣賞你，加咗你人工。',fx:{r:10}},
+  {e:'🍻',t:'中學同學搞聚會，大家傾到好夜。',fx:{b:8}},
+  {e:'💸',t:'屋企人急需用錢，你攞咗積蓄出嚟幫手。',fx:{r:-10,b:6}},
+  {e:'😷',t:'你長期加班，身體開始出毛病。',fx:{h:-12}},
+  {e:'⛪',t:'朋友邀請你返教會小組，你開始每星期都去。',fx:{p:8,b:4}},
+  {e:'🏢',t:'業主加租，你要搬去細啲、遠啲嘅單位。',fx:{r:-8,p:-4}},
+  {e:'🧧',t:'你開始每個月畀家用，屋企人好欣慰。',fx:{r:-6,b:8}},
+  {e:'🎓',t:'你放工之後讀兼讀課程進修，好攰但學到嘢。',fx:{r:6,h:-6}}]
 };
 // Health under 40 forces the sick event instead of a random one
 const SICK={
- school:{t:'你一直冇好好休息，終於病到要請假兩個禮拜。',fx:{h:8,p:-5},sub:-5},
- adult:{t:'你身體一直好差，終於入咗醫院，要停工休養。',fx:{h:10,r:-10}}
+ school:{e:'🤒',t:'你一直冇好好休息，終於病到要請假兩個禮拜。',fx:{h:8,p:-5},sub:-5},
+ adult:{e:'🏥',t:'你身體一直好差，終於入咗醫院，要停工休養。',fx:{h:10,r:-10}}
 };
 function chance(kind){
   const e=S.m.h<40?SICK[kind]:CHANCE[kind][Math.floor(R()*CHANCE[kind].length)];
   apply(e.fx);if(e.sub)addAll(e.sub);
-  outcome(e.t+(e.sub?`<br>全部科目成績 ${e.sub>0?'+':''}${e.sub}`:''),'突發事件');
+  outcome(e.t+(e.sub?`<br>全部科目成績 ${e.sub>0?'+':''}${e.sub}`:''),'突發事件','',e.e);
 }
 
 // ===== 5. DSE 同出路 =====
@@ -662,7 +669,7 @@ function dse(){
   const avgS=S.subs.reduce((a,s)=>a+s.score,0)/S.subs.length;
   S.core=lvl(clamp(35+avgS*.4+(S.tuition?3:0)+Math.round((R()-.5)*16),0,100));
   const go=commit(); // grades are final once shown: a reload must not re-roll them
-  show(`${hud()}<h2>DSE 放榜</h2><table>
+  show(`${hud()}<div class="scene">📜</div><h2>DSE 放榜</h2><table>
    ${S.subs.map(s=>`<tr><td>${s.n}</td><td>${GL[S.grades[s.k]]}</td></tr>`).join('')}
    <tr><td>核心科（中英數公，簡化）</td><td>${GL[S.core]}</td></tr></table>
    ${note?`<div class="outcome">${note}</div>`:''}
@@ -673,8 +680,8 @@ function dse(){
 function path(){
   const g=k=>S.grades[k]||0, gs=Object.values(S.grades), best=Math.max(...gs), avg=gs.reduce((a,b)=>a+b,0)/gs.length;
   const open=PATHS.filter(p=>(!p.uni||S.core>=3)&&p.req(g,best,avg)), shut=PATHS.filter(p=>!open.includes(p));
-  show(`${hud()}<h2>你想行邊條路？</h2>
-   ${open.map(p=>`<button class="choice" data-n="${p.n}">${p.n}<small>${p.uni?'大學':'非大學'}｜將來：${p.job}</small></button>`).join('')}
+  show(`${hud()}<div class="scene">🧭</div><h2>你想行邊條路？</h2>
+   ${open.map(p=>`<button class="choice" data-n="${p.n}">${p.e} ${p.n}<small>${p.uni?'大學':'非大學'}｜將來：${p.job}</small></button>`).join('')}
    ${shut.length?`<p class="small muted">未達要求：${shut.map(p=>p.n).join('、')}</p>`:''}`);
   app.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
     S.path=PATHS.find(p=>p.n===b.dataset.n);
@@ -687,25 +694,25 @@ function path(){
 // ===== 6. 工作同30歲 =====
 function job(){
   S.label='22歲';apply({r:S.path.r,p:S.flags.love?10:0});
-  outcome(S.flags.love?'你做緊同自己興趣有關嘅嘢，返工有動力。':'呢份工同你鍾意嘅嘢冇乜關係，你諗緊係咪要咁做落去。',`你做咗${S.path.job}`);
+  outcome(S.flags.love?'你做緊同自己興趣有關嘅嘢，返工有動力。':'呢份工同你鍾意嘅嘢冇乜關係，你諗緊係咪要咁做落去。',`你做咗${S.path.job}`,'',S.path.e);
 }
 const workTask=()=>{S.label='24歲';station('field','返工：做10下掌上壓（可以跪住做）','表現決定你幾多人工','24歲・返工',(p,res,skipped)=>{if(!skipped)apply({r:Math.round(p*20)});outcome(res)})};
 function ev25(){
   S.label='26歲';
-  if(S.flags.love)choiceScreen('有份工人工高三成搵你，但同你興趣冇關。',[
-   {l:'轉工',f:()=>{apply({r:20,p:-10,love:false});return '人工多咗，但返工好似機械咁。'}},
-   {l:'留低做自己鍾意嘅嘢',f:()=>{apply({p:10});return '人工唔算高，但你好清楚自己做緊乜。'}}]);
-  else choiceScreen('有機會轉去做你鍾意嘅嘢，但人工少三成。',[
-   {l:'轉',f:()=>{apply({r:-15,p:15,love:true});return '慳啲使，但你好耐冇試過咁期待返工。'}},
-   {l:'唔轉，穩陣啲',f:()=>{apply({r:5});return '你繼續做落去，偶然會諗：如果當初轉咗會點？'}}]);
+  if(S.flags.love)choiceScreen('💼','有份工人工高三成搵你，但同你興趣冇關。',[
+   {l:'💰 轉工',f:()=>{apply({r:20,p:-10,love:false});return '人工多咗，但返工好似機械咁。'}},
+   {l:'❤️ 留低做自己鍾意嘅嘢',f:()=>{apply({p:10});return '人工唔算高，但你好清楚自己做緊乜。'}}]);
+  else choiceScreen('💼','有機會轉去做你鍾意嘅嘢，但人工少三成。',[
+   {l:'❤️ 轉',f:()=>{apply({r:-15,p:15,love:true});return '慳啲使，但你好耐冇試過咁期待返工。'}},
+   {l:'🛡️ 唔轉，穩陣啲',f:()=>{apply({r:5});return '你繼續做落去，偶然會諗：如果當初轉咗會點？'}}]);
 }
-const ev27=()=>{S.label='27歲';choiceScreen('27歲，你諗緊人生下一步。',[
- {l:'同另一半結婚，成家立室',f:()=>{apply({family:true,b:10,r:-10});return '婚禮喺教會舉行，團契班朋友全部嚟咗。'}},
- {l:'申請去外國工作幾年',f:()=>{apply({abroad:true,r:10,b:-10,p:5});return '你喺外國見咗好多新嘅嘢，但好掛住香港嘅人。'}},
- {l:'留喺香港，專心事業',f:()=>{apply({r:10});return '你升咗職，工作愈嚟愈上手。'}}]);};
+const ev27=()=>{S.label='27歲';choiceScreen('🧭','27歲，身邊嘅朋友有人結婚、有人移民、有人儲首期。你諗緊人生下一步。',[
+ {l:'💍 同另一半結婚，成家立室',f:()=>{apply({family:true,b:10,r:-10});return '婚禮喺教會舉行，團契班朋友全部嚟咗。'}},
+ {l:'✈️ 申請去外國工作幾年',f:()=>{apply({abroad:true,r:10,b:-10,p:5});return '你喺外國見咗好多新嘅嘢，但好掛住香港嘅人。'}},
+ {l:'🏙️ 留喺香港，專心事業',f:()=>{apply({r:10});return '你升咗職，工作愈嚟愈上手。'}}]);};
 function task28(){
   S.label='28歲';
-  show(`${hud()}<h2>28歲，你想將時間放喺邊？</h2>
+  show(`${hud()}<div class="scene">⏳</div><h2>28歲，你想將時間放喺邊？</h2>
    <button class="choice" data-k="b">🤝 關係：喺站長面前，同一個團友講一句真心欣賞佢嘅說話<small>${ST.team}｜關係 +15</small></button>
    <button class="choice" data-k="h">🏃 健康：平板支撐 30 秒<small>${ST.field}｜健康 +15</small></button>
    <button class="choice" data-k="help">🫶 幫人：陪一個未完成嘅團友去佢下一個站，幫佢打氣<small>${ST.team}｜幫到人</small></button>`);
@@ -716,9 +723,9 @@ function task28(){
     if(k==='help')station('team','陪一個未完成嘅團友去佢下一個站，幫佢打氣','完成後一齊返嚟團隊站',`28歲・幫人`,(p,res,skipped)=>{if(!skipped){S.helped++;apply({p:10,b:5})}outcome(res)});
   });
 }
-const ev28=()=>{S.label='30歲';choiceScreen('教會中三團契缺導師，有人問你可唔可以幫手。',[
- {l:'答應',f:()=>{S.helped++;apply({fel:true,p:15,h:-5});return '你陪住一班揀緊科嘅中三生，好似見返以前嘅自己。'}},
- {l:'工作太忙，遲啲先',f:()=>{apply({r:5});return '你繼續專心返工。'}}]);};
+const ev28=()=>{S.label='30歲';choiceScreen('⛪','教會中三團契缺導師，有人問你可唔可以幫手。',[
+ {l:'🙌 答應',f:()=>{S.helped++;apply({fel:true,p:15,h:-5});return '你陪住一班揀緊科嘅中三生，好似見返以前嘅自己。'}},
+ {l:'⏰ 工作太忙，遲啲先',f:()=>{apply({r:5});return '你繼續專心返工。'}}]);};
 
 // ===== 7. 結局＋成就卡 =====
 function end(){
@@ -735,7 +742,7 @@ function end(){
   show(`<div class="result">
     <p class="small muted" style="margin:0">A11BLOOMS 揀科人生</p>
     <h2 style="margin:0 0 4px">${esc(S.name)}嘅成就卡</h2>
-    <p style="margin:0 0 4px">30歲，做緊<b>${S.path.job}</b>（${S.path.n}）</p>
+    <p style="margin:0 0 4px">${S.path.e} 30歲，做緊<b>${S.path.job}</b>（${S.path.n}）</p>
     <div class="subs" style="margin:0 0 6px">${S.subs.map(s=>`<span>${s.n} ${GL[S.grades[s.k]]}</span>`).join('')}</div>
     <ul class="goalres">${G.map(g=>`<li><span>${g.n}</span><span>${g.ok(S)?'✅ 達成':'— 未達成'}</span></li>`).join('')}</ul>
     <div class="badges">${BADGES.map(b=>{const on=earned.includes(b.k);return `<div class="badge ${on?'on':'off'} ${S.newB.includes(b.k)?'new':''}"><b>${b.i}</b>${b.n}</div>`}).join('')}</div>
