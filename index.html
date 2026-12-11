@@ -294,13 +294,13 @@ function home(){
 
 // ===== 組長模式 =====
 function leader(){
-  let okPin=leaderOK;try{okPin=okPin||sessionStorage.getItem('a11-leader')==='1'}catch{}
+  let okPin=leaderOK;try{okPin=okPin||sessionStorage.getItem('a11-leader')===LEADER_PIN}catch{}
   if(!okPin){
     show(`<h2>組長模式</h2><label for="pin" class="small muted">密碼</label>
      <input id="pin" type="password" autocomplete="off"><p class="err" id="pe" hidden>密碼唔啱</p>
      <button class="btn" id="go">進入</button><button class="btn ghost" id="back">返主頁</button>`);
     $('back').onclick=home;
-    $('go').onclick=()=>{if($('pin').value===LEADER_PIN){leaderOK=true;try{sessionStorage.setItem('a11-leader','1')}catch{}leader()}else $('pe').hidden=false};
+    $('go').onclick=()=>{if($('pin').value===LEADER_PIN){leaderOK=true;try{sessionStorage.setItem('a11-leader',LEADER_PIN)}catch{}leader()}else $('pe').hidden=false};
     return;
   }
   show(`<h2>導師解鎖</h2>
