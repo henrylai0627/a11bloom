@@ -284,25 +284,7 @@ function home(){
    :`<button class="btn" id="go" style="margin-top:18px">開始</button>${sv?'<button class="btn ghost" id="cont">睇返上次成就卡</button>':''}`}
   ${got.length?`<p class="small muted" style="margin:18px 0 0">你嘅成就簿：${BADGES.filter(b=>got.includes(b.k)).map(b=>b.i).join(' ')}（${got.length}/${BADGES.length}）</p>`:''}
   ${lives.length?`<p class="small muted" style="margin:6px 0 0">你玩過：${lives.slice(-3).map(l=>esc(l)).join('；')}</p>`:''}
-  <details><summary>組長流程（2小時）</summary>
-   <p class="small" style="margin:10px 0 4px"><b>站點（每站一位導師）</b></p>
-   <ol class="small">
-    <li>${ST.art}：預備紙筆，畫畫或表演</li>
-    <li>${ST.field}：操場，跑圈、掌上壓、平板支撐</li>
-    <li>${ST.team}：二人三足（預備毛巾或繩）、欣賞團友、幫人</li>
-   </ol>
-   <p class="small" style="margin:10px 0 4px"><b>時間表</b></p>
-   <ol class="small">
-    <li>0:00 破冰、唱詩、講解站點（20分鐘）</li>
-    <li>0:20 開場：「你理想人生係點？揀科最擔心咩？」（10分鐘）</li>
-    <li>0:30 遊戲：照自己真心想揀嘅科玩（50分鐘）</li>
-    <li>1:20 分組分享，用結尾問題（20分鐘）</li>
-    <li>1:40 信息：羅馬書12:6、歌羅西書3:23（10分鐘）</li>
-    <li>1:50 為大家揀科互相代禱（10分鐘）</li>
-   </ol>
-   <p class="small muted">開始前：喺組長模式睇「金句卡」，截圖印出嚟，收埋喺學校唔同地方。</p>
-   <button class="btn ghost" id="leader" style="margin-top:6px">組長模式</button>
-  </details>
+  <p class="center" style="margin:22px 0 0"><button class="link" id="leader">導師入口</button></p>
   <p class="small muted" style="margin-top:22px">遊戲經過簡化。實際科目組合、大學入學要求，以學校同 JUPAS 資料為準，記得同班主任或升學輔導老師傾。</p>`);
   $('go').onclick=()=>{if(sv&&!sv.done&&!confirm('由頭開始會刪走上次未玩完嘅進度，確定？'))return;setup()};
   if(sv)$('cont').onclick=()=>resume(sv);
@@ -330,7 +312,25 @@ function leader(){
     <button data-s="0">✓</button>${[1,2,3,4,5].map(n=>`<button data-s="${n}">${n}</button>`).join('')}</div>
    <button class="link" data-s="${SKIP}" style="padding:0 0 14px">學生做唔到？出「跳過碼」（當冇做）</button>
    <div id="uc"></div>
-   <button class="btn ghost" id="cards">金句卡</button><button class="btn ghost" id="back">返主頁</button>`);
+   <button class="btn ghost" id="cards">金句卡</button><button class="btn ghost" id="back">返主頁</button>
+  <details><summary>組長流程（2小時）</summary>
+   <p class="small" style="margin:10px 0 4px"><b>站點（每站一位導師）</b></p>
+   <ol class="small">
+    <li>${ST.art}：預備紙筆，畫畫或表演</li>
+    <li>${ST.field}：操場，跑圈、掌上壓、平板支撐</li>
+    <li>${ST.team}：二人三足（預備毛巾或繩）、欣賞團友、幫人</li>
+   </ol>
+   <p class="small" style="margin:10px 0 4px"><b>時間表</b></p>
+   <ol class="small">
+    <li>0:00 破冰、唱詩、講解站點（20分鐘）</li>
+    <li>0:20 開場：「你理想人生係點？揀科最擔心咩？」（10分鐘）</li>
+    <li>0:30 遊戲：照自己真心想揀嘅科玩（50分鐘）</li>
+    <li>1:20 分組分享，用結尾問題（20分鐘）</li>
+    <li>1:40 信息：羅馬書12:6、歌羅西書3:23（10分鐘）</li>
+    <li>1:50 為大家揀科互相代禱（10分鐘）</li>
+   </ol>
+   <p class="small muted">開始前：撳上面嘅「金句卡」，截圖印出嚟，收埋喺學校唔同地方。</p>
+  </details>`);
   app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{
     const c=$('tc').value.trim();
     if(!/^\d{4}$/.test(c)){$('uc').innerHTML='<p class="err" style="margin:4px 0 12px">任務碼要係4位數字</p>';return}
