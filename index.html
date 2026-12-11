@@ -247,7 +247,7 @@ function chips(){
 // Progress is saved at every step so a reload or a closed tab can resume
 const SAVE='a11-save';
 const save=()=>store.set(SAVE,{...S,path:S.path?S.path.n:null});
-function resume(sv){S=sv;S.path=PATHS.find(p=>p.n===sv.path)||null;run()}
+function resume(sv){S=sv;S.found=S.found||[];S.path=PATHS.find(p=>p.n===sv.path)||null;run()}
 // Result screen for a finished step; the step is committed before the screen shows
 function outcome(html,title,pre){
   const go=commit(),c=chips();
@@ -354,7 +354,7 @@ function setup(){
   });
   $('go').onclick=()=>{
     const nm=$('nm').value.trim()||'無名氏';store.set('a11-name',nm);
-    S={name:nm,goals:[...sel],subs:[],m:{h:70,b:50,r:30,p:60},flags:{},helped:0,tuition:0,label:'中三',notes:[],tk:[],hunt:null,i:-1};
+    S={name:nm,goals:[...sel],subs:[],m:{h:70,b:50,r:30,p:60},flags:{},helped:0,tuition:0,label:'中三',notes:[],tk:[],hunt:null,found:[],i:-1};
     next();
   };
 }
@@ -362,8 +362,8 @@ function setup(){
 // ===== 流程 =====
 const STEPS=()=>[
  ()=>reflect('gift'), choose, ()=>reasons(0), intro4,
- ()=>subjEvent(0,'中四'), ev4, ()=>groupEvent('field','中四'),
- ()=>subjEvent(1,'中五'), ev5, ()=>chance('school'), ()=>groupEvent('team','中五'),
+ ()=>subjEvent(0,'中四'), ev4, ()=>groupEvent('field','中四'), ()=>groupEvent('hunt','中四'),
+ ()=>subjEvent(1,'中五'), ev5, ()=>chance('school'), ()=>groupEvent('team','中五'), ()=>groupEvent('hunt','中五'),
  ()=>subjEvent(2,'中六'), ()=>groupEvent('hunt','中六'), ev6,
  dse, path, ()=>reflect('dse'), job, workTask, ev25, ()=>chance('adult'), ev27, task28, ev28, ()=>reflect('r30'), end
 ];
@@ -472,7 +472,7 @@ function groupEvent(kind,label){
   const E={
    field:{t:'陸運會班際接力缺人，班長問你可唔可以頂上。',yes:'參加，去跑',no:'唔參加'},
    team:{t:'班際活動日有二人三足比賽，有個同學搵你一齊。',yes:'答應佢',no:'推咗佢'},
-   hunt:{t:'返學返咗咁多年，你開始問：讀書之外，人生仲有咩意義？聽講學校某處收埋咗金句卡。',yes:'去追求，去搵',no:'冇時間，返去溫書'}
+   hunt:{t:{中四:'有師兄師姐話，學校某處收埋咗金句卡，搵到嘅人會得到鼓勵。',中五:'功課愈嚟愈多，你想搵啲嘢支撐自己。學校仲有金句卡未俾人搵到。',中六:'返學返咗咁多年，你開始問：讀書之外，人生仲有咩意義？學校仲有金句卡等緊你。'}[label],yes:'去追求，去搵',no:'冇時間，返去溫書'}
   }[kind];
   show(`${hud()}<p class="serif" style="font-size:21px;line-height:1.7">${E.t}</p>
    <button class="choice" id="a">${E.yes}<small>${kind==='hunt'?'📖 追求信仰｜搵金句卡，自己手機輸入卡上嘅碼':ST[kind]+'｜要搵站長解鎖'}</small></button>
@@ -585,14 +585,14 @@ function hunt(){
    <button class="btn" id="go">確認</button>
    <p class="small muted center" style="margin-top:14px">真係搵唔到？去搵導師幫手。</p>
    ${demo?'<button class="btn ghost" id="dh">🧪 試玩模式：當搵到一張卡</button>':''}`);
-  if(demo)$('dh').onclick=()=>{$('hc').value=HUNT[Math.floor(R()*HUNT.length)].c;$('go').click()};
+  if(demo)$('dh').onclick=()=>{$('hc').value=HUNT.find(x=>!S.found.includes(x.c)).c;$('go').click()};
   $('go').onclick=()=>{
     const h=HUNT.find(x=>x.c===$('hc').value.trim());
-    if(!h){$('he').hidden=false;return}
-    S.hunt=h;apply({fel:true,p:10});S.tk.push({st:'hunt',p:1});
+    if(!h||S.found.includes(h.c)){$('he').textContent=h?'呢張卡你搵過喇，搵第二張':'唔係呢個碼，再搵吓';$('he').hidden=false;return}
+    S.hunt=h;S.found.push(h.c);apply({fel:true,p:6});S.tk.push({st:'hunt',p:1});
     const go=commit(),c=chips();
     show(`${hud()}<h2>你搵到咗！</h2><div class="verse"><blockquote>${h.v}</blockquote><cite>${h.r}（和合本）</cite></div>
-     ${c}<p class="small muted">你開始認真追求信仰。記住呢節金句，分享時講畀組員聽。</p><button class="btn" id="n">繼續</button>`);
+     ${c}<p class="small muted">你已經搵到 ${S.found.length} 張金句卡。記住呢節金句，分享時講畀組員聽。</p><button class="btn" id="n">繼續</button>`);
     $('n').onclick=go;
   };
 }
@@ -744,7 +744,7 @@ function end(){
    <h3 class="serif">你嘅揀科</h3>
    <table>${S.subs.map(s=>`<tr><td>${s.n}<br><span class="small muted">理由：${s.reason}</span></td><td>${GL[S.grades[s.k]]}</td></tr>`).join('')}</table>
    ${S.dropped?`<p class="small muted">中五退修咗：${S.dropped}</p>`:''}
-   ${S.hunt?`<div class="verse"><blockquote>${S.hunt.v}</blockquote><cite>你搵到嘅金句：${S.hunt.r}（和合本）</cite></div>`:''}
+   ${HUNT.filter(h=>(S.found||[]).includes(h.c)).map(h=>`<div class="verse"><blockquote>${h.v}</blockquote><cite>你搵到嘅金句：${h.r}（和合本）</cite></div>`).join('')}
    ${S.notes.length?`<h3 class="serif">你途中寫低嘅諗法</h3>${S.notes.map(n=>`<div class="outcome small"><b>${n.l}</b>　${esc(n.t)}</div>`).join('')}`:''}
    <div class="verse"><blockquote>${V.end.t}</blockquote><cite>${V.end.c}</cite></div>
    <h3 class="serif" style="margin-top:0">小組分享</h3>
