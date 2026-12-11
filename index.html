@@ -238,6 +238,7 @@ const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{re
 const pad4=n=>String(n).padStart(4,'0');
 // 導師解鎖碼：由任務碼＋評分（0 = 只確認）推算；唔同評分一定出唔同碼
 const unlockCode=(ch,sc)=>pad4(((+ch*9973+sc*7919+4241)*31)%10000);
+const SKIP=9; // score slot for the leader-issued skip code
 let S,timers=[],leaderOK=false,delta={};
 const clearTimers=()=>{timers.forEach(clearInterval);timers=[]};
 // Wall-clock countdown: stays correct when the phone locks or the tab sleeps
@@ -330,13 +331,14 @@ function leader(){
    <p class="small muted" style="margin:0">心算、記憶任務㩒「確認」；其他任務按表現評 1–5 分</p>
    <div class="score" style="grid-template-columns:repeat(6,1fr)">
     <button data-s="0">✓</button>${[1,2,3,4,5].map(n=>`<button data-s="${n}">${n}</button>`).join('')}</div>
+   <button class="link" data-s="${SKIP}" style="padding:0 0 14px">學生做唔到？出「跳過碼」（當冇做）</button>
    <div id="uc"></div>
    <button class="btn ghost" id="cards">尋寶卡</button><button class="btn ghost" id="back">返主頁</button>`);
-  app.querySelectorAll('.score button').forEach(b=>b.onclick=()=>{
+  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{
     const c=$('tc').value.trim();
     if(!/^\d{4}$/.test(c)){$('uc').innerHTML='<p class="err" style="margin:4px 0 12px">任務碼要係4位數字</p>';return}
     const s=+b.dataset.s;
-    $('uc').innerHTML=`<p class="small muted center" style="margin:6px 0 0">解鎖碼（${s?s+'分':'確認'}）</p><div class="bigcode">${unlockCode(c,s)}</div>`;
+    $('uc').innerHTML=`<p class="small muted center" style="margin:6px 0 0">${s===SKIP?'跳過碼':`解鎖碼（${s?s+'分':'確認'}）`}</p><div class="bigcode">${unlockCode(c,s)}</div>`;
   });
   $('back').onclick=home;
   $('cards').onclick=()=>{
@@ -363,7 +365,7 @@ function setup(){
   });
   $('go').onclick=()=>{
     const nm=$('nm').value.trim()||'無名氏';store.set('a11-name',nm);
-    S={name:nm,goals:[...sel],subs:[],m:{h:70,b:60,r:30,p:60},flags:{},helped:0,tuition:0,label:'中三',notes:[],tk:[],hunt:null,i:-1};
+    S={name:nm,goals:[...sel],subs:[],m:{h:70,b:50,r:30,p:60},flags:{},helped:0,tuition:0,label:'中三',notes:[],tk:[],hunt:null,i:-1};
     next();
   };
 }
@@ -372,9 +374,9 @@ function setup(){
 const STEPS=()=>[
  ()=>reflect('gift'), choose, ()=>reasons(0), intro4,
  ()=>subjEvent(0,'中四'), ev4, ()=>groupEvent('field','中四'),
- ()=>subjEvent(1,'中五'), ev5, ()=>groupEvent('team','中五'),
+ ()=>subjEvent(1,'中五'), ev5, ()=>chance('school'), ()=>groupEvent('team','中五'),
  ()=>subjEvent(2,'中六'), ()=>groupEvent('hunt','中六'), ev6,
- dse, path, ()=>reflect('dse'), job, workTask, ev25, ev27, task28, ev28, ()=>reflect('r30'), end
+ dse, path, ()=>reflect('dse'), job, workTask, ev25, ()=>chance('adult'), ev27, task28, ev28, ()=>reflect('r30'), end
 ];
 const run=()=>{delta={};STEPS()[S.i]()};
 const next=()=>{S.i++;save();run()};
@@ -488,8 +490,8 @@ function groupEvent(kind,label){
    <button class="choice" id="b">${E.no}</button>`);
   $('a').onclick=()=>{
     if(kind==='hunt')return hunt();
-    if(kind==='field')return station('field','跑一個操場圈','跑完畀站長評分',`${label}・陸運會`,(p,res,skipped)=>{apply(skipped?{b:-5}:{h:Math.round(15*p)+3,b:5});outcome(res)});
-    station('team','同一個團友玩二人三足，由起點去到終點','兩個人一齊搵站長',`${label}・二人三足`,(p,res,skipped)=>{apply(skipped?{b:-5}:{b:Math.round(15*p)+3});outcome(res)});
+    if(kind==='field')return station('field','跑一個操場圈','跑完畀站長評分',`${label}・陸運會`,(p,res,skipped)=>{apply(skipped?{b:-5}:{h:Math.round(10*p)+2,b:5});outcome(res)});
+    station('team','同一個團友玩二人三足，由起點去到終點','兩個人一齊搵站長',`${label}・二人三足`,(p,res,skipped)=>{apply(skipped?{b:-5}:{b:Math.round(10*p)+2});outcome(res)});
   };
   $('b').onclick=()=>{apply(kind==='hunt'?{}:{b:-5});
     outcome(kind==='hunt'?'你留喺課室繼續溫書。':'你冇參加，之後聽到大家講得好開心。')};
@@ -531,13 +533,13 @@ function unlock(st,title,appText,scored,cb,appPerf){
    <label for="uk" class="small muted">導師輸入解鎖碼</label>
    <input id="uk" inputmode="numeric" maxlength="4" autocomplete="off">
    <p class="err" id="ue" hidden>解鎖碼唔啱，請導師再試</p>
-   <button class="btn" id="go">解鎖</button>
-   <button class="link" id="skip">站長唔喺度？跳過任務（當冇做）</button>`);
-  $('skip').onclick=()=>{if(!confirm('跳過會當你冇做呢個任務，確定？'))return;S.tk.push({st,p:0});cb(0,'你跳過咗呢個任務。',true)};
+   <button class="btn" id="go">解鎖</button>`);
   $('go').onclick=()=>{
     const v=$('uk').value.trim();
-    const sc=[0,1,2,3,4,5].find(s=>unlockCode(ch,s)===v);
+    const sc=[0,1,2,3,4,5,SKIP].find(s=>unlockCode(ch,s)===v);
     if(sc===undefined){$('ue').hidden=false;return}
+    // Only a leader can let a student skip; it counts as not doing the task
+    if(sc===SKIP){S.tk.push({st,p:0});return cb(0,'導師批准你跳過呢個任務。',true)}
     const p=scored?(sc?sc/5:.6):appPerf;
     S.tk.push({st,p});
     cb(p,scored?(sc?`導師畀咗你 <b>${sc}/5</b> 分`:'導師確認咗你完成'):appText);
@@ -590,8 +592,7 @@ function hunt(){
    <input id="hc" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="經文卡碼">
    <p class="err" id="he" hidden>唔係呢個碼，再搵吓</p>
    <button class="btn" id="go">確認</button>
-   <button class="link" id="skip">搵唔到？放棄尋寶</button>`);
-  $('skip').onclick=()=>outcome('你搵咗好耐都搵唔到，返去課室繼續溫書。');
+   <p class="small muted center" style="margin-top:14px">真係搵唔到？去搵導師幫手。</p>`);
   $('go').onclick=()=>{
     const h=HUNT.find(x=>x.c===$('hc').value.trim());
     if(!h){$('he').hidden=false;return}
@@ -629,9 +630,41 @@ const ev6=()=>choiceScreen('中六，DSE 壓力好大，你開始失眠。',[
  {l:'打機減壓',f:()=>{addAll(-2);apply({p:5});return '你放鬆咗，但時間過得好快。'}}
 ]);
 
+// Random life events: one in secondary school, one in working life
+const CHANCE={
+ school:[
+  {t:'你病咗成個禮拜，追唔切功課。',fx:{h:-10},sub:-3},
+  {t:'屋企人入咗醫院，你放學要去探病。',fx:{p:-8,b:5}},
+  {t:'你喺團契識到一個好傾得嘅朋友。',fx:{b:10}},
+  {t:'你去咗教會夏令營，返嚟之後心定咗好多。',fx:{p:10}},
+  {t:'老師喺全班面前讚你有進步。',fx:{p:5},sub:4},
+  {t:'你同好朋友嗌咗大交，成個月冇講嘢。',fx:{b:-10,p:-5}}],
+ adult:[
+  {t:'公司業績差，全部人減人工。',fx:{r:-10,p:-5}},
+  {t:'上司欣賞你，加咗你人工。',fx:{r:10}},
+  {t:'中學同學搞聚會，大家傾到好夜。',fx:{b:8}},
+  {t:'屋企人急需用錢，你攞咗積蓄出嚟幫手。',fx:{r:-10,b:6}},
+  {t:'你長期加班，身體開始出毛病。',fx:{h:-12}},
+  {t:'朋友邀請你返教會小組，你開始每星期都去。',fx:{p:8,b:4}}]
+};
+// Health under 40 forces the sick event instead of a random one
+const SICK={
+ school:{t:'你一直冇好好休息，終於病到要請假兩個禮拜。',fx:{h:8,p:-5},sub:-5},
+ adult:{t:'你身體一直好差，終於入咗醫院，要停工休養。',fx:{h:10,r:-10}}
+};
+function chance(kind){
+  const e=S.m.h<40?SICK[kind]:CHANCE[kind][Math.floor(R()*CHANCE[kind].length)];
+  apply(e.fx);if(e.sub)addAll(e.sub);
+  outcome(e.t+(e.sub?`<br>全部科目成績 ${e.sub>0?'+':''}${e.sub}`:''),'突發事件');
+}
+
 // ===== 5. DSE 同出路 =====
 function dse(){
   S.label='DSE';
+  // Low health or peace costs marks in the exam
+  let note='';
+  if(S.m.h<40){addAll(-6);note='你考試期間病咗，發揮失準，全部科目成績 -6。'}
+  else if(S.m.p<40){addAll(-4);note='你壓力太大，考試時腦海一片空白，全部科目成績 -4。'}
   S.grades={};S.subs.forEach(s=>S.grades[s.k]=lvl(clamp(s.score+Math.round((R()-.5)*12),0,100)));
   const avgS=S.subs.reduce((a,s)=>a+s.score,0)/S.subs.length;
   S.core=lvl(clamp(35+avgS*.4+(S.tuition?3:0)+Math.round((R()-.5)*16),0,100));
@@ -639,6 +672,7 @@ function dse(){
   show(`${hud()}<h2>DSE 放榜</h2><table>
    ${S.subs.map(s=>`<tr><td>${s.n}</td><td>${GL[S.grades[s.k]]}</td></tr>`).join('')}
    <tr><td>核心科（中英數公，簡化）</td><td>${GL[S.core]}</td></tr></table>
+   ${note?`<div class="outcome">${note}</div>`:''}
    <p class="muted small">${S.core>=3?'核心科達到大學基本要求。':'核心科未達大學基本要求，大學學位暫時入唔到。'}</p>
    <button class="btn" id="n">睇出路</button>`);
   $('n').onclick=go;
@@ -673,7 +707,7 @@ function ev25(){
    {l:'唔轉，穩陣啲',f:()=>{apply({r:5});return '你繼續做落去，偶然會諗：如果當初轉咗會點？'}}]);
 }
 const ev27=()=>{S.label='27歲';choiceScreen('27歲，你諗緊人生下一步。',[
- {l:'同另一半結婚，成家立室',f:()=>{apply({family:true,b:15,r:-10});return '婚禮喺教會舉行，團契班朋友全部嚟咗。'}},
+ {l:'同另一半結婚，成家立室',f:()=>{apply({family:true,b:10,r:-10});return '婚禮喺教會舉行，團契班朋友全部嚟咗。'}},
  {l:'申請去外國工作幾年',f:()=>{apply({abroad:true,r:10,b:-10,p:5});return '你喺外國見咗好多新嘅嘢，但好掛住香港嘅人。'}},
  {l:'留喺香港，專心事業',f:()=>{apply({r:10});return '你升咗職，工作愈嚟愈上手。'}}]);};
 function task28(){
