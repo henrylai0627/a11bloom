@@ -206,7 +206,7 @@ const BADGES=[
  {k:'mem',i:'🐘',n:'記憶大師',ok:S=>S.tk.some(t=>t.st==='mem'&&t.p===1)},
  {k:'art',i:'🎨',n:'創作人',ok:S=>S.tk.some(t=>t.st==='art'&&t.p===1)},
  {k:'team',i:'🤝',n:'好隊友',ok:S=>S.helped>=1||S.tk.some(t=>t.st==='team'&&t.p>=.8)},
- {k:'hunt',i:'🗺️',n:'尋寶者',ok:S=>S.hunt},
+ {k:'hunt',i:'📖',n:'追求信仰',ok:S=>S.hunt},
  {k:'top',i:'📚',n:'學霸',ok:S=>S.grades&&Object.values(S.grades).includes(7)},
  {k:'brave',i:'🔄',n:'勇氣',ok:S=>!!S.dropped},
  {k:'heart',i:'❤️',n:'跟住心走',ok:S=>S.flags.love},
@@ -292,7 +292,7 @@ function home(){
     <li>1:40 信息：羅馬書12:6、歌羅西書3:23（10分鐘）</li>
     <li>1:50 為大家揀科互相代禱（10分鐘）</li>
    </ol>
-   <p class="small muted">開始前：喺組長模式睇「尋寶卡」，截圖印出嚟，收埋喺學校唔同地方。</p>
+   <p class="small muted">開始前：喺組長模式睇「金句卡」，截圖印出嚟，收埋喺學校唔同地方。</p>
    <button class="btn ghost" id="leader" style="margin-top:6px">組長模式</button>
   </details>
   <p class="small muted" style="margin-top:22px">遊戲經過簡化。實際科目組合、大學入學要求，以學校同 JUPAS 資料為準，記得同班主任或升學輔導老師傾。</p>`);
@@ -322,7 +322,7 @@ function leader(){
     <button data-s="0">✓</button>${[1,2,3,4,5].map(n=>`<button data-s="${n}">${n}</button>`).join('')}</div>
    <button class="link" data-s="${SKIP}" style="padding:0 0 14px">學生做唔到？出「跳過碼」（當冇做）</button>
    <div id="uc"></div>
-   <button class="btn ghost" id="cards">尋寶卡</button><button class="btn ghost" id="back">返主頁</button>`);
+   <button class="btn ghost" id="cards">金句卡</button><button class="btn ghost" id="back">返主頁</button>`);
   app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{
     const c=$('tc').value.trim();
     if(!/^\d{4}$/.test(c)){$('uc').innerHTML='<p class="err" style="margin:4px 0 12px">任務碼要係4位數字</p>';return}
@@ -331,7 +331,7 @@ function leader(){
   });
   $('back').onclick=home;
   $('cards').onclick=()=>{
-    show(`<h2>尋寶卡</h2><p class="small muted">截圖或者抄落卡紙，收埋喺學校唔同地方。學生搵到就輸入卡上嘅碼。</p>
+    show(`<h2>金句卡</h2><p class="small muted">截圖或者抄落卡紙，收埋喺學校唔同地方。學生搵到就輸入卡上嘅碼。</p>
      ${HUNT.map(h=>`<div class="card"><div class="serif">${h.v}</div><div class="small muted">${h.r}（和合本）</div><div class="bigcode">${h.c}</div></div>`).join('')}
      <button class="btn ghost" id="back">返導師解鎖</button>`);
     $('back').onclick=leader;
@@ -425,7 +425,7 @@ function intro4(){
    <ul class="qs" style="margin-bottom:18px">
     <li><b>手機任務</b>（心算、記憶）：自己做，App 自動計分</li>
     <li><b>實體任務</b>：跑去對應嘅站搵站長，做完由站長評分同解鎖</li>
-    <li>有啲活動可以揀參加或者唔參加，例如陸運會、二人三足、尋寶</li>
+    <li>有啲活動可以揀參加或者唔參加，例如陸運會、二人三足、搵金句卡</li>
     <li>其他人生選擇喺手機揀就得，會影響成績同生活</li>
    </ul>
    ${S.subs.some(s=>!phone(s.t))?'':'<p class="small muted">你嘅科全部都係手機任務，但陸運會、二人三足呢啲活動要跑去搵站長。</p>'}
@@ -472,10 +472,10 @@ function groupEvent(kind,label){
   const E={
    field:{t:'陸運會班際接力缺人，班長問你可唔可以頂上。',yes:'參加，去跑',no:'唔參加'},
    team:{t:'班際活動日有二人三足比賽，有個同學搵你一齊。',yes:'答應佢',no:'推咗佢'},
-   hunt:{t:'DSE 前你好迷惘。聽講學校某處，有人收埋咗鼓勵卡。',yes:'去搵',no:'算啦，返去溫書'}
+   hunt:{t:'返學返咗咁多年，你開始問：讀書之外，人生仲有咩意義？聽講學校某處收埋咗金句卡。',yes:'去追求，去搵',no:'冇時間，返去溫書'}
   }[kind];
   show(`${hud()}<p class="serif" style="font-size:21px;line-height:1.7">${E.t}</p>
-   <button class="choice" id="a">${E.yes}<small>${kind==='hunt'?'🗺️ 尋寶，自己手機輸入卡上嘅碼':ST[kind]+'｜要搵站長解鎖'}</small></button>
+   <button class="choice" id="a">${E.yes}<small>${kind==='hunt'?'📖 追求信仰｜搵金句卡，自己手機輸入卡上嘅碼':ST[kind]+'｜要搵站長解鎖'}</small></button>
    <button class="choice" id="b">${E.no}</button>`);
   $('a').onclick=()=>{
     if(kind==='hunt')return hunt();
@@ -578,9 +578,9 @@ function memTask(title,cb){
 }
 // 尋寶：搵到實體經文卡，輸入卡上嘅碼
 function hunt(){
-  show(`${hud()}<p class="small muted">${S.label}・全體任務</p><span class="station" style="--c:var(--c-hunt)">🗺️ 尋寶</span>
-   <div class="task" style="--c:var(--c-hunt)"><div class="big">喺學校搵一張收埋咗嘅經文卡</div><div class="note">輸入卡上面嘅4位數字</div></div>
-   <input id="hc" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="經文卡碼">
+  show(`${hud()}<p class="small muted">${S.label}・全體任務</p><span class="station" style="--c:var(--c-hunt)">📖 追求信仰</span>
+   <div class="task" style="--c:var(--c-hunt)"><div class="big">喺學校搵一張收埋咗嘅金句卡</div><div class="note">輸入卡上面嘅4位數字</div></div>
+   <input id="hc" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="金句卡碼">
    <p class="err" id="he" hidden>唔係呢個碼，再搵吓</p>
    <button class="btn" id="go">確認</button>
    <p class="small muted center" style="margin-top:14px">真係搵唔到？去搵導師幫手。</p>
@@ -589,10 +589,10 @@ function hunt(){
   $('go').onclick=()=>{
     const h=HUNT.find(x=>x.c===$('hc').value.trim());
     if(!h){$('he').hidden=false;return}
-    S.hunt=h;apply({p:10});S.tk.push({st:'hunt',p:1});
+    S.hunt=h;apply({fel:true,p:10});S.tk.push({st:'hunt',p:1});
     const go=commit(),c=chips();
     show(`${hud()}<h2>你搵到咗！</h2><div class="verse"><blockquote>${h.v}</blockquote><cite>${h.r}（和合本）</cite></div>
-     ${c}<p class="small muted">記住呢節經文，分享時講畀組員聽。</p><button class="btn" id="n">繼續</button>`);
+     ${c}<p class="small muted">你開始認真追求信仰。記住呢節金句，分享時講畀組員聽。</p><button class="btn" id="n">繼續</button>`);
     $('n').onclick=go;
   };
 }
@@ -744,7 +744,7 @@ function end(){
    <h3 class="serif">你嘅揀科</h3>
    <table>${S.subs.map(s=>`<tr><td>${s.n}<br><span class="small muted">理由：${s.reason}</span></td><td>${GL[S.grades[s.k]]}</td></tr>`).join('')}</table>
    ${S.dropped?`<p class="small muted">中五退修咗：${S.dropped}</p>`:''}
-   ${S.hunt?`<div class="verse"><blockquote>${S.hunt.v}</blockquote><cite>你搵到嘅經文：${S.hunt.r}（和合本）</cite></div>`:''}
+   ${S.hunt?`<div class="verse"><blockquote>${S.hunt.v}</blockquote><cite>你搵到嘅金句：${S.hunt.r}（和合本）</cite></div>`:''}
    ${S.notes.length?`<h3 class="serif">你途中寫低嘅諗法</h3>${S.notes.map(n=>`<div class="outcome small"><b>${n.l}</b>　${esc(n.t)}</div>`).join('')}`:''}
    <div class="verse"><blockquote>${V.end.t}</blockquote><cite>${V.end.c}</cite></div>
    <h3 class="serif" style="margin-top:0">小組分享</h3>
