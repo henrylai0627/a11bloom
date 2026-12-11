@@ -7,6 +7,10 @@
 <meta property="og:title" content="揀科人生｜A11BLOOMS">
 <meta property="og:description" content="揀你嘅選修科，快轉到30歲，睇吓你嘅人生會行到邊。">
 <meta property="og:url" content="https://a11bloom.vercel.app">
+<meta property="og:image" content="https://a11bloom.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -636,99 +640,97 @@ function hunt(){
 }
 
 // ===== 4. 高中事件 =====
-// ===== Scene illustrations, drawn as inline SVG =====
-const svg=(bg,label,inner)=>`<svg viewBox="0 0 320 180" role="img" aria-label="${label}" style="width:100%;border-radius:18px;display:block"><rect width="320" height="180" fill="${bg}"/>${inner}</svg>`;
-// A simple figure: head centred at (x,y); mood is smile, flat, sad or sleep; legs adds standing legs
-function kid(x,y,c,mood,legs,hair){
-  const eyes=mood==='sleep'?`<path d="M${x-9} ${y+3}q3 2 6 0M${x+3} ${y+3}q3 2 6 0" stroke="#3A2A22" stroke-width="2" fill="none" stroke-linecap="round"/>`
-    :`<circle cx="${x-6}" cy="${y+2}" r="2" fill="#3A2A22"/><circle cx="${x+6}" cy="${y+2}" r="2" fill="#3A2A22"/>`;
-  const mouth={smile:`M${x-5} ${y+8}q5 5 10 0`,sad:`M${x-5} ${y+11}q5 -5 10 0`}[mood]||`M${x-4} ${y+10}h8`;
-  return `${legs?`<rect x="${x-11}" y="${y+56}" width="8" height="24" rx="3" fill="#1F2350"/><rect x="${x+3}" y="${y+56}" width="8" height="24" rx="3" fill="#1F2350"/>`:''}
-   <rect x="${x-19}" y="${y+15}" width="38" height="46" rx="14" fill="${c}"/><circle cx="${x}" cy="${y}" r="16" fill="#F6C9A8"/>
-   <path d="M${x-16} ${y-2}c0-11 7-17 16-17s16 6 16 17c-5-6-10-9-16-9s-11 3-16 9z" fill="${hair||'#3A2A22'}"/>${eyes}
-   <path d="${mouth}" stroke="#3A2A22" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+// ===== Scene illustrations: pixel art drawn on a small canvas by code =====
+const PXW=128,PXH=72,NV='#1F2350',SKIN='#F2C29B',YEL='#FFD45E',GRASS='#8FD19A',SKY='#BFD9FF',WOOD='#8B5E3C';
+const PAL=['#5B4CD6','#E8366F','#0E9F4F','#E07800','#2F6BFF'];
+// The player's sprite keeps one look for the whole game, derived from their name
+function look(){
+  const n=(typeof S==='object'&&S&&S.name)||'';let h=7;
+  for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;
+  const a=h%5,b=(h>>3)%3,c=(h>>5)&1;
+  return {shirt:PAL[a],hair:['#2B1D17','#4A2F20','#15131F'][b],long:!!c,id:`${a}${b}${c}`};
 }
-const sun=(x,y)=>`<circle cx="${x}" cy="${y}" r="18" fill="#FFD978"/>`;
-const clock=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#1F2350" stroke-width="3"/><path d="M${x} ${y-r*.6}V${y}l${r*.45} ${r*.3}" stroke="#1F2350" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-const ART={
- school:`<img src="img/school.jpg" alt="學校開學" width="960" height="540" style="width:100%;height:auto;border-radius:18px;display:block">`,
- exam:svg('#DDE3FA','測驗考試',`${clock(272,40,20)}
-  <rect x="20" y="28" width="90" height="56" rx="6" fill="#2E356A"/><path d="M32 44h50M32 58h36" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
-  ${kid(160,62,'#5B4CD6','flat')}<rect y="122" width="320" height="58" fill="#C9A27A"/><rect y="122" width="320" height="8" fill="#B58A60"/>
-  <rect x="112" y="106" width="96" height="60" rx="4" fill="#fff" transform="rotate(-4 160 136)"/>
-  <path d="M124 124h66M124 136h66M124 148h40" stroke="#D5D8EE" stroke-width="4" stroke-linecap="round" transform="rotate(-4 160 136)"/>
-  <rect x="222" y="132" width="52" height="8" rx="3" fill="#FFD978" transform="rotate(-24 248 136)"/><path d="M226 147l-8 6 10-1z" fill="#1F2350"/>`),
- art:svg('#FFE9EF','創作同表演',`<path d="M70 150l34-112M150 150L116 38M110 150V40" stroke="#B58A60" stroke-width="6" stroke-linecap="round"/>
-  <rect x="62" y="36" width="96" height="74" rx="4" fill="#fff" stroke="#1F2350" stroke-width="3"/>
-  <circle cx="92" cy="64" r="14" fill="#FFD978"/><path d="M68 104l28-26 20 16 16-12 22 22z" fill="#0E9F4F"/><circle cx="134" cy="58" r="8" fill="#E8366F"/>
-  ${kid(214,70,'#E8366F','smile',1)}
-  <ellipse cx="268" cy="134" rx="34" ry="24" fill="#C9A27A"/><circle cx="254" cy="126" r="6" fill="#2F6BFF"/><circle cx="272" cy="122" r="6" fill="#E8366F"/><circle cx="286" cy="134" r="6" fill="#FFD978"/><circle cx="262" cy="144" r="6" fill="#0E9F4F"/>
-  <text x="252" y="50" font-size="34" fill="#5B4CD6">♪</text><text x="282" y="76" font-size="26" fill="#E07800">♫</text>`),
- sport:svg('#CFE0FF','操場跑步',`${sun(40,34)}<rect y="96" width="320" height="18" fill="#9BD8A5"/><rect y="114" width="320" height="66" fill="#E9825B"/>
-  <path d="M0 136h320M0 158h320" stroke="#fff" stroke-width="3"/>
-  <path d="M276 114V52" stroke="#1F2350" stroke-width="4"/><path d="M276 52h30v22h-30z" fill="#fff" stroke="#1F2350" stroke-width="2"/><path d="M276 52h15v11h-15zM291 63h15v11h-15z" fill="#1F2350"/>
-  <path d="M150 118l-22 30M162 118l26 22" stroke="#1F2350" stroke-width="8" stroke-linecap="round"/>${kid(156,62,'#0E9F4F','smile')}
-  <path d="M140 84l-24 10M172 84l22-12" stroke="#F6C9A8" stroke-width="7" stroke-linecap="round"/>
-  <path d="M70 70h32M58 86h36M72 102h26" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`),
- busy:svg('#FFF3D6','時間表好滿',`<rect x="34" y="34" width="120" height="116" rx="10" fill="#fff" stroke="#1F2350" stroke-width="3"/><rect x="34" y="34" width="120" height="28" rx="10" fill="#E8366F"/>
-  <path d="M62 26v18M126 26v18" stroke="#1F2350" stroke-width="5" stroke-linecap="round"/>
-  ${[0,1,2].map(r=>[0,1,2,3].map(c=>`<rect x="${48+c*26}" y="${74+r*24}" width="16" height="14" rx="3" fill="${(r*4+c)%3===0?'#5B4CD6':(r*4+c)%3===1?'#FFD978':'#D5D8EE'}"/>`).join('')).join('')}
-  ${clock(226,66,34)}<rect x="184" y="136" width="84" height="14" rx="3" fill="#0E9F4F"/><rect x="190" y="122" width="72" height="14" rx="3" fill="#E07800"/><rect x="196" y="110" width="60" height="12" rx="3" fill="#2F6BFF"/>`),
- stuck:svg('#E6E9F8','跟唔上進度',`${kid(160,74,'#5B4CD6','sad',1)}
-  <text x="92" y="62" font-size="40" font-weight="900" fill="#E8366F">?</text><text x="212" y="52" font-size="34" font-weight="900" fill="#E07800">?</text><text x="238" y="100" font-size="28" font-weight="900" fill="#E8366F">?</text>
-  <rect x="34" y="96" width="62" height="74" rx="4" fill="#fff" transform="rotate(-8 65 133)"/><path d="M48 118l30 30M78 118l-30 30" stroke="#E8366F" stroke-width="5" stroke-linecap="round" transform="rotate(-8 65 133)"/>
-  <rect x="232" y="128" width="60" height="12" rx="3" fill="#0E9F4F"/><rect x="238" y="116" width="48" height="12" rx="3" fill="#FFD978"/>`),
- team:svg('#CFE0FF','二人三足',`${sun(280,34)}<rect y="134" width="320" height="46" fill="#9BD8A5"/>
-  <path d="M20 60V134M300 60V134" stroke="#1F2350" stroke-width="4"/><path d="M20 66h280" stroke="#E8366F" stroke-width="5" stroke-dasharray="14 8"/>
-  <rect x="124" y="136" width="8" height="26" rx="3" fill="#1F2350"/><rect x="188" y="136" width="8" height="26" rx="3" fill="#1F2350"/>
-  <rect x="150" y="136" width="8" height="26" rx="3" fill="#1F2350"/><rect x="162" y="136" width="8" height="26" rx="3" fill="#1F2350"/>
-  <rect x="146" y="146" width="28" height="9" rx="4" fill="#E8366F"/>
-  ${kid(140,80,'#5B4CD6','smile')}${kid(180,80,'#E07800','smile',0,'#5A3A22')}
-  <path d="M154 108h12" stroke="#F6C9A8" stroke-width="7" stroke-linecap="round"/>`),
- verse:svg('#DDF3EE','搵到金句卡',`<circle cx="160" cy="96" r="70" fill="#FFD978" opacity=".45"/>
-  <path d="M160 70c-22-12-48-12-70-2v70c22-10 48-10 70 2z" fill="#fff" stroke="#1F2350" stroke-width="3"/><path d="M160 70c22-12 48-12 70-2v70c-22-10-48-10-70 2z" fill="#fff" stroke="#1F2350" stroke-width="3"/>
-  <path d="M104 88h40M104 102h40M104 116h28M176 102h40M176 116h30" stroke="#D5D8EE" stroke-width="4" stroke-linecap="round"/>
-  <path d="M196 78v20M188 85h16" stroke="#5B4CD6" stroke-width="4" stroke-linecap="round"/>
-  <path d="M52 44l4 10 10 4-10 4-4 10-4-10-10-4 10-4zM268 36l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM262 132l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#E07800"/>
-  <path d="M30 150c14-18 30-18 42 0M250 160c12-14 26-14 38 0" stroke="#0E9F4F" stroke-width="5" fill="none" stroke-linecap="round"/>`),
- night:svg('#1F2350','夜晚溫書',`<rect x="24" y="22" width="96" height="78" rx="6" fill="#2E356A"/><path d="M72 22v78M24 61h96" stroke="#1F2350" stroke-width="4"/>
-  <circle cx="96" cy="44" r="12" fill="#FFD978"/><circle cx="101" cy="40" r="10" fill="#2E356A"/>
-  <circle cx="40" cy="38" r="1.6" fill="#fff"/><circle cx="56" cy="78" r="1.6" fill="#fff"/><circle cx="104" cy="82" r="1.6" fill="#fff"/>
-  <circle cx="276" cy="40" r="16" fill="#EEF0FA"/><path d="M276 30v10l7 5" stroke="#1F2350" stroke-width="3" fill="none" stroke-linecap="round"/>
-  <circle cx="212" cy="78" r="9" fill="#FFD978"/>
-  <path d="M236 150V96l-20-26" stroke="#A6ABD6" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M196 62l34 4-10 18z" fill="#FF8FA8"/>
-  ${kid(150,80,'#5B4CD6','sleep')}<rect y="150" width="320" height="30" fill="#8794FF"/>
-  <rect x="34" y="138" width="56" height="12" rx="2" fill="#E8366F"/><rect x="40" y="127" width="48" height="11" rx="2" fill="#0E9F4F"/><rect x="36" y="117" width="52" height="10" rx="2" fill="#E07800"/>
-  <path d="M112 150l38-10 38 10z" fill="#fff"/><rect x="262" y="132" width="16" height="18" rx="3" fill="#fff"/><path d="M278 137h5v8h-5" stroke="#fff" stroke-width="3" fill="none"/>`),
- result:svg('#FFF3D6','DSE 放榜',`<rect x="128" y="22" width="150" height="140" rx="8" fill="#fff" stroke="#1F2350" stroke-width="3"/><rect x="128" y="22" width="150" height="26" rx="8" fill="#5B4CD6"/>
-  <text x="203" y="41" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">DSE RESULT</text>
-  ${[0,1,2,3].map(i=>`<path d="M144 ${70+i*22}h60" stroke="#D5D8EE" stroke-width="5" stroke-linecap="round"/><text x="262" y="${76+i*22}" font-size="16" font-weight="900" fill="${['#0E9F4F','#E07800','#2F6BFF','#E8366F'][i]}" text-anchor="end">${['5**','4','5','3'][i]}</text>`).join('')}
-  ${kid(64,78,'#0E9F4F','smile',1)}
-  <rect x="24" y="28" width="10" height="6" fill="#E8366F" transform="rotate(20 29 31)"/><rect x="96" y="20" width="10" height="6" fill="#2F6BFF" transform="rotate(-25 101 23)"/><rect x="292" y="60" width="10" height="6" fill="#0E9F4F" transform="rotate(30 297 63)"/><rect x="100" y="150" width="10" height="6" fill="#E07800" transform="rotate(-15 105 153)"/>`),
- road:svg('#CFE0FF','揀出路',`${sun(40,34)}<rect y="92" width="320" height="88" fill="#9BD8A5"/>
-  <path d="M130 180h60l-10-50 96-38h-38l-78 26-78-26H44l96 38z" fill="#C8CCDA"/>
-  <path d="M160 176v-34" stroke="#fff" stroke-width="4" stroke-dasharray="8 8"/>
-  <path d="M160 128V60" stroke="#1F2350" stroke-width="5"/><path d="M160 62h54l12 11-12 11h-54z" fill="#E8366F"/><path d="M160 90h-54l-12 11 12 11h54z" fill="#5B4CD6"/>
-  <path d="M258 92l14-26 14 26zM24 92l12-22 12 22z" fill="#0E9F4F"/>`),
- office:svg('#DDE3FA','返工',`<rect x="176" y="20" width="124" height="84" rx="6" fill="#CFE0FF" stroke="#1F2350" stroke-width="3"/>
-  <rect x="188" y="60" width="18" height="44" fill="#8794FF"/><rect x="212" y="40" width="22" height="64" fill="#5B4CD6"/><rect x="240" y="54" width="18" height="50" fill="#8794FF"/><rect x="264" y="34" width="22" height="70" fill="#2E356A"/>
-  ${kid(84,72,'#E07800','flat')}<rect y="130" width="320" height="50" fill="#C9A27A"/><rect y="130" width="320" height="8" fill="#B58A60"/>
-  <rect x="128" y="76" width="84" height="52" rx="5" fill="#1F2350"/><rect x="134" y="82" width="72" height="40" rx="2" fill="#fff"/><path d="M142 94h40M142 104h52M142 114h30" stroke="#D5D8EE" stroke-width="4" stroke-linecap="round"/><rect x="162" y="128" width="16" height="6" fill="#1F2350"/>
-  <rect x="236" y="112" width="18" height="20" rx="3" fill="#fff"/><path d="M254 117h6v9h-6" stroke="#fff" stroke-width="3" fill="none"/>
-  <rect x="24" y="112" width="22" height="20" rx="3" fill="#E8366F"/><path d="M35 112c-8-16 0-26 0-26s8 10 0 26" fill="#0E9F4F"/>`),
- life:svg('#FFE9EF','人生下一步',`${[70,160,250].map(x=>`<circle cx="${x}" cy="90" r="40" fill="#fff" stroke="#1F2350" stroke-width="3"/>`).join('')}
-  <circle cx="70" cy="98" r="16" fill="none" stroke="#FFD978" stroke-width="7"/><path d="M60 78l10-12 10 12-10 8z" fill="#8794FF" stroke="#1F2350" stroke-width="2"/>
-  <path d="M132 96l50-22 8 4-18 16 10 18-8 2-14-14-14 8-4-2 6-10-16 4z" fill="#5B4CD6"/>
-  <rect x="226" y="80" width="16" height="34" fill="#8794FF"/><rect x="244" y="64" width="16" height="50" fill="#2E356A"/><rect x="262" y="88" width="12" height="26" fill="#8794FF"/><path d="M222 114h56" stroke="#1F2350" stroke-width="3" stroke-linecap="round"/>
-  <path d="M112 90h6M202 90h6" stroke="#E8366F" stroke-width="4" stroke-linecap="round"/>`),
- church:svg('#CFE0FF','教會團契',`${sun(40,34)}<rect y="140" width="320" height="40" fill="#9BD8A5"/>
-  <rect x="114" y="84" width="92" height="56" fill="#fff"/><path d="M104 86l56-40 56 40z" fill="#E8366F"/>
-  <path d="M160 46V18M150 28h20" stroke="#1F2350" stroke-width="5" stroke-linecap="round"/>
-  <path d="M148 140v-24a12 12 0 0124 0v24z" fill="#5B4CD6"/><circle cx="160" cy="76" r="8" fill="#FFD978"/>
-  <rect x="124" y="100" width="12" height="20" rx="6" fill="#8794FF"/><rect x="184" y="100" width="12" height="20" rx="6" fill="#8794FF"/>
-  ${kid(56,88,'#0E9F4F','smile',1)}${kid(264,88,'#E07800','smile',1,'#5A3A22')}
-  <path d="M236 60c-6-8-16 0-8 8l8 8 8-8c8-8-2-16-8-8z" fill="#E8366F"/>`)
+const UNI={shirt:'#FFFFFF',hair:'#2B1D17'}, UNI2={shirt:'#FFFFFF',hair:'#4A2F20',long:true};
+const bm=(R,x,y,rows,col)=>rows.forEach((r,j)=>[...r].forEach((ch,i)=>ch==='#'&&R(x+i,y+j,1,1,col)));
+const G={q:['.##.','#..#','...#','..#.','..#.','....','..#.'],heart:['.#.#.','#####','#####','.###.','..#..'],
+ note:['..##','..#.','..#.','###.','###.'],plane:['...#....','#..##...','########','#..##...','...#....'],ring:['.##.','#..#','#..#','.##.'],spark:['.#.','###','.#.']};
+// x is the sprite's left edge, y its feet; the sprite is 9 wide and 20 tall
+function sprite(R,x,y,o){
+  const mood=o.mood||'smile';
+  if(o.run){R(x+1,y-5,2,3,NV);R(x-1,y-3,3,2,NV);R(x+5,y-5,2,3,NV);R(x+6,y-3,3,2,NV)}
+  else if(!o.sit){R(x+2,y-5,2,5,NV);R(x+5,y-5,2,5,NV);R(x+2,y-1,2,1,'#111');R(x+5,y-1,2,1,'#111')}
+  R(x+1,y-12,7,7,o.shirt);R(x,y-11,1,5,o.shirt);R(x+8,y-11,1,5,o.shirt);R(x,y-7,1,1,SKIN);R(x+8,y-7,1,1,SKIN);
+  if(o.shirt==='#FFFFFF')R(x+4,y-12,1,4,'#3B4AA8');
+  R(x+1,y-19,7,7,SKIN);R(x+1,y-20,7,2,o.hair);R(x,y-19,1,3,o.hair);R(x+8,y-19,1,3,o.hair);
+  if(o.long){R(x,y-19,1,9,o.hair);R(x+8,y-19,1,9,o.hair)}
+  if(mood==='sleep'){R(x+2,y-15,2,1,NV);R(x+5,y-15,2,1,NV)}else{R(x+3,y-16,1,2,NV);R(x+5,y-16,1,2,NV)}
+  if(mood==='smile')R(x+3,y-13,3,1,'#B5524A');else R(x+4,y-13,1,1,'#B5524A');
+  if(mood==='sad')R(x+9,y-18,1,2,'#6FB6FF');
+}
+const cloud=(R,x,y)=>{R(x+2,y,6,2,'#fff');R(x,y+2,10,2,'#fff')};
+const sun=(R,x,y)=>{R(x+1,y,5,7,YEL);R(x,y+1,7,5,YEL)};
+const tree=(R,x,y)=>{R(x+3,y-5,2,5,WOOD);R(x,y-13,8,9,'#4FA866');R(x+1,y-15,6,2,'#4FA866');R(x+2,y-11,2,2,'#6CC383')};
+const wclock=(R,x,y)=>{R(x,y,10,10,NV);R(x+1,y+1,8,8,'#fff');R(x+4,y+2,1,4,NV);R(x+5,y+5,2,1,NV)};
+const desk=(R,x,y,w)=>{R(x,y,w,3,WOOD);R(x+1,y+3,2,72-y,WOOD);R(x+w-3,y+3,2,72-y,WOOD)};
+const bubble=(R,x,y,w,h)=>{R(x+1,y,w-2,h,'#fff');R(x,y+1,w,h-2,'#fff')};
+const SCENES={
+ school:['學校開學',(R,me)=>{R(0,0,128,72,SKY);cloud(R,8,6);cloud(R,80,12);sun(R,112,5);R(0,58,128,14,GRASS);R(52,58,24,14,'#E6D9C2');
+  R(32,19,64,4,'#C24B5A');R(34,23,60,35,'#F6F1E7');for(let i=0;i<4;i++)for(let j=0;j<2;j++)(j===1&&(i===1||i===2))||R(39+i*13,27+j*12,8,7,'#7FA8E8');
+  R(58,44,12,14,'#5B4CD6');R(58,7,12,12,'#C24B5A');wclock(R,59,8);R(98,8,1,12,NV);R(99,8,7,4,'#E8366F');tree(R,6,58);tree(R,114,58);
+  sprite(R,20,68,UNI);sprite(R,96,68,UNI2);sprite(R,60,71,me)}],
+ exam:['測驗考試',(R,me)=>{R(0,0,128,72,'#F3E9D2');R(0,56,128,16,'#C9A27A');R(7,7,52,26,WOOD);R(8,8,50,24,'#2F5D4A');R(13,14,24,1,'#E8F0E8');R(13,19,30,1,'#E8F0E8');R(13,24,16,1,'#E8F0E8');wclock(R,104,8);
+  sprite(R,14,56,{...UNI,sit:1,mood:'flat'});desk(R,6,50,26);R(14,48,8,2,'#fff');sprite(R,104,56,{...UNI2,sit:1,mood:'flat'});desk(R,96,50,26);R(104,48,8,2,'#fff');
+  sprite(R,59,58,{...me,sit:1,mood:'flat'});desk(R,46,52,36);R(57,49,13,3,'#fff');R(59,50,8,1,'#C9CEE8');R(72,49,6,1,YEL)}],
+ art:['創作同表演',(R,me)=>{R(0,0,128,72,'#FFE3EA');R(0,58,128,14,'#D9B48F');R(30,30,2,34,WOOD);R(52,30,2,34,WOOD);R(40,36,2,28,WOOD);R(23,13,38,28,NV);R(24,14,36,26,'#fff');
+  R(26,16,32,12,'#9CCBFF');sun(R,48,17);R(26,28,32,10,'#5DB36B');R(30,25,12,3,'#5DB36B');R(46,26,8,2,'#5DB36B');
+  sprite(R,72,68,me);R(66,59,6,1,WOOD);R(64,58,2,3,'#E8366F');R(96,54,18,4,'#C9A27A');R(98,50,14,4,'#E6C9A0');R(100,51,2,2,'#2F6BFF');R(104,51,2,2,'#E8366F');R(108,51,2,2,YEL);R(104,58,2,8,WOOD);
+  bm(R,98,14,G.note,'#5B4CD6');bm(R,110,26,G.note,'#E07800');bm(R,88,24,G.note,'#E8366F')}],
+ sport:['操場跑步',(R,me)=>{R(0,0,128,72,SKY);cloud(R,14,6);sun(R,108,5);R(0,24,128,16,'#B9C4E8');for(let i=0;i<21;i++)R(3+i*6,27+(i%2)*5,3,3,PAL[i%5]);
+  R(0,40,128,6,GRASS);R(0,46,128,26,'#D9694A');R(0,54,128,1,'#fff');R(0,63,128,1,'#fff');for(let j=0;j<13;j++)R(106+(j%2)*2,46+j*2,2,2,'#fff');
+  sprite(R,24,62,{...UNI,run:1,mood:'flat'});sprite(R,62,70,{...me,run:1});R(46,56,10,1,'#fff');R(42,60,8,1,'#fff');R(48,64,8,1,'#fff')}],
+ busy:['時間表好滿',(R,me)=>{R(0,0,128,72,'#FFF1CF');R(0,60,128,12,'#D9B48F');R(11,9,46,40,NV);R(12,10,44,38,'#fff');R(12,10,44,8,'#E8366F');R(20,7,2,6,NV);R(46,7,2,6,NV);
+  for(let i=0;i<5;i++)for(let j=0;j<3;j++)R(16+i*8,22+j*8,5,5,[PAL[0],YEL,'#D5D8EE',PAL[1]][(i*2+j*3)%4]);wclock(R,66,10);
+  for(let k=0;k<9;k++)R(94+(k%2),57-k*4,22,3,PAL[k%5]);sprite(R,68,68,{...me,mood:'sad'})}],
+ stuck:['跟唔上進度',(R,me)=>{R(0,0,128,72,'#DDE2F5');R(0,60,128,12,'#B9BFD9');sprite(R,59,68,{...me,mood:'sad'});bm(R,44,22,G.q,'#E8366F');bm(R,76,14,G.q,'#E07800');bm(R,86,32,G.q,'#5B4CD6');
+  R(19,43,16,20,NV);R(20,44,14,18,'#fff');for(let i=0;i<8;i++){R(23+i,48+i,1,1,'#E8366F');R(30-i,48+i,1,1,'#E8366F')}
+  R(96,56,22,4,'#0E9F4F');R(98,52,18,4,YEL);R(100,48,14,4,'#2F6BFF')}],
+ team:['二人三足',(R,me)=>{R(0,0,128,72,SKY);cloud(R,10,16);sun(R,110,14);R(0,9,128,1,NV);for(let i=0;i<13;i++)R(2+i*10,10,6,4,PAL[i%5]);R(0,48,128,24,GRASS);R(0,58,128,1,'#fff');R(0,70,128,1,'#fff');
+  tree(R,4,48);tree(R,116,48);R(100,58,4,8,'#E07800');R(99,66,6,2,'#E07800');
+  sprite(R,54,68,me);sprite(R,63,68,{...UNI,hair:'#4A2F20'});R(60,62,5,2,'#E8366F');R(62,58,2,1,SKIN)}],
+ verse:['搵到金句卡',(R,me)=>{R(0,0,128,72,'#E7F3EC');R(0,58,128,14,'#CFE8D5');R(6,42,34,16,'#4FA866');R(10,38,26,4,'#4FA866');R(12,44,3,3,'#E8366F');R(28,48,3,3,YEL);R(20,40,3,3,'#fff');
+  R(78,26,30,36,'#FFF3B8');R(74,30,38,28,'#FFF3B8');R(84,31,18,26,NV);R(85,32,16,24,'#fff');R(92,35,2,9,'#5B4CD6');R(89,38,8,2,'#5B4CD6');R(88,47,10,1,'#C9CEE8');R(88,50,10,1,'#C9CEE8');R(88,53,7,1,'#C9CEE8');
+  bm(R,70,22,G.spark,'#E07800');bm(R,110,24,G.spark,'#E07800');bm(R,114,52,G.spark,YEL);bm(R,68,50,G.spark,YEL);sprite(R,52,68,me)}],
+ night:['夜晚溫書',(R,me)=>{R(0,0,128,72,'#1B1F45');R(0,58,128,14,'#11142F');R(10,8,36,28,'#3A4186');R(11,9,34,26,'#2B3270');R(27,9,1,26,'#3A4186');R(11,21,34,1,'#3A4186');
+  bm(R,32,12,['.###.','###..','##...','###..','.###.'],YEL);R(15,13,1,1,'#fff');R(21,28,1,1,'#fff');R(39,27,1,1,'#fff');R(17,24,1,1,'#fff');wclock(R,108,8);
+  sprite(R,58,54,{...me,sit:1,mood:'sleep'});R(98,34,1,18,'#A6ABD6');R(88,32,11,3,'#FF8FA8');R(91,35,4,1,YEL);
+  R(16,52,96,3,'#6E7BE0');R(18,55,2,17,'#6E7BE0');R(108,55,2,17,'#6E7BE0');R(54,49,17,3,'#fff');R(62,49,1,3,'#C9CEE8');R(24,49,16,3,'#E8366F');R(26,46,13,3,'#0E9F4F');R(25,43,14,3,'#E07800');R(102,47,5,5,'#fff');R(107,48,2,3,'#fff')}],
+ result:['DSE 放榜',(R,me)=>{R(0,0,128,72,'#FFF1CF');R(0,60,128,12,'#D9B48F');R(65,7,52,42,NV);R(66,8,50,40,'#fff');R(66,8,50,7,'#5B4CD6');R(72,10,20,2,'#fff');
+  for(let i=0;i<4;i++){R(70,20+i*7,26,2,'#D5D8EE');R(104,19+i*7,8,4,['#0E9F4F','#E07800','#2F6BFF','#E8366F'][i])}
+  sprite(R,12,68,{...UNI2,mood:'flat'});sprite(R,34,68,me);R(43,54,7,9,'#fff');R(44,56,5,1,'#C9CEE8');R(44,58,5,1,'#C9CEE8');
+  [[8,10],[22,22],[40,8],[54,26],[30,34],[120,54],[60,54],[4,36]].forEach(([x,y],i)=>R(x,y,2,2,PAL[i%5]))}],
+ road:['揀出路',(R,me)=>{R(0,0,128,72,SKY);cloud(R,84,6);sun(R,10,6);R(0,32,128,40,GRASS);R(54,54,20,18,'#C8CCDA');
+  for(let i=0;i<16;i++){R(52-i*3,54-i,16,1,'#C8CCDA');R(60+i*3,54-i,16,1,'#C8CCDA')}R(63,58,2,4,'#fff');R(63,66,2,4,'#fff');
+  R(63,22,2,28,NV);R(65,23,18,6,'#E8366F');R(83,25,2,2,'#E8366F');R(45,31,18,6,'#5B4CD6');R(43,33,2,2,'#5B4CD6');tree(R,6,40);tree(R,114,40);sprite(R,76,70,me)}],
+ office:['返工',(R,me)=>{R(0,0,128,72,'#DDE3FA');R(59,5,62,36,NV);R(60,6,60,34,SKY);R(64,22,8,18,'#8794FF');R(74,12,10,28,'#5B4CD6');R(86,18,8,22,'#8794FF');R(96,10,9,30,'#2E356A');R(107,24,9,16,'#8794FF');
+  for(let i=0;i<6;i++){R(76+(i%2)*4,15+i*4,2,2,YEL);R(98+(i%2)*4,13+i*4,2,2,YEL)}
+  sprite(R,22,54,{...me,sit:1,mood:'flat'});R(0,52,128,4,'#B58A60');R(0,56,128,16,'#C9A27A');R(40,32,26,18,NV);R(42,34,22,14,'#fff');R(44,37,12,1,'#C9CEE8');R(44,40,16,1,'#C9CEE8');R(44,43,9,1,'#C9CEE8');R(51,50,4,2,NV);
+  R(6,45,7,7,'#E8366F');R(8,38,3,7,'#0E9F4F');R(6,40,2,3,'#0E9F4F');R(11,41,2,3,'#0E9F4F');R(76,46,5,6,'#fff');R(81,47,2,3,'#fff')}],
+ life:['人生下一步',(R,me)=>{R(0,0,128,72,'#FFE3EA');R(0,62,128,10,'#F2C4D0');bubble(R,6,8,30,24);bubble(R,49,2,30,24);bubble(R,92,8,30,24);
+  bm(R,17,18,G.ring,YEL);bm(R,17,19,G.ring,YEL);R(18,14,2,3,'#6FB6FF');bm(R,60,11,G.plane,'#5B4CD6');R(100,18,5,10,'#8794FF');R(106,13,6,15,'#2E356A');R(113,20,4,8,'#8794FF');R(98,28,21,1,NV);
+  R(62,30,3,3,'#fff');R(63,36,2,2,'#fff');R(40,34,3,3,'#fff');R(48,40,2,2,'#fff');R(86,34,3,3,'#fff');R(80,40,2,2,'#fff');sprite(R,59,70,{...me,mood:'flat'})}],
+ church:['教會團契',(R,me)=>{R(0,0,128,72,SKY);cloud(R,8,10);cloud(R,96,6);sun(R,112,18);R(0,58,128,14,GRASS);R(56,58,16,14,'#E6D9C2');R(44,32,40,26,'#fff');
+  for(let i=0;i<13;i++)R(64-i*2-1,19+i,i*4+2,1,'#C24B5A');R(63,3,2,16,NV);R(59,7,10,2,NV);R(58,44,12,14,'#5B4CD6');R(60,42,8,2,'#5B4CD6');R(48,40,5,9,'#8794FF');R(75,40,5,9,'#8794FF');R(62,34,4,4,YEL);
+  tree(R,6,58);tree(R,116,58);sprite(R,24,68,me);sprite(R,36,68,UNI2);sprite(R,92,68,{shirt:'#E07800',hair:'#4A2F20'});bm(R,104,40,G.heart,'#E8366F')}]
 };
+function sceneCanvas(k){
+  const c=document.createElement('canvas');c.width=PXW;c.height=PXH;const g=c.getContext('2d');
+  SCENES[k][1]((x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)},look());return c;
+}
+const pxCache={},ART={};
+Object.keys(SCENES).forEach(k=>Object.defineProperty(ART,k,{enumerable:true,get(){
+  const id=k+look().id;
+  return pxCache[id]||(pxCache[id]=`<img src="${sceneCanvas(k).toDataURL()}" alt="${SCENES[k][0]}" width="${PXW}" height="${PXH}" style="width:100%;height:auto;image-rendering:pixelated;border-radius:14px;display:block">`);
+}}));
 
 function choiceScreen(ico,text,ch){
   show(`${hud()}<div class="scene">${ico}</div><p class="serif" style="font-size:21px;line-height:1.7">${text}</p>${ch.map((c,i)=>`<button class="choice" data-i="${i}">${c.l}</button>`).join('')}`);
