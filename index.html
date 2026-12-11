@@ -761,6 +761,39 @@ const ev28=()=>{S.label='30歲';choiceScreen('⛪','教會中三團契缺導師�
  {l:'🙌 答應',f:()=>{S.helped++;apply({fel:true,p:15,h:-5});return '你陪住一班揀緊科嘅中三生，好似見返以前嘅自己。'}},
  {l:'⏰ 工作太忙，遲啲先',f:()=>{apply({r:5});return '你繼續專心返工。'}}]);};
 
+// Draw the result card on a canvas so it can be shared or saved as one image
+function cardImage(G,earned){
+  const W=1080,H=1560,c=document.createElement('canvas');c.width=W;c.height=H;
+  const x=c.getContext('2d'),F='"Noto Sans TC","PingFang HK","Microsoft JhengHei",sans-serif';
+  const T=(t,px,py,size,color,weight,align)=>{x.font=`${weight||500} ${size}px ${F}`;x.fillStyle=color||'#1F2350';x.textAlign=align||'left';x.fillText(t,px,py)};
+  const box=(bx,by,bw,bh,r,col)=>{x.fillStyle=col;x.beginPath();x.roundRect?x.roundRect(bx,by,bw,bh,r):x.rect(bx,by,bw,bh);x.fill()};
+  box(0,0,W,H,0,'#EEF0FA');box(50,50,W-100,H-100,48,'#FFFFFF');
+  ['#2F6BFF','#7C4DFF','#E8366F','#0E9F4F','#E07800'].forEach((col,i)=>box(100+i*180,110,160,14,7,col));
+  T('A11BLOOMS 揀科人生',100,200,34,'#585D8A');
+  T(`${S.name}嘅成就卡`,100,295,76,'#1F2350',900);
+  T(`${S.path.e} 30歲，做緊${S.path.job}（${S.path.n}）`,100,370,42);
+  let y=440,px=100;
+  S.subs.forEach(s=>{const t=`${s.n} ${GL[S.grades[s.k]]}`;x.font=`500 34px ${F}`;const w=x.measureText(t).width+50;if(px+w>W-100){px=100;y+=56}T(t,px,y,34,'#585D8A');px+=w});
+  y+=90;T('理想人生',100,y,34,'#585D8A');
+  G.forEach(g=>{y+=70;T(g.n,100,y,42);T(g.ok(S)?'✅ 達成':'— 未達成',W-100,y,38,g.ok(S)?'#0E9F4F':'#585D8A',700,'right')});
+  y+=100;T(`成就 ${earned.length}/${BADGES.length}`,100,y,34,'#585D8A');
+  BADGES.filter(b=>earned.includes(b.k)).forEach((b,i)=>{const cx=210+(i%4)*220,cy=y+110+Math.floor(i/4)*170;T(b.i,cx,cy,72,'#1F2350',500,'center');T(b.n,cx,cy+50,28,'#1F2350',700,'center')});
+  T('a11bloom.vercel.app',W/2,H-100,30,'#585D8A',500,'center');
+  return c;
+}
+// Share the card image through the phone's share sheet, or download it where sharing files is not supported
+async function shareCard(G,earned,hit){
+  try{await document.fonts.ready}catch{}
+  const blob=await new Promise(r=>cardImage(G,earned).toBlob(r,'image/png'));
+  const file=new File([blob],'a11blooms-card.png',{type:'image/png'});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:'揀科人生｜A11BLOOMS',text:`我喺「揀科人生」30歲做咗${S.path.job}，理想人生達成 ${hit}/3！`});return;
+    }
+  }catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();
+}
+
 // ===== 7. 結局＋成就卡 =====
 function end(){
   const G=S.goals.map(k=>GOALS.find(g=>g.k===k)), hit=G.filter(g=>g.ok(S)).length;
@@ -781,7 +814,8 @@ function end(){
     <ul class="goalres">${G.map(g=>`<li><span>${g.n}</span><span>${g.ok(S)?'✅ 達成':'— 未達成'}</span></li>`).join('')}</ul>
     <div class="badges">${BADGES.map(b=>{const on=earned.includes(b.k);return `<div class="badge ${on?'on':'off'} ${S.newB.includes(b.k)?'new':''}"><b>${b.i}</b>${b.n}</div>`}).join('')}</div>
    </div>
-   <p class="small muted center">理想人生達成 ${hit}/3。截圖上面張卡，分享時用。</p>
+   <p class="small muted center" style="margin-bottom:10px">理想人生達成 ${hit}/3</p>
+   <button class="btn" id="share">📤 分享成就卡</button>
    <h3 class="serif">你嘅揀科</h3>
    <table>${S.subs.map(s=>`<tr><td>${s.n}<br><span class="small muted">理由：${s.reason}</span></td><td>${GL[S.grades[s.k]]}</td></tr>`).join('')}</table>
    ${S.lost?`<p class="small muted">原本想讀${S.lost.join('、')}，但學額滿咗派唔到。</p>`:''}
@@ -797,8 +831,9 @@ function end(){
     <li>「像是給主做的」：揀科同讀書，可以點樣做畀主？</li>
     <li>講一樣你揀科最擔心嘅嘢，等組員為你祈禱。</li>
    </ol>
-   <button class="btn" id="again" style="margin-top:18px">揀過另一個組合</button>
+   <button class="btn ghost" id="again" style="margin-top:18px">揀過另一個組合</button>
    <button class="btn ghost" id="home">返主頁</button>`);
+  $('share').onclick=()=>shareCard(G,earned,hit);
   $('again').onclick=setup;$('home').onclick=home;
 }
 home();
