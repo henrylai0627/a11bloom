@@ -362,7 +362,7 @@ function setup(){
 
 // ===== 流程 =====
 const STEPS=()=>[
- ()=>reflect('gift'), choose, ()=>reasons(0), intro4,
+ ()=>reflect('gift'), choose, exam3, ()=>reasons(0), intro4,
  ()=>subjEvent(0,'中四'), ev4, ()=>groupEvent('field','中四'), ()=>groupEvent('hunt','中四'),
  ()=>subjEvent(1,'中五'), ev5, ()=>chance('school'), ()=>groupEvent('team','中五'), ()=>groupEvent('hunt','中五'),
  ()=>subjEvent(2,'中六'), ()=>groupEvent('hunt','中六'), ev6,
@@ -411,6 +411,40 @@ function choose(){
     S.subs=SUB.filter(s=>sel.has(s.k)).map(s=>({...s,score:45,reason:''}));
     if(sel.has('other'))S.subs.push({k:'other',n:esc($('on').value.trim()),t:ot,score:45,reason:''});
     S.real=S.subs.map(s=>s.n);next();
+  };
+}
+// Form 3 exam: many schools allocate electives by Form 3 ranking, so popular subjects can be full
+const HOT=['phy','chem','bio','econ','bafs','ict','m1'];
+function exam3(){
+  S.label='中三期考';
+  show(`${hud()}<div class="scene">📝</div>
+   <p class="serif" style="font-size:21px;line-height:1.7">揀科表交咗。唔少學校會按中三期考成績排名派科，熱門科額滿，就要改揀第二科。</p>
+   <button class="choice" id="a">📐 考計數卷<small>${ST.math}</small></button>
+   <button class="choice" id="b">🧠 考背誦卷<small>${ST.mem}</small></button>`);
+  $('a').onclick=()=>doTask('math','中三期考',allocate);
+  $('b').onclick=()=>doTask('mem','中三期考',allocate);
+}
+function allocate(perf,res){
+  const quota=perf>=.8?3:perf>=.4?2:1; // popular subjects this rank can get
+  const rank=perf>=.8?'全級頭兩成':perf>=.4?'全級中游':'全級後段';
+  const lost=S.subs.filter(s=>HOT.includes(s.k)).slice(quota);
+  if(!lost.length)return outcome(`${res}<br>你排${rank}，揀嘅科全部派到。`,'派科結果','','🎉');
+  const kept=S.subs.filter(s=>!lost.includes(s)), sel=new Set();
+  const pool=SUB.filter(x=>!HOT.includes(x.k)&&!kept.some(k=>k.k===x.k));
+  show(`${hud()}<div class="scene">📋</div><h2>派科結果</h2>
+   <div class="outcome">${res}<br>你排${rank}。<b>${lost.map(x=>x.n).join('、')}</b>學額滿咗，派唔到畀你。</div>
+   <p class="small muted" style="margin:0">改揀 ${lost.length} 科仲有位嘅科（<span id="cnt">0</span>/${lost.length}）：</p>
+   <div class="grid">${pool.map(x=>`<button class="tog" aria-pressed="false" data-k="${x.k}">${x.e} ${x.n}<small style="--c:var(--c-${TST[x.t]})"><i></i>${ST[TST[x.t]]}</small></button>`).join('')}</div>
+   <button class="btn" id="go" disabled>確定</button>`);
+  app.querySelectorAll('.tog').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.k;if(sel.has(k))sel.delete(k);else if(sel.size<lost.length)sel.add(k);
+    app.querySelectorAll('.tog').forEach(x=>x.setAttribute('aria-pressed',sel.has(x.dataset.k)));
+    $('go').disabled=sel.size!==lost.length;$('cnt').textContent=sel.size;
+  });
+  $('go').onclick=()=>{
+    const add=SUB.filter(x=>sel.has(x.k)).map(x=>({...x,score:45,reason:''}));
+    S.subs=[...kept,...add];S.lost=lost.map(x=>x.n);apply({p:-5});
+    outcome(`你改讀${add.map(x=>x.n).join('、')}。未必係第一志願，但路仲係要行落去。`,'','','📋');
   };
 }
 // 過渡：解釋高中三年點玩
@@ -750,6 +784,7 @@ function end(){
    <p class="small muted center">理想人生達成 ${hit}/3。截圖上面張卡，分享時用。</p>
    <h3 class="serif">你嘅揀科</h3>
    <table>${S.subs.map(s=>`<tr><td>${s.n}<br><span class="small muted">理由：${s.reason}</span></td><td>${GL[S.grades[s.k]]}</td></tr>`).join('')}</table>
+   ${S.lost?`<p class="small muted">原本想讀${S.lost.join('、')}，但學額滿咗派唔到。</p>`:''}
    ${S.dropped?`<p class="small muted">中五退修咗：${S.dropped}</p>`:''}
    ${HUNT.filter(h=>(S.found||[]).includes(h.c)).map(h=>`<div class="verse"><blockquote>${h.v}</blockquote><cite>你搵到嘅金句：${h.r}（和合本）</cite></div>`).join('')}
    ${S.notes.length?`<h3 class="serif">你途中寫低嘅諗法</h3>${S.notes.map(n=>`<div class="outcome small"><b>${n.l}</b>　${esc(n.t)}</div>`).join('')}`:''}
