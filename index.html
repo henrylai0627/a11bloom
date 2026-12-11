@@ -109,7 +109,7 @@ details li,.qs li{margin-bottom:6px}
 .badge.new{box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 40%,transparent)}
 .card{background:var(--card);border:1.5px dashed var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
 .card .bigcode{font-size:40px;margin:8px 0 0}
-.scene{font-size:64px;line-height:1.1;text-align:center;margin:4px 0 12px}
+.scene{font-size:64px;line-height:1.1;text-align:center;margin:4px 0 14px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:-8px 0 18px}
 .chip{font-size:14px;font-weight:700;border-radius:999px;padding:3px 12px;background:color-mix(in srgb,var(--c-field) 16%,var(--card));color:var(--c-field)}
 .chip.down{background:color-mix(in srgb,var(--err) 14%,var(--card));color:var(--err)}
@@ -420,7 +420,7 @@ function choose(){
 const HOT=['phy','chem','bio','econ','bafs','ict','m1'];
 function exam3(){
   S.label='中三期考';
-  show(`${hud()}<div class="scene">📝</div>
+  show(`${hud()}<div class="scene">${ART.exam}</div>
    <p class="serif" style="font-size:21px;line-height:1.7">揀科表交咗。唔少學校會按中三期考成績排名派科，熱門科額滿，就要改揀第二科。</p>
    <button class="choice" id="a">📐 考計數卷<small>${ST.math}</small></button>
    <button class="choice" id="b">🧠 考背誦卷<small>${ST.mem}</small></button>`);
@@ -454,7 +454,7 @@ function allocate(perf,res){
 function intro4(){
   S.label='中四開學';
   const phone=t=>t==='math'||t==='mem';
-  show(`${hud()}<div class="scene">🏫</div><h2>中四開學喇！</h2>
+  show(`${hud()}<div class="scene">${ART.school}</div><h2>中四開學喇！</h2>
    <p>接住落嚟三年，你會遇到唔同事情：測驗、交作品、陸運會、模擬試…… <b>遇到嗰陣先要做任務</b>。認真應戰會令成績上升，求其就會跌。</p>
    <h3>你嘅科目</h3>
    ${S.subs.map(s=>`<div class="outcome" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;padding:12px 14px">
@@ -493,7 +493,7 @@ function subjEvent(yi,label){
   S.label=label;
   const sub=S.subs[yi]||S.subs[Math.floor(R()*S.subs.length)];
   const txt=SEV[sub.t][Math.min(yi,2)].replace('{n}',sub.n);
-  show(`${hud()}<div class="scene">${{math:'📝',mem:'📖',draw:'🎨',perform:'🎤',run:'🏃'}[sub.t]}</div><span class="station" style="--c:var(--c-${TST[sub.t]})">${sub.n}</span>
+  show(`${hud()}<div class="scene">${{math:ART.exam,mem:ART.exam,draw:ART.art,perform:ART.art,run:ART.sport}[sub.t]}</div><span class="station" style="--c:var(--c-${TST[sub.t]})">${sub.n}</span>
    <p class="serif" style="font-size:21px;line-height:1.7">${txt}</p>
    <button class="choice" id="a">💪 認真應戰<small>${ST[TST[sub.t]]}｜做任務，表現決定${sub.n}成績</small></button>
    <button class="choice" id="b">😴 求其算數<small>唔使做任務，但${sub.n}成績會跌</small></button>`);
@@ -508,9 +508,9 @@ function subjEvent(yi,label){
 function groupEvent(kind,label){
   S.label=label;
   const E={
-   field:{e:'🏟️',t:'陸運會班際接力缺人，班長問你可唔可以頂上。',yes:'🏃 參加，去跑',no:'🙅 唔參加'},
-   team:{e:'🎽',t:'班際活動日有二人三足比賽，有個同學搵你一齊。',yes:'🤝 答應佢',no:'🙅 推咗佢'},
-   hunt:{e:'📖',t:{中四:'有師兄師姐話，學校某處收埋咗金句卡，搵到嘅人會得到鼓勵。',中五:'功課愈嚟愈多，你想搵啲嘢支撐自己。學校仲有金句卡未俾人搵到。',中六:'返學返咗咁多年，你開始問：讀書之外，人生仲有咩意義？學校仲有金句卡等緊你。'}[label],yes:'🔎 去追求，去搵',no:'📚 冇時間，返去溫書'}
+   field:{e:ART.sport,t:'陸運會班際接力缺人，班長問你可唔可以頂上。',yes:'🏃 參加，去跑',no:'🙅 唔參加'},
+   team:{e:ART.team,t:'班際活動日有二人三足比賽，有個同學搵你一齊。',yes:'🤝 答應佢',no:'🙅 推咗佢'},
+   hunt:{e:ART.verse,t:{中四:'有師兄師姐話，學校某處收埋咗金句卡，搵到嘅人會得到鼓勵。',中五:'功課愈嚟愈多，你想搵啲嘢支撐自己。學校仲有金句卡未俾人搵到。',中六:'返學返咗咁多年，你開始問：讀書之外，人生仲有咩意義？學校仲有金句卡等緊你。'}[label],yes:'🔎 去追求，去搵',no:'📚 冇時間，返去溫書'}
   }[kind];
   show(`${hud()}<div class="scene">${E.e}</div><p class="serif" style="font-size:21px;line-height:1.7">${E.t}</p>
    <button class="choice" id="a">${E.yes}<small>${kind==='hunt'?'📖 追求信仰｜搵金句卡，自己手機輸入卡上嘅碼':ST[kind]+'｜要搵站長解鎖'}</small></button>
@@ -636,13 +636,113 @@ function hunt(){
 }
 
 // ===== 4. 高中事件 =====
+// ===== Scene illustrations, drawn as inline SVG =====
+const svg=(bg,label,inner)=>`<svg viewBox="0 0 320 180" role="img" aria-label="${label}" style="width:100%;border-radius:18px;display:block"><rect width="320" height="180" fill="${bg}"/>${inner}</svg>`;
+// A simple figure: head centred at (x,y); mood is smile, flat, sad or sleep; legs adds standing legs
+function kid(x,y,c,mood,legs,hair){
+  const eyes=mood==='sleep'?`<path d="M${x-9} ${y+3}q3 2 6 0M${x+3} ${y+3}q3 2 6 0" stroke="#3A2A22" stroke-width="2" fill="none" stroke-linecap="round"/>`
+    :`<circle cx="${x-6}" cy="${y+2}" r="2" fill="#3A2A22"/><circle cx="${x+6}" cy="${y+2}" r="2" fill="#3A2A22"/>`;
+  const mouth={smile:`M${x-5} ${y+8}q5 5 10 0`,sad:`M${x-5} ${y+11}q5 -5 10 0`}[mood]||`M${x-4} ${y+10}h8`;
+  return `${legs?`<rect x="${x-11}" y="${y+56}" width="8" height="24" rx="3" fill="#1F2350"/><rect x="${x+3}" y="${y+56}" width="8" height="24" rx="3" fill="#1F2350"/>`:''}
+   <rect x="${x-19}" y="${y+15}" width="38" height="46" rx="14" fill="${c}"/><circle cx="${x}" cy="${y}" r="16" fill="#F6C9A8"/>
+   <path d="M${x-16} ${y-2}c0-11 7-17 16-17s16 6 16 17c-5-6-10-9-16-9s-11 3-16 9z" fill="${hair||'#3A2A22'}"/>${eyes}
+   <path d="${mouth}" stroke="#3A2A22" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+}
+const sun=(x,y)=>`<circle cx="${x}" cy="${y}" r="18" fill="#FFD978"/>`;
+const clock=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#1F2350" stroke-width="3"/><path d="M${x} ${y-r*.6}V${y}l${r*.45} ${r*.3}" stroke="#1F2350" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+const ART={
+ school:svg('#CFE0FF','學校開學',`${sun(276,34)}<rect y="140" width="320" height="40" fill="#9BD8A5"/>
+  <rect x="84" y="52" width="152" height="12" rx="3" fill="#1F2350"/><rect x="92" y="64" width="136" height="76" fill="#fff"/>
+  ${[0,1,2].map(i=>`<rect x="${102+i*42}" y="74" width="26" height="20" rx="3" fill="#8794FF"/>`).join('')}
+  <rect x="102" y="104" width="26" height="20" rx="3" fill="#8794FF"/><rect x="186" y="104" width="26" height="20" rx="3" fill="#8794FF"/>
+  <rect x="148" y="102" width="24" height="38" rx="4" fill="#5B4CD6"/>${clock(160,40,13)}
+  <path d="M236 52V20" stroke="#1F2350" stroke-width="3"/><path d="M236 20h22l-6 8 6 8h-22z" fill="#E8366F"/>
+  ${kid(42,84,'#E8366F','smile',1)}${kid(282,88,'#0E9F4F','smile',1,'#5A3A22')}`),
+ exam:svg('#DDE3FA','測驗考試',`${clock(272,40,20)}
+  <rect x="20" y="28" width="90" height="56" rx="6" fill="#2E356A"/><path d="M32 44h50M32 58h36" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+  ${kid(160,62,'#5B4CD6','flat')}<rect y="122" width="320" height="58" fill="#C9A27A"/><rect y="122" width="320" height="8" fill="#B58A60"/>
+  <rect x="112" y="106" width="96" height="60" rx="4" fill="#fff" transform="rotate(-4 160 136)"/>
+  <path d="M124 124h66M124 136h66M124 148h40" stroke="#D5D8EE" stroke-width="4" stroke-linecap="round" transform="rotate(-4 160 136)"/>
+  <rect x="222" y="132" width="52" height="8" rx="3" fill="#FFD978" transform="rotate(-24 248 136)"/><path d="M226 147l-8 6 10-1z" fill="#1F2350"/>`),
+ art:svg('#FFE9EF','創作同表演',`<path d="M70 150l34-112M150 150L116 38M110 150V40" stroke="#B58A60" stroke-width="6" stroke-linecap="round"/>
+  <rect x="62" y="36" width="96" height="74" rx="4" fill="#fff" stroke="#1F2350" stroke-width="3"/>
+  <circle cx="92" cy="64" r="14" fill="#FFD978"/><path d="M68 104l28-26 20 16 16-12 22 22z" fill="#0E9F4F"/><circle cx="134" cy="58" r="8" fill="#E8366F"/>
+  ${kid(214,70,'#E8366F','smile',1)}
+  <ellipse cx="268" cy="134" rx="34" ry="24" fill="#C9A27A"/><circle cx="254" cy="126" r="6" fill="#2F6BFF"/><circle cx="272" cy="122" r="6" fill="#E8366F"/><circle cx="286" cy="134" r="6" fill="#FFD978"/><circle cx="262" cy="144" r="6" fill="#0E9F4F"/>
+  <text x="252" y="50" font-size="34" fill="#5B4CD6">♪</text><text x="282" y="76" font-size="26" fill="#E07800">♫</text>`),
+ sport:svg('#CFE0FF','操場跑步',`${sun(40,34)}<rect y="96" width="320" height="18" fill="#9BD8A5"/><rect y="114" width="320" height="66" fill="#E9825B"/>
+  <path d="M0 136h320M0 158h320" stroke="#fff" stroke-width="3"/>
+  <path d="M276 114V52" stroke="#1F2350" stroke-width="4"/><path d="M276 52h30v22h-30z" fill="#fff" stroke="#1F2350" stroke-width="2"/><path d="M276 52h15v11h-15zM291 63h15v11h-15z" fill="#1F2350"/>
+  <path d="M150 118l-22 30M162 118l26 22" stroke="#1F2350" stroke-width="8" stroke-linecap="round"/>${kid(156,62,'#0E9F4F','smile')}
+  <path d="M140 84l-24 10M172 84l22-12" stroke="#F6C9A8" stroke-width="7" stroke-linecap="round"/>
+  <path d="M70 70h32M58 86h36M72 102h26" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`),
+ busy:svg('#FFF3D6','時間表好滿',`<rect x="34" y="34" width="120" height="116" rx="10" fill="#fff" stroke="#1F2350" stroke-width="3"/><rect x="34" y="34" width="120" height="28" rx="10" fill="#E8366F"/>
+  <path d="M62 26v18M126 26v18" stroke="#1F2350" stroke-width="5" stroke-linecap="round"/>
+  ${[0,1,2].map(r=>[0,1,2,3].map(c=>`<rect x="${48+c*26}" y="${74+r*24}" width="16" height="14" rx="3" fill="${(r*4+c)%3===0?'#5B4CD6':(r*4+c)%3===1?'#FFD978':'#D5D8EE'}"/>`).join('')).join('')}
+  ${clock(226,66,34)}<rect x="184" y="136" width="84" height="14" rx="3" fill="#0E9F4F"/><rect x="190" y="122" width="72" height="14" rx="3" fill="#E07800"/><rect x="196" y="110" width="60" height="12" rx="3" fill="#2F6BFF"/>`),
+ stuck:svg('#E6E9F8','跟唔上進度',`${kid(160,74,'#5B4CD6','sad',1)}
+  <text x="92" y="62" font-size="40" font-weight="900" fill="#E8366F">?</text><text x="212" y="52" font-size="34" font-weight="900" fill="#E07800">?</text><text x="238" y="100" font-size="28" font-weight="900" fill="#E8366F">?</text>
+  <rect x="34" y="96" width="62" height="74" rx="4" fill="#fff" transform="rotate(-8 65 133)"/><path d="M48 118l30 30M78 118l-30 30" stroke="#E8366F" stroke-width="5" stroke-linecap="round" transform="rotate(-8 65 133)"/>
+  <rect x="232" y="128" width="60" height="12" rx="3" fill="#0E9F4F"/><rect x="238" y="116" width="48" height="12" rx="3" fill="#FFD978"/>`),
+ team:svg('#CFE0FF','二人三足',`${sun(280,34)}<rect y="134" width="320" height="46" fill="#9BD8A5"/>
+  <path d="M20 60V134M300 60V134" stroke="#1F2350" stroke-width="4"/><path d="M20 66h280" stroke="#E8366F" stroke-width="5" stroke-dasharray="14 8"/>
+  <rect x="124" y="136" width="8" height="26" rx="3" fill="#1F2350"/><rect x="188" y="136" width="8" height="26" rx="3" fill="#1F2350"/>
+  <rect x="150" y="136" width="8" height="26" rx="3" fill="#1F2350"/><rect x="162" y="136" width="8" height="26" rx="3" fill="#1F2350"/>
+  <rect x="146" y="146" width="28" height="9" rx="4" fill="#E8366F"/>
+  ${kid(140,80,'#5B4CD6','smile')}${kid(180,80,'#E07800','smile',0,'#5A3A22')}
+  <path d="M154 108h12" stroke="#F6C9A8" stroke-width="7" stroke-linecap="round"/>`),
+ verse:svg('#DDF3EE','搵到金句卡',`<circle cx="160" cy="96" r="70" fill="#FFD978" opacity=".45"/>
+  <path d="M160 70c-22-12-48-12-70-2v70c22-10 48-10 70 2z" fill="#fff" stroke="#1F2350" stroke-width="3"/><path d="M160 70c22-12 48-12 70-2v70c-22-10-48-10-70 2z" fill="#fff" stroke="#1F2350" stroke-width="3"/>
+  <path d="M104 88h40M104 102h40M104 116h28M176 102h40M176 116h30" stroke="#D5D8EE" stroke-width="4" stroke-linecap="round"/>
+  <path d="M196 78v20M188 85h16" stroke="#5B4CD6" stroke-width="4" stroke-linecap="round"/>
+  <path d="M52 44l4 10 10 4-10 4-4 10-4-10-10-4 10-4zM268 36l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM262 132l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#E07800"/>
+  <path d="M30 150c14-18 30-18 42 0M250 160c12-14 26-14 38 0" stroke="#0E9F4F" stroke-width="5" fill="none" stroke-linecap="round"/>`),
+ night:svg('#1F2350','夜晚溫書',`<rect x="24" y="22" width="96" height="78" rx="6" fill="#2E356A"/><path d="M72 22v78M24 61h96" stroke="#1F2350" stroke-width="4"/>
+  <circle cx="96" cy="44" r="12" fill="#FFD978"/><circle cx="101" cy="40" r="10" fill="#2E356A"/>
+  <circle cx="40" cy="38" r="1.6" fill="#fff"/><circle cx="56" cy="78" r="1.6" fill="#fff"/><circle cx="104" cy="82" r="1.6" fill="#fff"/>
+  <circle cx="276" cy="40" r="16" fill="#EEF0FA"/><path d="M276 30v10l7 5" stroke="#1F2350" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <circle cx="212" cy="78" r="9" fill="#FFD978"/>
+  <path d="M236 150V96l-20-26" stroke="#A6ABD6" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M196 62l34 4-10 18z" fill="#FF8FA8"/>
+  ${kid(150,80,'#5B4CD6','sleep')}<rect y="150" width="320" height="30" fill="#8794FF"/>
+  <rect x="34" y="138" width="56" height="12" rx="2" fill="#E8366F"/><rect x="40" y="127" width="48" height="11" rx="2" fill="#0E9F4F"/><rect x="36" y="117" width="52" height="10" rx="2" fill="#E07800"/>
+  <path d="M112 150l38-10 38 10z" fill="#fff"/><rect x="262" y="132" width="16" height="18" rx="3" fill="#fff"/><path d="M278 137h5v8h-5" stroke="#fff" stroke-width="3" fill="none"/>`),
+ result:svg('#FFF3D6','DSE 放榜',`<rect x="128" y="22" width="150" height="140" rx="8" fill="#fff" stroke="#1F2350" stroke-width="3"/><rect x="128" y="22" width="150" height="26" rx="8" fill="#5B4CD6"/>
+  <text x="203" y="41" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">DSE RESULT</text>
+  ${[0,1,2,3].map(i=>`<path d="M144 ${70+i*22}h60" stroke="#D5D8EE" stroke-width="5" stroke-linecap="round"/><text x="262" y="${76+i*22}" font-size="16" font-weight="900" fill="${['#0E9F4F','#E07800','#2F6BFF','#E8366F'][i]}" text-anchor="end">${['5**','4','5','3'][i]}</text>`).join('')}
+  ${kid(64,78,'#0E9F4F','smile',1)}
+  <rect x="24" y="28" width="10" height="6" fill="#E8366F" transform="rotate(20 29 31)"/><rect x="96" y="20" width="10" height="6" fill="#2F6BFF" transform="rotate(-25 101 23)"/><rect x="292" y="60" width="10" height="6" fill="#0E9F4F" transform="rotate(30 297 63)"/><rect x="100" y="150" width="10" height="6" fill="#E07800" transform="rotate(-15 105 153)"/>`),
+ road:svg('#CFE0FF','揀出路',`${sun(40,34)}<rect y="92" width="320" height="88" fill="#9BD8A5"/>
+  <path d="M130 180h60l-10-50 96-38h-38l-78 26-78-26H44l96 38z" fill="#C8CCDA"/>
+  <path d="M160 176v-34" stroke="#fff" stroke-width="4" stroke-dasharray="8 8"/>
+  <path d="M160 128V60" stroke="#1F2350" stroke-width="5"/><path d="M160 62h54l12 11-12 11h-54z" fill="#E8366F"/><path d="M160 90h-54l-12 11 12 11h54z" fill="#5B4CD6"/>
+  <path d="M258 92l14-26 14 26zM24 92l12-22 12 22z" fill="#0E9F4F"/>`),
+ office:svg('#DDE3FA','返工',`<rect x="176" y="20" width="124" height="84" rx="6" fill="#CFE0FF" stroke="#1F2350" stroke-width="3"/>
+  <rect x="188" y="60" width="18" height="44" fill="#8794FF"/><rect x="212" y="40" width="22" height="64" fill="#5B4CD6"/><rect x="240" y="54" width="18" height="50" fill="#8794FF"/><rect x="264" y="34" width="22" height="70" fill="#2E356A"/>
+  ${kid(84,72,'#E07800','flat')}<rect y="130" width="320" height="50" fill="#C9A27A"/><rect y="130" width="320" height="8" fill="#B58A60"/>
+  <rect x="128" y="76" width="84" height="52" rx="5" fill="#1F2350"/><rect x="134" y="82" width="72" height="40" rx="2" fill="#fff"/><path d="M142 94h40M142 104h52M142 114h30" stroke="#D5D8EE" stroke-width="4" stroke-linecap="round"/><rect x="162" y="128" width="16" height="6" fill="#1F2350"/>
+  <rect x="236" y="112" width="18" height="20" rx="3" fill="#fff"/><path d="M254 117h6v9h-6" stroke="#fff" stroke-width="3" fill="none"/>
+  <rect x="24" y="112" width="22" height="20" rx="3" fill="#E8366F"/><path d="M35 112c-8-16 0-26 0-26s8 10 0 26" fill="#0E9F4F"/>`),
+ life:svg('#FFE9EF','人生下一步',`${[70,160,250].map(x=>`<circle cx="${x}" cy="90" r="40" fill="#fff" stroke="#1F2350" stroke-width="3"/>`).join('')}
+  <circle cx="70" cy="98" r="16" fill="none" stroke="#FFD978" stroke-width="7"/><path d="M60 78l10-12 10 12-10 8z" fill="#8794FF" stroke="#1F2350" stroke-width="2"/>
+  <path d="M132 96l50-22 8 4-18 16 10 18-8 2-14-14-14 8-4-2 6-10-16 4z" fill="#5B4CD6"/>
+  <rect x="226" y="80" width="16" height="34" fill="#8794FF"/><rect x="244" y="64" width="16" height="50" fill="#2E356A"/><rect x="262" y="88" width="12" height="26" fill="#8794FF"/><path d="M222 114h56" stroke="#1F2350" stroke-width="3" stroke-linecap="round"/>
+  <path d="M112 90h6M202 90h6" stroke="#E8366F" stroke-width="4" stroke-linecap="round"/>`),
+ church:svg('#CFE0FF','教會團契',`${sun(40,34)}<rect y="140" width="320" height="40" fill="#9BD8A5"/>
+  <rect x="114" y="84" width="92" height="56" fill="#fff"/><path d="M104 86l56-40 56 40z" fill="#E8366F"/>
+  <path d="M160 46V18M150 28h20" stroke="#1F2350" stroke-width="5" stroke-linecap="round"/>
+  <path d="M148 140v-24a12 12 0 0124 0v24z" fill="#5B4CD6"/><circle cx="160" cy="76" r="8" fill="#FFD978"/>
+  <rect x="124" y="100" width="12" height="20" rx="6" fill="#8794FF"/><rect x="184" y="100" width="12" height="20" rx="6" fill="#8794FF"/>
+  ${kid(56,88,'#0E9F4F','smile',1)}${kid(264,88,'#E07800','smile',1,'#5A3A22')}
+  <path d="M236 60c-6-8-16 0-8 8l8 8 8-8c8-8-2-16-8-8z" fill="#E8366F"/>`)
+};
+
 function choiceScreen(ico,text,ch){
   show(`${hud()}<div class="scene">${ico}</div><p class="serif" style="font-size:21px;line-height:1.7">${text}</p>${ch.map((c,i)=>`<button class="choice" data-i="${i}">${c.l}</button>`).join('')}`);
   app.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
     const c=ch[+b.dataset.i];outcome(c.f(),'',`你揀咗：${c.l}`,ico);
   });
 }
-const ev4=()=>choiceScreen('📅','中四開學，功課、測驗、課外活動一齊嚟，星期六日你只得一個空檔。',[
+const ev4=()=>choiceScreen(ART.busy,'中四開學，功課、測驗、課外活動一齊嚟，星期六日你只得一個空檔。',[
  {l:'📚 報補習社',f:()=>{S.tuition=1;addAll(5);apply({r:-5,p:-5});return '成績穩咗啲，但星期六日都要上堂。'}},
  {l:'🙏 繼續返團契',f:()=>{apply({fel:true,b:10,p:10});return '你每個禮拜都有一班人一齊祈禱、一齊食飯。'}},
  {l:'🥵 兩樣都做',f:()=>{S.tuition=1;addAll(5);apply({fel:true,h:-15});return '你好充實，但好多晚瞓唔夠。'}}
@@ -653,9 +753,9 @@ function ev5(){
    {l:'🙋 搵老師同學幫手',f:()=>{low.score+=10;apply({b:5});return `有同學放學陪你溫${low.n}，你慢慢跟得上。`}},
    {l:'😤 自己頂硬上',f:()=>{low.score+=4;apply({h:-5});return '你逐課慢慢追，好辛苦，但冇放棄。'}}];
   if(S.subs.length===3)ch.push({l:`✂️ 退修${low.n}`,f:()=>{S.subs=S.subs.filter(s=>s!==low);addAll(8);S.dropped=low.n;return `你退咗${low.n}，其他科多咗時間溫，成績好返。`}});
-  choiceScreen('😵',`中五，你發覺${low.n}愈嚟愈跟唔上，測驗卷愈嚟愈多紅筆。`,ch);
+  choiceScreen(ART.stuck,`中五，你發覺${low.n}愈嚟愈跟唔上，測驗卷愈嚟愈多紅筆。`,ch);
 }
-const ev6=()=>choiceScreen('🌙','中六，mock 完又到 DSE，自修室坐到夜晚十點，你開始失眠。',[
+const ev6=()=>choiceScreen(ART.night,'中六，mock 完又到 DSE，自修室坐到夜晚十點，你開始失眠。',[
  {l:'🙏 同朋友或導師傾，一齊祈禱',f:()=>{apply({p:15,h:10,b:5});return '講出嚟之後，你第一次覺得唔係得自己一個。'}},
  {l:'☕ 通頂溫書',f:()=>{addAll(4);apply({h:-20,p:-5});return '你溫多咗，但考試前病咗一場。'}},
  {l:'🎮 打機減壓',f:()=>{addAll(-2);apply({p:5});return '你放鬆咗，但時間過得好快。'}}
@@ -706,7 +806,7 @@ function dse(){
   const avgS=S.subs.reduce((a,s)=>a+s.score,0)/S.subs.length;
   S.core=lvl(clamp(35+avgS*.4+(S.tuition?3:0)+Math.round((R()-.5)*16),0,100));
   const go=commit(); // grades are final once shown: a reload must not re-roll them
-  show(`${hud()}<div class="scene">📜</div><h2>DSE 放榜</h2><table>
+  show(`${hud()}<div class="scene">${ART.result}</div><h2>DSE 放榜</h2><table>
    ${S.subs.map(s=>`<tr><td>${s.n}</td><td>${GL[S.grades[s.k]]}</td></tr>`).join('')}
    <tr><td>核心科（中英數公，簡化）</td><td>${GL[S.core]}</td></tr></table>
    ${note?`<div class="outcome">${note}</div>`:''}
@@ -717,7 +817,7 @@ function dse(){
 function path(){
   const g=k=>S.grades[k]||0, gs=Object.values(S.grades), best=Math.max(...gs), avg=gs.reduce((a,b)=>a+b,0)/gs.length;
   const open=PATHS.filter(p=>(!p.uni||S.core>=3)&&p.req(g,best,avg)), shut=PATHS.filter(p=>!open.includes(p));
-  show(`${hud()}<div class="scene">🧭</div><h2>你想行邊條路？</h2>
+  show(`${hud()}<div class="scene">${ART.road}</div><h2>你想行邊條路？</h2>
    ${open.map(p=>`<button class="choice" data-n="${p.n}">${p.e} ${p.n}<small>${p.uni?'大學':'非大學'}｜將來：${p.job}</small></button>`).join('')}
    ${shut.length?`<p class="small muted">未達要求：${shut.map(p=>p.n).join('、')}</p>`:''}`);
   app.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
@@ -736,14 +836,14 @@ function job(){
 const workTask=()=>{S.label='24歲';station('field','返工：做10下掌上壓（可以跪住做）','表現決定你幾多人工','24歲・返工',(p,res,skipped)=>{if(!skipped)apply({r:Math.round(p*20)});outcome(res)})};
 function ev25(){
   S.label='26歲';
-  if(S.flags.love)choiceScreen('💼','有份工人工高三成搵你，但同你興趣冇關。',[
+  if(S.flags.love)choiceScreen(ART.office,'有份工人工高三成搵你，但同你興趣冇關。',[
    {l:'💰 轉工',f:()=>{apply({r:20,p:-10,love:false});return '人工多咗，但返工好似機械咁。'}},
    {l:'❤️ 留低做自己鍾意嘅嘢',f:()=>{apply({p:10});return '人工唔算高，但你好清楚自己做緊乜。'}}]);
-  else choiceScreen('💼','有機會轉去做你鍾意嘅嘢，但人工少三成。',[
+  else choiceScreen(ART.office,'有機會轉去做你鍾意嘅嘢，但人工少三成。',[
    {l:'❤️ 轉',f:()=>{apply({r:-15,p:15,love:true});return '慳啲使，但你好耐冇試過咁期待返工。'}},
    {l:'🛡️ 唔轉，穩陣啲',f:()=>{apply({r:5});return '你繼續做落去，偶然會諗：如果當初轉咗會點？'}}]);
 }
-const ev27=()=>{S.label='27歲';choiceScreen('🧭','27歲，身邊嘅朋友有人結婚、有人移民、有人儲首期。你諗緊人生下一步。',[
+const ev27=()=>{S.label='27歲';choiceScreen(ART.life,'27歲，身邊嘅朋友有人結婚、有人移民、有人儲首期。你諗緊人生下一步。',[
  {l:'💍 同另一半結婚，成家立室',f:()=>{apply({family:true,b:10,r:-10});return '婚禮喺教會舉行，團契班朋友全部嚟咗。'}},
  {l:'✈️ 申請去外國工作幾年',f:()=>{apply({abroad:true,r:10,b:-10,p:5});return '你喺外國見咗好多新嘅嘢，但好掛住香港嘅人。'}},
  {l:'🏙️ 留喺香港，專心事業',f:()=>{apply({r:10});return '你升咗職，工作愈嚟愈上手。'}}]);};
@@ -760,7 +860,7 @@ function task28(){
     if(k==='help')station('team','陪一個未完成嘅團友去佢下一個站，幫佢打氣','完成後一齊返嚟團隊站',`28歲・幫人`,(p,res,skipped)=>{if(!skipped){S.helped++;apply({p:10,b:5})}outcome(res)});
   });
 }
-const ev28=()=>{S.label='30歲';choiceScreen('⛪','教會中三團契缺導師，有人問你可唔可以幫手。',[
+const ev28=()=>{S.label='30歲';choiceScreen(ART.church,'教會中三團契缺導師，有人問你可唔可以幫手。',[
  {l:'🙌 答應',f:()=>{S.helped++;apply({fel:true,p:15,h:-5});return '你陪住一班揀緊科嘅中三生，好似見返以前嘅自己。'}},
  {l:'⏰ 工作太忙，遲啲先',f:()=>{apply({r:5});return '你繼續專心返工。'}}]);};
 
