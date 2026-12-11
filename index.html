@@ -468,9 +468,10 @@ function subjEvent(yi,label){
    <p class="serif" style="font-size:21px;line-height:1.7">${txt}</p>
    <button class="choice" id="a">認真應戰<small>${ST[TST[sub.t]]}｜做任務，表現決定${sub.n}成績</small></button>
    <button class="choice" id="b">求其算數<small>唔使做任務，但${sub.n}成績會跌</small></button>`);
-  $('a').onclick=()=>doTask(sub.t,`${label}・${sub.n}`,(perf,res)=>{
-    const d=Math.round(35*perf)-5;sub.score+=d;
-    outcome(`${res}<br>${sub.n}成績 ${d>=0?'+'+d:d}`,perf>=.8?'表現好好！':perf>=.5?'過關':'有啲吃力');
+  $('a').onclick=()=>doTask(sub.t,`${label}・${sub.n}`,(perf,res,skipped)=>{
+    // A skipped task counts the same as not trying, never better
+    const d=skipped?-8:Math.round(35*perf)-5;sub.score+=d;
+    outcome(`${res}<br>${sub.n}成績 ${d>=0?'+'+d:d}`,skipped?'':perf>=.8?'表現好好！':perf>=.5?'過關':'有啲吃力');
   });
   $('b').onclick=()=>{sub.score-=8;outcome(`你冇點準備，${sub.n}成績跌咗。`)};
 }
@@ -487,8 +488,8 @@ function groupEvent(kind,label){
    <button class="choice" id="b">${E.no}</button>`);
   $('a').onclick=()=>{
     if(kind==='hunt')return hunt();
-    if(kind==='field')return station('field','跑一個操場圈','跑完畀站長評分',`${label}・陸運會`,(p,res)=>{apply({h:Math.round(15*p)+3,b:5});outcome(res)});
-    station('team','同一個團友玩二人三足，由起點去到終點','兩個人一齊搵站長',`${label}・二人三足`,(p,res)=>{apply({b:Math.round(15*p)+3});outcome(res)});
+    if(kind==='field')return station('field','跑一個操場圈','跑完畀站長評分',`${label}・陸運會`,(p,res,skipped)=>{apply(skipped?{b:-5}:{h:Math.round(15*p)+3,b:5});outcome(res)});
+    station('team','同一個團友玩二人三足，由起點去到終點','兩個人一齊搵站長',`${label}・二人三足`,(p,res,skipped)=>{apply(skipped?{b:-5}:{b:Math.round(15*p)+3});outcome(res)});
   };
   $('b').onclick=()=>{apply(kind==='hunt'?{}:{b:-5});
     outcome(kind==='hunt'?'你留喺課室繼續溫書。':'你冇參加，之後聽到大家講得好開心。')};
@@ -531,8 +532,8 @@ function unlock(st,title,appText,scored,cb,appPerf){
    <input id="uk" inputmode="numeric" maxlength="4" autocomplete="off">
    <p class="err" id="ue" hidden>解鎖碼唔啱，請導師再試</p>
    <button class="btn" id="go">解鎖</button>
-   <button class="link" id="skip">站長唔喺度？跳過任務（當最低分）</button>`);
-  $('skip').onclick=()=>{if(!confirm('跳過會當最低分，確定？'))return;S.tk.push({st,p:.2});cb(.2,'你跳過咗呢個任務。',true)};
+   <button class="link" id="skip">站長唔喺度？跳過任務（當冇做）</button>`);
+  $('skip').onclick=()=>{if(!confirm('跳過會當你冇做呢個任務，確定？'))return;S.tk.push({st,p:0});cb(0,'你跳過咗呢個任務。',true)};
   $('go').onclick=()=>{
     const v=$('uk').value.trim();
     const sc=[0,1,2,3,4,5].find(s=>unlockCode(ch,s)===v);
@@ -574,6 +575,7 @@ function memTask(title,cb){
     show(`${hud()}<p class="center muted">按次序㩒返出嚟</p><div class="seq" id="pk">＿ ＿ ＿ ＿ ＿</div>
      <div class="pad">${opts.map((e,i)=>`<button data-i="${i}" aria-label="${e}">${e}</button>`).join('')}</div>`);
     app.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>{
+      if(picked.length>=5)return;
       b.disabled=true;picked.push(opts[+b.dataset.i]);
       $('pk').textContent=[...picked,...Array(5-picked.length).fill('＿')].join(' ');
       if(picked.length===5){const ok=picked.filter((e,i)=>e===seq[i]).length;setTimeout(()=>selfDone('mem',`記啱 ${ok}/5 個位<br><span class="small muted">正確次序：${seq.join(' ')}</span>`,ok/5,cb),400)}
@@ -660,7 +662,7 @@ function job(){
   S.label='22歲';apply({r:S.path.r,p:S.flags.love?10:0});
   outcome(S.flags.love?'你做緊同自己興趣有關嘅嘢，返工有動力。':'呢份工同你鍾意嘅嘢冇乜關係，你諗緊係咪要咁做落去。',`你做咗${S.path.job}`);
 }
-const workTask=()=>{S.label='24歲';station('field','返工：做10下掌上壓（可以跪住做）','表現決定你幾多人工','24歲・返工',(p,res)=>{apply({r:Math.round(p*20)});outcome(res)})};
+const workTask=()=>{S.label='24歲';station('field','返工：做10下掌上壓（可以跪住做）','表現決定你幾多人工','24歲・返工',(p,res,skipped)=>{if(!skipped)apply({r:Math.round(p*20)});outcome(res)})};
 function ev25(){
   S.label='26歲';
   if(S.flags.love)choiceScreen('有份工人工高三成搵你，但同你興趣冇關。',[
@@ -682,8 +684,8 @@ function task28(){
    <button class="choice" data-k="help">🫶 幫人：陪一個未完成嘅團友去佢下一個站，幫佢打氣<small>${ST.team}｜幫到人</small></button>`);
   app.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
     const k=b.dataset.k;
-    if(k==='b')station('team','同一個團友講一句真心欣賞佢嘅說話','',`28歲・關係`,(p,res)=>{apply({b:Math.round(15*p)+3});outcome(res)});
-    if(k==='h')station('field','平板支撐 30 秒','',`28歲・健康`,(p,res)=>{apply({h:Math.round(15*p)+3});outcome(res)},30);
+    if(k==='b')station('team','同一個團友講一句真心欣賞佢嘅說話','',`28歲・關係`,(p,res,skipped)=>{if(!skipped)apply({b:Math.round(15*p)+3});outcome(res)});
+    if(k==='h')station('field','平板支撐 30 秒','',`28歲・健康`,(p,res,skipped)=>{if(!skipped)apply({h:Math.round(15*p)+3});outcome(res)},30);
     if(k==='help')station('team','陪一個未完成嘅團友去佢下一個站，幫佢打氣','完成後一齊返嚟團隊站',`28歲・幫人`,(p,res,skipped)=>{if(!skipped){S.helped++;apply({p:10,b:5})}outcome(res)});
   });
 }
