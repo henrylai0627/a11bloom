@@ -651,13 +651,7 @@ function kid(x,y,c,mood,legs,hair){
 const sun=(x,y)=>`<circle cx="${x}" cy="${y}" r="18" fill="#FFD978"/>`;
 const clock=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#1F2350" stroke-width="3"/><path d="M${x} ${y-r*.6}V${y}l${r*.45} ${r*.3}" stroke="#1F2350" stroke-width="3" fill="none" stroke-linecap="round"/>`;
 const ART={
- school:svg('#CFE0FF','學校開學',`${sun(276,34)}<rect y="140" width="320" height="40" fill="#9BD8A5"/>
-  <rect x="84" y="52" width="152" height="12" rx="3" fill="#1F2350"/><rect x="92" y="64" width="136" height="76" fill="#fff"/>
-  ${[0,1,2].map(i=>`<rect x="${102+i*42}" y="74" width="26" height="20" rx="3" fill="#8794FF"/>`).join('')}
-  <rect x="102" y="104" width="26" height="20" rx="3" fill="#8794FF"/><rect x="186" y="104" width="26" height="20" rx="3" fill="#8794FF"/>
-  <rect x="148" y="102" width="24" height="38" rx="4" fill="#5B4CD6"/>${clock(160,40,13)}
-  <path d="M236 52V20" stroke="#1F2350" stroke-width="3"/><path d="M236 20h22l-6 8 6 8h-22z" fill="#E8366F"/>
-  ${kid(42,84,'#E8366F','smile',1)}${kid(282,88,'#0E9F4F','smile',1,'#5A3A22')}`),
+ school:`<img src="img/school.jpg" alt="學校開學" width="960" height="540" style="width:100%;height:auto;border-radius:18px;display:block">`,
  exam:svg('#DDE3FA','測驗考試',`${clock(272,40,20)}
   <rect x="20" y="28" width="90" height="56" rx="6" fill="#2E356A"/><path d="M32 44h50M32 58h36" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
   ${kid(160,62,'#5B4CD6','flat')}<rect y="122" width="320" height="58" fill="#C9A27A"/><rect y="122" width="320" height="8" fill="#B58A60"/>
