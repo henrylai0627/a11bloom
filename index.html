@@ -120,7 +120,26 @@ details li,.qs li{margin-bottom:6px}
 .badge.new{box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 40%,transparent)}
 .card{background:var(--card);border:1.5px dashed var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
 .card .bigcode{font-size:40px;margin:8px 0 0}
-@media (prefers-reduced-motion:reduce){.screen{animation:none}button:active:not(:disabled){transform:none}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:-8px 0 18px}
+.chip{font-size:14px;font-weight:700;border-radius:999px;padding:3px 12px;background:color-mix(in srgb,var(--c-field) 16%,var(--card));color:var(--c-field)}
+.chip.down{background:color-mix(in srgb,var(--err) 14%,var(--card));color:var(--err)}
+.timer.low{color:var(--err)}
+.dots{display:flex;justify-content:center;gap:8px;margin:12px 0 0}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.dots i.ok{background:var(--c-field)}
+.dots i.bad{background:var(--err)}
+.fb{text-align:center;font-weight:700;min-height:1.7em;margin:8px 0 0}
+.quit{background:none;border:0;padding:4px 0 4px 12px;font-size:13px;color:var(--muted);text-decoration:underline}
+.link{display:block;width:100%;background:none;border:0;padding:14px 0 0;font-size:14px;color:var(--muted);text-decoration:underline}
+.result{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:18px 16px 6px;margin-bottom:10px}
+.result .badges{grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0 12px}
+.result .badge{padding:8px 2px;font-size:11px;border-radius:12px}
+.result .badge b{font-size:24px}
+.result .goalres{margin:0}
+.result .goalres li{padding:7px 0;font-size:15px}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.badge.new{animation:pop .5s ease-out}
+@media (prefers-reduced-motion:reduce){.screen,.badge.new{animation:none}button:active:not(:disabled){transform:none}}
 </style>
 </head>
 <body>
@@ -219,28 +238,53 @@ const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{re
 const pad4=n=>String(n).padStart(4,'0');
 // 導師解鎖碼：由任務碼＋評分（0 = 只確認）推算；唔同評分一定出唔同碼
 const unlockCode=(ch,sc)=>pad4(((+ch*9973+sc*7919+4241)*31)%10000);
-let S,timers=[],leaderOK=false;
+let S,timers=[],leaderOK=false,delta={};
 const clearTimers=()=>{timers.forEach(clearInterval);timers=[]};
-function show(html){clearTimers();app.innerHTML=`<div class="screen">${html}</div>`;window.scrollTo(0,0)}
-function apply(fx){for(const k in fx){if(k in S.m)S.m[k]=clamp(S.m[k]+fx[k],0,100);else S.flags[k]=fx[k]}}
+// Wall-clock countdown: stays correct when the phone locks or the tab sleeps
+function countdown(secs,tick,done){
+  const end=Date.now()+secs*1000;
+  const f=()=>{const t=Math.max(0,Math.ceil((end-Date.now())/1000));tick(t);if(t<=0){clearTimers();done()}};
+  timers.push(setInterval(f,250));
+}
+const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(200)}catch{}};
+function show(html){clearTimers();app.innerHTML=`<div class="screen">${html}</div>`;window.scrollTo(0,0);const q=$('quit');if(q)q.onclick=home}
+// Meter changes are collected in `delta` so the next outcome screen can show them
+function apply(fx){for(const k in fx){if(k in S.m){const b=S.m[k];S.m[k]=clamp(b+fx[k],0,100);delta[k]=(delta[k]||0)+S.m[k]-b}else S.flags[k]=fx[k]}}
+const MN={h:'健康',b:'關係',r:'錢',p:'平安'};
+function chips(){
+  const h=Object.keys(delta).filter(k=>delta[k]).map(k=>`<span class="chip ${delta[k]>0?'up':'down'}">${MN[k]} ${delta[k]>0?'+':''}${delta[k]}</span>`).join('');
+  delta={};return h?`<div class="chips">${h}</div>`:'';
+}
+// Progress is saved at every step so a reload or a closed tab can resume
+const SAVE='a11-save';
+const save=()=>store.set(SAVE,{...S,path:S.path?S.path.n:null});
+function resume(sv){S=sv;S.path=PATHS.find(p=>p.n===sv.path)||null;run()}
+// Result screen for a finished step; the step is committed before the screen shows
+function outcome(html,title,pre){
+  const go=commit(),c=chips();
+  show(`${hud()}${pre?`<p class="muted small">${pre}</p>`:''}${title?`<h2>${title}</h2>`:''}<div class="outcome">${html}</div>${c}<button class="btn" id="n">繼續</button>`);
+  $('n').onclick=go;
+}
 const addAll=n=>S.subs.forEach(s=>s.score+=n);
 function hud(){
   const M=[['健康','h','--c-art'],['關係','b','--c-field'],['錢','r','--c-team'],['平安','p','--c-mem']];
   const pct=Math.round(Math.max(0,S.i+1)/STEPS().length*100);
-  return `<div class="hud"><div class="prog" aria-hidden="true"><i style="width:${pct}%"></i></div><div class="hud-top"><span class="age">${S.label}</span><span class="small muted">${esc(S.name)}</span></div>
-  <div class="meters">${M.map(([n,k,c])=>`<div class="meter">${n}<div class="bar"><i style="width:${S.m[k]}%;background:var(${c})"></i></div></div>`).join('')}</div>
+  return `<div class="hud"><div class="prog" aria-hidden="true"><i style="width:${pct}%"></i></div><div class="hud-top"><span class="age">${S.label}</span><span class="small muted">${esc(S.name)}<button class="quit" id="quit">主頁</button></span></div>
+  <div class="meters">${M.map(([n,k,c])=>`<div class="meter">${n} ${S.m[k]}<div class="bar"><i style="width:${S.m[k]}%;background:var(${c})"></i></div></div>`).join('')}</div>
   ${S.subs.length?`<div class="subs">${S.subs.map(s=>`<span>${s.n}${S.grades?' '+GL[S.grades[s.k]]:''}</span>`).join('')}</div>`:''}</div>`;
 }
 
 // ===== 主頁 =====
 function home(){
   const lives=store.get('a11-subject-lives',[]), got=store.get('a11-badges',[]);
+  let sv=store.get(SAVE,null);if(!sv||!sv.goals||!sv.subs||!sv.m)sv=null;
   show(`<h1>揀科<br>人生</h1>
   <p style="font-size:18px;font-weight:700;margin:14px 0 0">A11BLOOMS 中三揀科週會</p>
   <div class="stripes">${Object.keys(ST).map(k=>`<span style="--c:var(--c-${k})"></span>`).join('')}</div>
   <div class="legend">${Object.keys(ST).map(k=>`<span style="--c:var(--c-${k})"><i></i>${ST[k].slice(ST[k].indexOf(' ')+1)}</span>`).join('')}</div>
   <p class="muted">揀你嘅選修科，快轉到30歲。心算同記憶喺自己手機完成；實體任務就要跑去搵站長導師，由導師解鎖先可以行下一步。</p>
-  <button class="btn" id="go" style="margin-top:18px">開始</button>
+  ${sv&&!sv.done?`<button class="btn" id="cont" style="margin-top:18px">繼續上次（${esc(sv.name)}・${sv.label}）</button><button class="btn ghost" id="go">由頭開始</button>`
+   :`<button class="btn" id="go" style="margin-top:18px">開始</button>${sv?'<button class="btn ghost" id="cont">睇返上次成就卡</button>':''}`}
   ${got.length?`<p class="small muted" style="margin:18px 0 0">你嘅成就簿：${BADGES.filter(b=>got.includes(b.k)).map(b=>b.i).join(' ')}（${got.length}/${BADGES.length}）</p>`:''}
   ${lives.length?`<p class="small muted" style="margin:6px 0 0">你玩過：${lives.slice(-3).map(l=>esc(l)).join('；')}</p>`:''}
   <details><summary>組長流程（2小時）</summary>
@@ -263,7 +307,9 @@ function home(){
    <button class="btn ghost" id="leader" style="margin-top:6px">組長模式</button>
   </details>
   <p class="small muted" style="margin-top:22px">遊戲經過簡化。實際科目組合、大學入學要求，以學校同 JUPAS 資料為準，記得同班主任或升學輔導老師傾。</p>`);
-  $('go').onclick=setup;$('leader').onclick=leader;
+  $('go').onclick=()=>{if(sv&&!sv.done&&!confirm('由頭開始會刪走上次未玩完嘅進度，確定？'))return;setup()};
+  if(sv)$('cont').onclick=()=>resume(sv);
+  $('leader').onclick=leader;
 }
 
 // ===== 組長模式 =====
@@ -330,7 +376,10 @@ const STEPS=()=>[
  ()=>subjEvent(2,'中六'), ()=>groupEvent('hunt','中六'), ev6,
  dse, path, ()=>reflect('dse'), job, workTask, ev25, ev27, task28, ev28, ()=>reflect('r30'), end
 ];
-const next=()=>STEPS()[++S.i]();
+const run=()=>{delta={};STEPS()[S.i]()};
+const next=()=>{S.i++;save();run()};
+// Advance and save now, return the function that opens the next step
+const commit=()=>{S.i++;save();return run};
 
 function reflect(k){
   const v=V[k];
@@ -419,14 +468,11 @@ function subjEvent(yi,label){
    <p class="serif" style="font-size:21px;line-height:1.7">${txt}</p>
    <button class="choice" id="a">認真應戰<small>${ST[TST[sub.t]]}｜做任務，表現決定${sub.n}成績</small></button>
    <button class="choice" id="b">求其算數<small>唔使做任務，但${sub.n}成績會跌</small></button>`);
-  $('a').onclick=()=>doTask(sub.t,`${label}・${sub.n}`,perf=>{
+  $('a').onclick=()=>doTask(sub.t,`${label}・${sub.n}`,(perf,res)=>{
     const d=Math.round(35*perf)-5;sub.score+=d;
-    show(`${hud()}<h2>${perf>=.8?'表現好好！':perf>=.5?'過關':'有啲吃力'}</h2>
-     <div class="outcome">${sub.n}成績 ${d>=0?'+'+d:d}</div><button class="btn" id="n">繼續</button>`);
-    $('n').onclick=next;
+    outcome(`${res}<br>${sub.n}成績 ${d>=0?'+'+d:d}`,perf>=.8?'表現好好！':perf>=.5?'過關':'有啲吃力');
   });
-  $('b').onclick=()=>{sub.score-=8;
-    show(`${hud()}<div class="outcome">你冇點準備，${sub.n}成績跌咗。</div><button class="btn" id="n">繼續</button>`);$('n').onclick=next};
+  $('b').onclick=()=>{sub.score-=8;outcome(`你冇點準備，${sub.n}成績跌咗。`)};
 }
 // 全體事件：可以參加或者唔參加
 function groupEvent(kind,label){
@@ -440,12 +486,12 @@ function groupEvent(kind,label){
    <button class="choice" id="a">${E.yes}<small>${kind==='hunt'?'🗺️ 尋寶，自己手機輸入卡上嘅碼':ST[kind]+'｜要搵站長解鎖'}</small></button>
    <button class="choice" id="b">${E.no}</button>`);
   $('a').onclick=()=>{
-    if(kind==='hunt')return hunt(next);
-    if(kind==='field')return station('field','跑一個操場圈','跑完畀站長評分',`${label}・陸運會`,p=>{apply({h:Math.round(15*p)+3,b:5});next()});
-    station('team','同一個團友玩二人三足，由起點去到終點','兩個人一齊搵站長',`${label}・二人三足`,p=>{apply({b:Math.round(15*p)+3});next()});
+    if(kind==='hunt')return hunt();
+    if(kind==='field')return station('field','跑一個操場圈','跑完畀站長評分',`${label}・陸運會`,(p,res)=>{apply({h:Math.round(15*p)+3,b:5});outcome(res)});
+    station('team','同一個團友玩二人三足，由起點去到終點','兩個人一齊搵站長',`${label}・二人三足`,(p,res)=>{apply({b:Math.round(15*p)+3});outcome(res)});
   };
   $('b').onclick=()=>{apply(kind==='hunt'?{}:{b:-5});
-    show(`${hud()}<div class="outcome">${kind==='hunt'?'你留喺課室繼續溫書。':'你冇參加，之後聽到大家講得好開心。'}</div><button class="btn" id="n">繼續</button>`);$('n').onclick=next};
+    outcome(kind==='hunt'?'你留喺課室繼續溫書。':'你冇參加，之後聽到大家講得好開心。')};
 }
 const DRAW=['一隻貓','你理想中嘅屋企','30歲嘅自己','一部未來交通工具','你最鍾意嘅食物','你嘅團契'];
 function doTask(t,title,cb){
@@ -463,19 +509,15 @@ function goTo(st,title,desc,start){
   $('go').onclick=start;
 }
 // 手機任務：App 自動計分，唔使解鎖
-function selfDone(st,title,text,perf,cb){
-  S.tk.push({st,p:perf});
-  show(`${hud()}<p class="small muted">${title}</p><h2>完成！</h2><div class="outcome"><b>${text}</b></div><button class="btn" id="n">繼續</button>`);
-  $('n').onclick=()=>cb(perf);
-}
+function selfDone(st,text,perf,cb){S.tk.push({st,p:perf});cb(perf,`<b>${text}</b>`)}
 // 導師評分嘅實體任務
 function station(st,desc,hint,title,cb,secs){
   show(`${hud()}<p class="small muted">${title}</p><span class="station" style="--c:var(--c-${st})">${ST[st]}</span>
    <div class="task" style="--c:var(--c-${st})"><div class="big">${desc}</div>${hint?`<div class="note">${hint}</div>`:''}</div>
    ${secs?`<div class="timer" id="tm" aria-live="polite">${secs}</div><button class="btn ghost" id="st">開始計時</button>`:''}
    <button class="btn" id="done" ${secs?'hidden':''}>做完，搵導師解鎖</button>`);
-  if(secs)$('st').onclick=()=>{$('st').disabled=true;let t=secs;
-    timers.push(setInterval(()=>{t--;$('tm').textContent=t>0?t:'夠鐘！';if(t<=0){clearTimers();$('st').hidden=true;$('done').hidden=false}},1000))};
+  if(secs)$('st').onclick=()=>{$('st').disabled=true;
+    countdown(secs,t=>{$('tm').textContent=t>0?t:'夠鐘！';$('tm').classList.toggle('low',t>0&&t<=5)},()=>{$('st').hidden=true;$('done').hidden=false;buzz()})};
   $('done').onclick=()=>unlock(st,title,'',true,cb);
 }
 // 導師解鎖：任務碼 → 導師手機出解鎖碼 → 導師親手輸入
@@ -488,15 +530,16 @@ function unlock(st,title,appText,scored,cb,appPerf){
    <label for="uk" class="small muted">導師輸入解鎖碼</label>
    <input id="uk" inputmode="numeric" maxlength="4" autocomplete="off">
    <p class="err" id="ue" hidden>解鎖碼唔啱，請導師再試</p>
-   <button class="btn" id="go">解鎖</button>`);
+   <button class="btn" id="go">解鎖</button>
+   <button class="link" id="skip">站長唔喺度？跳過任務（當最低分）</button>`);
+  $('skip').onclick=()=>{if(!confirm('跳過會當最低分，確定？'))return;S.tk.push({st,p:.2});cb(.2,'你跳過咗呢個任務。',true)};
   $('go').onclick=()=>{
     const v=$('uk').value.trim();
     const sc=[0,1,2,3,4,5].find(s=>unlockCode(ch,s)===v);
     if(sc===undefined){$('ue').hidden=false;return}
     const p=scored?(sc?sc/5:.6):appPerf;
     S.tk.push({st,p});
-    show(`${hud()}<h2>解鎖成功</h2><div class="outcome">${scored?(sc?`導師畀咗你 <b>${sc}/5</b> 分`:'導師確認咗你完成'):appText}</div><button class="btn" id="n">繼續</button>`);
-    $('n').onclick=()=>cb(p);
+    cb(p,scored?(sc?`導師畀咗你 <b>${sc}/5</b> 分`:'導師確認咗你完成'):appText);
   };
 }
 function mathTask(title,cb){
@@ -509,12 +552,17 @@ function mathTask(title,cb){
   show(`${hud()}<div class="timer" id="tm" aria-live="polite">${t}</div>
    <div class="q" id="q">${qs[0].t}</div>
    <input id="ans" inputmode="numeric" autocomplete="off" aria-label="答案">
-   <button class="btn" id="sub">答</button><p class="small muted center" id="prog">第 1／5 題</p>`);
-  const fin=()=>{if(over)return;over=true;clearTimers();selfDone('math',title,`答啱 ${right}/5 題`,right/5,cb)};
-  const sub=()=>{const v=$('ans').value.trim();if(v==='')return;if(+v===qs[i].ans)right++;if(++i>=5)return fin();
-    $('q').textContent=qs[i].t;$('ans').value='';$('prog').textContent=`第 ${i+1}／5 題`;$('ans').focus()};
+   <button class="btn" id="sub">答</button>
+   <div class="dots" aria-hidden="true">${'<i></i>'.repeat(5)}</div><p class="fb" id="fb" aria-live="polite"></p>`);
+  const fin=()=>{if(over)return;over=true;clearTimers();selfDone('math',`答啱 ${right}/5 題`,right/5,cb)};
+  const sub=()=>{const v=$('ans').value.trim();if(v==='')return;
+    const ok=+v===qs[i].ans;if(ok)right++;
+    app.querySelectorAll('.dots i')[i].className=ok?'ok':'bad';
+    $('fb').textContent=ok?'✓ 啱':`✗ ${qs[i].t} = ${qs[i].ans}`;$('fb').style.color=ok?'var(--c-field)':'var(--err)';
+    if(++i>=5)return fin();
+    $('q').textContent=qs[i].t;$('ans').value='';$('ans').focus()};
   $('sub').onclick=sub;$('ans').onkeydown=e=>{if(e.key==='Enter')sub()};$('ans').focus();
-  timers.push(setInterval(()=>{t--;$('tm').textContent=t;if(t<=0)fin()},1000));
+  countdown(t,s=>{$('tm').textContent=s;$('tm').classList.toggle('low',s<=10)},()=>{buzz();fin()});
 }
 const EMO=['🍎','🚌','📖','⚽','🎧','🌙','🐱','✏️','☕','🌈','🔑','🎈'];
 function memTask(title,cb){
@@ -528,25 +576,28 @@ function memTask(title,cb){
     app.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>{
       b.disabled=true;picked.push(opts[+b.dataset.i]);
       $('pk').textContent=[...picked,...Array(5-picked.length).fill('＿')].join(' ');
-      if(picked.length===5){const ok=picked.filter((e,i)=>e===seq[i]).length;setTimeout(()=>selfDone('mem',title,`記啱 ${ok}/5 個位`,ok/5,cb),400)}
+      if(picked.length===5){const ok=picked.filter((e,i)=>e===seq[i]).length;setTimeout(()=>selfDone('mem',`記啱 ${ok}/5 個位<br><span class="small muted">正確次序：${seq.join(' ')}</span>`,ok/5,cb),400)}
     });
   };
-  timers.push(setInterval(()=>{t--;$('tm').textContent=t;if(t<=0){clearTimers();recall()}},1000));
+  countdown(t,s=>{$('tm').textContent=s},recall);
 }
 // 尋寶：搵到實體經文卡，輸入卡上嘅碼
-function hunt(cb){
+function hunt(){
   show(`${hud()}<p class="small muted">${S.label}・全體任務</p><span class="station" style="--c:var(--c-hunt)">🗺️ 尋寶</span>
    <div class="task" style="--c:var(--c-hunt)"><div class="big">喺學校搵一張收埋咗嘅經文卡</div><div class="note">輸入卡上面嘅4位數字</div></div>
    <input id="hc" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="經文卡碼">
    <p class="err" id="he" hidden>唔係呢個碼，再搵吓</p>
-   <button class="btn" id="go">確認</button>`);
+   <button class="btn" id="go">確認</button>
+   <button class="link" id="skip">搵唔到？放棄尋寶</button>`);
+  $('skip').onclick=()=>outcome('你搵咗好耐都搵唔到，返去課室繼續溫書。');
   $('go').onclick=()=>{
     const h=HUNT.find(x=>x.c===$('hc').value.trim());
     if(!h){$('he').hidden=false;return}
     S.hunt=h;apply({p:10});S.tk.push({st:'hunt',p:1});
+    const go=commit(),c=chips();
     show(`${hud()}<h2>你搵到咗！</h2><div class="verse"><blockquote>${h.v}</blockquote><cite>${h.r}（和合本）</cite></div>
-     <p class="small muted">平安 +10。記住呢節經文，分享時講畀組員聽。</p><button class="btn" id="n">繼續</button>`);
-    $('n').onclick=cb;
+     ${c}<p class="small muted">記住呢節經文，分享時講畀組員聽。</p><button class="btn" id="n">繼續</button>`);
+    $('n').onclick=go;
   };
 }
 
@@ -554,8 +605,7 @@ function hunt(cb){
 function choiceScreen(text,ch){
   show(`${hud()}<p class="serif" style="font-size:21px;line-height:1.7">${text}</p>${ch.map((c,i)=>`<button class="choice" data-i="${i}">${c.l}</button>`).join('')}`);
   app.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
-    const c=ch[+b.dataset.i];const o=c.f();
-    show(`${hud()}<p class="muted small">你揀咗：${c.l}</p><div class="outcome">${o}</div><button class="btn" id="n">繼續</button>`);$('n').onclick=next;
+    const c=ch[+b.dataset.i];outcome(c.f(),'',`你揀咗：${c.l}`);
   });
 }
 const ev4=()=>choiceScreen('中四開學，你嘅時間好緊。',[
@@ -583,12 +633,13 @@ function dse(){
   S.grades={};S.subs.forEach(s=>S.grades[s.k]=lvl(clamp(s.score+Math.round((R()-.5)*12),0,100)));
   const avgS=S.subs.reduce((a,s)=>a+s.score,0)/S.subs.length;
   S.core=lvl(clamp(35+avgS*.4+(S.tuition?3:0)+Math.round((R()-.5)*16),0,100));
+  const go=commit(); // grades are final once shown: a reload must not re-roll them
   show(`${hud()}<h2>DSE 放榜</h2><table>
    ${S.subs.map(s=>`<tr><td>${s.n}</td><td>${GL[S.grades[s.k]]}</td></tr>`).join('')}
    <tr><td>核心科（中英數公，簡化）</td><td>${GL[S.core]}</td></tr></table>
    <p class="muted small">${S.core>=3?'核心科達到大學基本要求。':'核心科未達大學基本要求，大學學位暫時入唔到。'}</p>
    <button class="btn" id="n">睇出路</button>`);
-  $('n').onclick=next;
+  $('n').onclick=go;
 }
 function path(){
   const g=k=>S.grades[k]||0, gs=Object.values(S.grades), best=Math.max(...gs), avg=gs.reduce((a,b)=>a+b,0)/gs.length;
@@ -607,12 +658,9 @@ function path(){
 // ===== 6. 工作同30歲 =====
 function job(){
   S.label='22歲';apply({r:S.path.r,p:S.flags.love?10:0});
-  show(`${hud()}<h2>你做咗${S.path.job}</h2>
-   <div class="outcome">${S.flags.love?'你做緊同自己興趣有關嘅嘢，返工有動力。':'呢份工同你鍾意嘅嘢冇乜關係，你諗緊係咪要咁做落去。'}</div>
-   <button class="btn" id="n">繼續</button>`);
-  $('n').onclick=next;
+  outcome(S.flags.love?'你做緊同自己興趣有關嘅嘢，返工有動力。':'呢份工同你鍾意嘅嘢冇乜關係，你諗緊係咪要咁做落去。',`你做咗${S.path.job}`);
 }
-const workTask=()=>{S.label='24歲';station('field','返工：做10下掌上壓（可以跪住做）','表現決定你幾多人工','24歲・返工',p=>{apply({r:Math.round(p*20)});next()})};
+const workTask=()=>{S.label='24歲';station('field','返工：做10下掌上壓（可以跪住做）','表現決定你幾多人工','24歲・返工',(p,res)=>{apply({r:Math.round(p*20)});outcome(res)})};
 function ev25(){
   S.label='26歲';
   if(S.flags.love)choiceScreen('有份工人工高三成搵你，但同你興趣冇關。',[
@@ -622,9 +670,9 @@ function ev25(){
    {l:'轉',f:()=>{apply({r:-15,p:15,love:true});return '慳啲使，但你好耐冇試過咁期待返工。'}},
    {l:'唔轉，穩陣啲',f:()=>{apply({r:5});return '你繼續做落去，偶然會諗：如果當初轉咗會點？'}}]);
 }
-const ev27=()=>{S.label='27歲';choiceScreen('27歲，你諷緊人生下一步。',[
+const ev27=()=>{S.label='27歲';choiceScreen('27歲，你諗緊人生下一步。',[
  {l:'同另一半結婚，成家立室',f:()=>{apply({family:true,b:15,r:-10});return '婚禮喺教會舉行，團契班朋友全部嚟咗。'}},
- {l:'申請去外國工作幾年',f:()=>{apply({abroad:true,r:10,b:-10,p:5});return '你喺外國見咗好多新嘅嘢，但好挂住香港嘅人。'}},
+ {l:'申請去外國工作幾年',f:()=>{apply({abroad:true,r:10,b:-10,p:5});return '你喺外國見咗好多新嘅嘢，但好掛住香港嘅人。'}},
  {l:'留喺香港，專心事業',f:()=>{apply({r:10});return '你升咗職，工作愈嚟愈上手。'}}]);};
 function task28(){
   S.label='28歲';
@@ -634,9 +682,9 @@ function task28(){
    <button class="choice" data-k="help">🫶 幫人：陪一個未完成嘅團友去佢下一個站，幫佢打氣<small>${ST.team}｜幫到人</small></button>`);
   app.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
     const k=b.dataset.k;
-    if(k==='b')station('team','同一個團友講一句真心欣賞佢嘅說話','',`28歲・關係`,p=>{apply({b:Math.round(15*p)+3});next()});
-    if(k==='h')station('field','平板支撐 30 秒','',`28歲・健康`,p=>{apply({h:Math.round(15*p)+3});next()},30);
-    if(k==='help')station('team','陪一個未完成嘅團友去佢下一個站，幫佢打氣','完成後一齊返嚟團隊站',`28歲・幫人`,()=>{S.helped++;apply({p:10,b:5});next()});
+    if(k==='b')station('team','同一個團友講一句真心欣賞佢嘅說話','',`28歲・關係`,(p,res)=>{apply({b:Math.round(15*p)+3});outcome(res)});
+    if(k==='h')station('field','平板支撐 30 秒','',`28歲・健康`,(p,res)=>{apply({h:Math.round(15*p)+3});outcome(res)},30);
+    if(k==='help')station('team','陪一個未完成嘅團友去佢下一個站，幫佢打氣','完成後一齊返嚟團隊站',`28歲・幫人`,(p,res,skipped)=>{if(!skipped){S.helped++;apply({p:10,b:5})}outcome(res)});
   });
 }
 const ev28=()=>{S.label='30歲';choiceScreen('教會中三團契缺導師，有人問你可唔可以幫手。',[
@@ -649,16 +697,24 @@ function end(){
   const earned=BADGES.filter(b=>b.ok(S)).map(b=>b.k);
   const before=store.get('a11-badges',[]);
   store.set('a11-badges',[...new Set([...before,...earned])]);
-  const lives=store.get('a11-subject-lives',[]);
-  lives.push(`${S.real.join('＋')} → ${S.path.n}（${hit}/3）`);store.set('a11-subject-lives',lives.slice(-10));
-  show(`<h2>${esc(S.name)}嘅成就卡</h2>
-   <p class="muted">30歲，做緊${S.path.job}。理想人生達成 ${hit}/3。</p>
-   <div class="badges">${BADGES.map(b=>{const on=earned.includes(b.k);return `<div class="badge ${on?'on':'off'} ${on&&!before.includes(b.k)?'new':''}"><b>${b.i}</b>${b.n}</div>`}).join('')}</div>
+  // Record this life once only: the end card can be reopened after a reload
+  if(!S.done){
+    const lives=store.get('a11-subject-lives',[]);
+    lives.push(`${S.real.join('＋')} → ${S.path.n}（${hit}/3）`);store.set('a11-subject-lives',lives.slice(-10));
+    S.newB=earned.filter(k=>!before.includes(k));S.done=true;save();
+  }
+  show(`<div class="result">
+    <p class="small muted" style="margin:0">A11BLOOMS 揀科人生</p>
+    <h2 style="margin:0 0 4px">${esc(S.name)}嘅成就卡</h2>
+    <p style="margin:0 0 4px">30歲，做緊<b>${S.path.job}</b>（${S.path.n}）</p>
+    <div class="subs" style="margin:0 0 6px">${S.subs.map(s=>`<span>${s.n} ${GL[S.grades[s.k]]}</span>`).join('')}</div>
+    <ul class="goalres">${G.map(g=>`<li><span>${g.n}</span><span>${g.ok(S)?'✅ 達成':'— 未達成'}</span></li>`).join('')}</ul>
+    <div class="badges">${BADGES.map(b=>{const on=earned.includes(b.k);return `<div class="badge ${on?'on':'off'} ${S.newB.includes(b.k)?'new':''}"><b>${b.i}</b>${b.n}</div>`}).join('')}</div>
+   </div>
+   <p class="small muted center">理想人生達成 ${hit}/3。截圖上面張卡，分享時用。</p>
    <h3 class="serif">你嘅揀科</h3>
    <table>${S.subs.map(s=>`<tr><td>${s.n}<br><span class="small muted">理由：${s.reason}</span></td><td>${GL[S.grades[s.k]]}</td></tr>`).join('')}</table>
    ${S.dropped?`<p class="small muted">中五退修咗：${S.dropped}</p>`:''}
-   <h3 class="serif">理想人生</h3>
-   <ul class="goalres">${G.map(g=>`<li><span>${g.n}</span><span>${g.ok(S)?'✅ 達成':'— 未達成'}</span></li>`).join('')}</ul>
    ${S.hunt?`<div class="verse"><blockquote>${S.hunt.v}</blockquote><cite>你搵到嘅經文：${S.hunt.r}（和合本）</cite></div>`:''}
    ${S.notes.length?`<h3 class="serif">你途中寫低嘅諗法</h3>${S.notes.map(n=>`<div class="outcome small"><b>${n.l}</b>　${esc(n.t)}</div>`).join('')}`:''}
    <div class="verse"><blockquote>${V.end.t}</blockquote><cite>${V.end.c}</cite></div>
@@ -670,7 +726,6 @@ function end(){
     <li>「像是給主做的」：揀科同讀書，可以點樣做畀主？</li>
     <li>講一樣你揀科最擔心嘅嘢，等組員為你祈禱。</li>
    </ol>
-   <p class="small muted">截圖呢頁，分享時用。</p>
    <button class="btn" id="again" style="margin-top:18px">揀過另一個組合</button>
    <button class="btn ghost" id="home">返主頁</button>`);
   $('again').onclick=setup;$('home').onclick=home;
