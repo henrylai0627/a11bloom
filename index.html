@@ -384,7 +384,7 @@ function leader(){
    <p class="small" style="margin:10px 0 4px"><b>兩類任務</b></p>
    <ul class="small">
     <li><b>手機任務</b>（唔使搵導師）：選擇題 90 秒答 5 題（中三學過嘅嘢）、心算 45 秒答 5 題、記憶記 5 個圖案次序。App 自動計分，做完即過。</li>
-    <li><b>實體任務</b>（要導師批准）：創作科喺手機畫畫，AI 一路畫一路估（畫板載入唔到先搵導師）；音樂科會邀請導師一齊夾 band 表演；操場站跑圈、掌上壓；團隊站二人三足、欣賞團友、幫人。另外有 4 個任務要搵另一個團友一齊做（鏡子模仿、你畫我估、背靠背企起身、盲人帶路），兩個人做完一齊搵站長。</li>
+    <li><b>實體任務</b>（要導師批准）：創作科喺手機畫畫，AI 一路畫一路估（畫板載入唔到先搵導師）；音樂科喺站長面前自己唱或者彈一首歌；操場站跑圈、掌上壓；團隊站拍手默契、欣賞團友、幫人。另外有 4 個任務要搵另一個團友一齊做（鏡子模仿、你畫我估、背靠背企起身、盲人帶路），兩個人做完一齊搵站長。</li>
    </ul>
    <p class="small" style="margin:10px 0 4px"><b>實體任務點批准</b></p>
    <ol class="small">
@@ -401,7 +401,7 @@ function leader(){
    <p class="small" style="margin:10px 0 4px"><b>當日你要做</b></p>
    <ul class="small">
     <li>負責一個站，帶住自己手機，預先入好呢個導師模式</li>
-    <li>創作站：畫畫喺手機由 AI 即時估，畫板載入唔到先要你評；團隊站預備毛巾或者繩</li>
+    <li>創作站：畫畫喺手機由 AI 即時估，畫板載入唔到先要你評；創作站預備紙筆</li>
     <li>玩完之後帶分組分享</li>
    </ul>
    <p class="small muted" style="margin:0">想自己試玩：喺網址後面加 <b>?test</b>，唔使解鎖碼。密碼同試玩網址都唔好畀團友。</p>
@@ -418,9 +418,9 @@ function leader(){
   <details><summary>組長流程（2小時）</summary>
    <p class="small" style="margin:10px 0 4px"><b>站點（每站一位導師）</b></p>
    <ol class="small">
-    <li>${ST.art}：同音樂科團友夾 band；兩人「你畫我估」（預備紙筆）；畫板載入唔到時幫手評畫畫</li>
+    <li>${ST.art}：睇音樂科團友表演；兩人「你畫我估」（預備紙筆）；畫板載入唔到時幫手評畫畫</li>
     <li>${ST.field}：操場，跑圈、掌上壓、平板支撐；兩人背靠背企起身</li>
-    <li>${ST.team}：二人三足（預備毛巾或繩）、欣賞團友、幫人；兩人鏡子模仿、盲人帶路（預備起點同終點）</li>
+    <li>${ST.team}：拍手默契（你拍節奏，兩個團友跟住拍）、欣賞團友、幫人；兩人鏡子模仿、盲人帶路（預備起點同終點）</li>
    </ol>
    <p class="small" style="margin:10px 0 4px"><b>時間表</b></p>
    <ol class="small">
@@ -605,10 +605,10 @@ function intro4(){
    <ul class="qs" style="margin-bottom:18px">
     <li><b>手機任務</b>（選擇題、心算、記憶）：自己做，App 自動計分</li>
     <li><b>實體任務</b>：跑去對應嘅站搵站長，做完由站長評分同解鎖</li>
-    <li>有啲活動可以揀參加或者唔參加，例如陸運會、二人三足、搵金句卡</li>
+    <li>有啲活動可以揀參加或者唔參加，例如陸運會、班際活動日、搵金句卡</li>
     <li>其他人生選擇喺手機揀就得，會影響成績同生活</li>
    </ul>
-   ${S.subs.some(s=>!phone(s.t))?'':'<p class="small muted">你嘅科全部都係手機任務，但陸運會、二人三足呢啲活動要跑去搵站長。</p>'}
+   ${S.subs.some(s=>!phone(s.t))?'':'<p class="small muted">你嘅科全部都係手機任務，但陸運會、班際活動日呢啲活動要跑去搵站長。</p>'}
    <button class="btn" id="n">開學！</button>`);
   $('n').onclick=next;
 }
@@ -652,7 +652,7 @@ function groupEvent(kind,label){
   S.label=label;
   const E={
    field:{e:ART.sport,t:'陸運會班際接力缺人，班長問你可唔可以頂上。',yes:'🏃 參加，去跑',no:'🙅 唔參加'},
-   team:{e:ART.team,t:'班際活動日有二人三足比賽，有個同學搵你一齊。',yes:'🤝 答應佢',no:'🙅 推咗佢'},
+   team:{e:ART.team,t:'班際活動日有「默契大考驗」，有個同學搵你一組。',yes:'🤝 答應佢',no:'🙅 推咗佢'},
    hunt:{e:ART.verse,t:{中四:'有師兄師姐話，學校某處收埋咗金句卡，搵到嘅人會得到鼓勵。',中五:'功課愈嚟愈多，你想搵啲嘢支撐自己。學校仲有金句卡未俾人搵到。',中六:'返學返咗咁多年，你開始問：讀書之外，人生仲有咩意義？學校仲有金句卡等緊你。'}[label],yes:'🔎 去追求，去搵',no:'📚 冇時間，返去溫書'}
   }[kind];
   show(`${hud()}<div class="scene">${E.e}</div><p class="serif" style="font-size:21px;line-height:1.7">${E.t}</p>
@@ -661,7 +661,7 @@ function groupEvent(kind,label){
   $('a').onclick=()=>{
     if(kind==='hunt')return hunt();
     if(kind==='field')return station('field','跑一個操場圈','跑完畀站長評分',`${label}・陸運會`,(p,res,skipped)=>{apply(skipped?{b:-5}:{h:Math.round(10*p)+2,b:5});outcome(res)});
-    station('team','同一個團友玩二人三足，由起點去到終點','兩個人一齊搵站長',`${label}・二人三足`,(p,res,skipped)=>{apply(skipped?{b:-5}:{b:Math.round(10*p)+2});outcome(res)});
+    station('team','同一個團友玩「拍手默契」：兩個人面對面，跟住站長拍嘅節奏一齊拍 10 下，唔可以亂','兩個人一齊搵站長',`${label}・默契大考驗`,(p,res,skipped)=>{apply(skipped?{b:-5}:{b:Math.round(10*p)+2});outcome(res)});
   };
   $('b').onclick=()=>{apply(kind==='hunt'?{}:{b:-5});
     outcome(kind==='hunt'?'你留喺課室繼續溫書。':'你冇參加，之後聽到大家講得好開心。')};
@@ -675,7 +675,7 @@ function doTask(t,title,cb,bank){
   if(t==='math')return goTo('math',title,'45秒內答5條心算',()=>mathTask(title,cb));
   if(t==='mem')return goTo('mem',title,'記住5個圖案嘅次序',()=>memTask(title,cb));
   if(t==='draw')return goTo('art',title,'60秒內喺手機畫 3 樣嘢，AI 估中就過',()=>drawTask(title,cb),'喺自己手機畫，AI 會一路估你畫緊乜')
-  if(t==='perform')return station('art','邀請一位導師同你夾 band：一齊唱或者彈奏一首歌（最少四句）','搵創作站站長或者任何一位導師一齊表演',title,cb);
+  if(t==='perform')return station('art','喺站長面前自己唱或者彈奏一首歌（最少四句）','搵創作站站長睇你表演',title,cb);
   if(t==='run')return station('field','跑一個操場圈，再做10下掌上壓（可以跪住做）','站長睇住你做',title,cb);
 }
 // App 自動計分嘅任務：先去站，喺導師面前開始
@@ -978,7 +978,7 @@ const SCENES={
  stuck:['跟唔上進度',(R,me)=>{R(0,0,128,72,'#DDE2F5');R(0,60,128,12,'#B9BFD9');sprite(R,57,68,{...me,mood:'sad'});bm(R,44,22,G.q,'#E8366F');bm(R,76,14,G.q,'#E07800');bm(R,86,32,G.q,'#5B4CD6');
   R(19,43,16,20,NV);R(20,44,14,18,'#fff');for(let i=0;i<8;i++){R(23+i,48+i,1,1,'#E8366F');R(30-i,48+i,1,1,'#E8366F')}
   R(96,56,22,4,'#0E9F4F');R(98,52,18,4,YEL);R(100,48,14,4,'#2F6BFF')}],
- team:['二人三足',(R,me)=>{R(0,0,128,72,SKY);cloud(R,10,16);sun(R,110,14);R(0,9,128,1,NV);for(let i=0;i<13;i++)R(2+i*10,10,6,4,PAL[i%5]);R(0,48,128,24,GRASS);R(0,58,128,1,'#fff');R(0,70,128,1,'#fff');
+ team:['班際活動日',(R,me)=>{R(0,0,128,72,SKY);cloud(R,10,16);sun(R,110,14);R(0,9,128,1,NV);for(let i=0;i<13;i++)R(2+i*10,10,6,4,PAL[i%5]);R(0,48,128,24,GRASS);R(0,58,128,1,'#fff');R(0,70,128,1,'#fff');
   tree(R,4,48);tree(R,116,48);R(100,58,4,8,'#E07800');R(99,66,6,2,'#E07800');
   sprite(R,50,68,{...me,prop:0});sprite(R,63,68,{...UNI,hair:'#4A2F20'});R(57,62,9,2,'#E8366F')}],
  verse:['搵到金句卡',(R,me)=>{R(0,0,128,72,'#E7F3EC');R(0,58,128,14,'#CFE8D5');R(6,42,34,16,'#4FA866');R(10,38,26,4,'#4FA866');R(12,44,3,3,'#E8366F');R(28,48,3,3,YEL);R(20,40,3,3,'#fff');
