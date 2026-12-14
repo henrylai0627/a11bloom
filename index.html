@@ -419,8 +419,9 @@ function leader(){
 const NOW=[
  {k:'good',n:'📈 成績幾好'},{k:'weak',n:'📉 成績麻麻'},{k:'stress',n:'😣 讀書壓力大',fx:{p:-10}},{k:'lost',n:'🤷 未知自己想點'},
  {k:'support',n:'🏠 屋企人支持我',fx:{p:3}},{k:'strict',n:'👨‍👩‍👧 屋企人管得嚴'},{k:'poor',n:'💸 零用錢唔多',fx:{r:-10}},
- {k:'dating',n:'💕 拍緊拖／有鍾意嘅人'},{k:'church',n:'⛪ 有返教會或團契',fx:{p:3}},{k:'team',n:'🏀 有玩校隊或課外活動',fx:{h:5,b:5}},
- {k:'friends',n:'🧑‍🤝‍🧑 有幾個好朋友',fx:{b:5}},{k:'alone',n:'😶 覺得冇乜人明白我',fx:{b:-10}}
+ {k:'dating',n:'💕 拍緊拖'},{k:'crush',n:'😳 暗戀緊一個人'},{k:'church',n:'⛪ 有返教會或團契',fx:{p:3}},{k:'team',n:'🏀 有玩校隊或課外活動',fx:{h:5,b:5}},
+ {k:'friends',n:'🧑‍🤝‍🧑 有幾個好朋友',fx:{b:5}},{k:'alone',n:'😶 覺得冇乜人明白我',fx:{b:-10}},
+ {k:'phone',n:'📱 成日打機／碌手機',fx:{h:-5}},{k:'hobby',n:'🎨 有自己好鍾意嘅興趣',fx:{p:3}}
 ];
 const is=k=>!!(S.now&&S.now.includes(k));
 // The people around the player: family, friends, fellowship leader (0-100 each)
@@ -959,34 +960,38 @@ function choiceScreen(ico,text,ch){
     const c=ch[+b.dataset.i];outcome(c.f(),'',`你揀咗：${c.l}`,ico);
   });
 }
-const ev4=()=>choiceScreen(ART.busy,'中四開學，功課、測驗、課外活動一齊嚟，星期六日你只得一個空檔。',[
- {l:'📚 報補習社',f:()=>{S.tuition=1;addAll(5);apply({r:-5,p:-5});return '成績穩咗啲，但星期六日都要上堂。'}},
- {l:'🙏 繼續返團契',f:()=>{apply({men:10,fr:5,fel:true,b:10,p:10});return '你每個禮拜都有一班人一齊祈禱、一齊食飯。'}},
- {l:'🥵 兩樣都做',f:()=>{S.tuition=1;addAll(5);apply({men:5,fel:true,h:-15});return '你好充實，但好多晚瞓唔夠。'}}
-]);
+// Scenes below change with the profile chosen at the start (NOW)
+const ev4=()=>{const ch=[
+ {l:is('poor')?'📚 報補習社（屋企要慳返嚟俾學費）':'📚 報補習社',f:()=>{S.tuition=1;addAll(5);apply({r:is('poor')?-12:-5,p:-5,fam:is('poor')?-5:0});return is('poor')?'成績穩咗啲，但你見到屋企人為學費慳衣縮食，心入面唔好受。':'成績穩咗啲，但星期六日都要上堂。'}},
+ {l:is('church')?'🙏 繼續返團契':'🙏 跟朋友第一次返團契',f:()=>{apply({men:10,fr:5,fel:true,b:10,p:10});return is('church')?'你每個禮拜都有一班人一齊祈禱、一齊食飯。':'你第一次返團契，有人記得你個名，仲約你下個禮拜再嚟。'}},
+ {l:'🥵 兩樣都做',f:()=>{S.tuition=1;addAll(5);apply({men:5,fel:true,h:-15});return '你好充實，但好多晚瞓唔夠。'}}];
+ if(is('hobby'))ch.push({l:'🎨 留返時間做自己鍾意嘅興趣',f:()=>{S.flags.hobby=true;apply({p:10,h:3});return '你每個禮拜都留一晚畫畫、玩音樂或者做運動。成績冇咁快升，但你好清楚自己鍾意乜。'}});
+ if(is('phone'))ch.push({l:'📵 刪咗幾個 game，逼自己早啲瞓',f:()=>{addAll(4);apply({h:8,p:-3});return '頭兩個禮拜好難頂，之後你發覺自己精神咗，功課都做得快啲。'}});
+ if(is('lost'))ch.push({l:'🧭 用嚟諗吓自己想點，約導師傾',f:()=>{apply({men:10,p:8});return '導師冇畀答案你，但教你逐樣寫低自己鍾意同擅長嘅嘢。你第一次覺得前面有啲方向。'}});
+ choiceScreen(ART.busy,`中四開學，功課、測驗、課外活動一齊嚟，星期六日你只得一個空檔。${is('lost')?'你仲未知自己想讀乜、做乜，好似日日都喺度趕。':''}${is('phone')?'你一拎起手機就碌到半夜，功課成日趕死線。':''}`,ch)};
 function ev5(){
   const low=S.subs.reduce((a,s)=>s.score<a.score?s:a);
   const ch=[
-   {l:'🙋 搵老師同學幫手',f:()=>{low.score+=10;apply({fr:8,b:5});return `有同學放學陪你溫${low.n}，你慢慢跟得上。`}},
+   {l:is('friends')?'🙋 搵班好朋友一齊溫':'🙋 搵老師同學幫手',f:()=>{low.score+=is('friends')?12:10;apply({fr:8,b:5});return is('friends')?`你班好朋友輪流同你溫${low.n}，仲整咗份筆記畀你。`:`有同學放學陪你溫${low.n}，你慢慢跟得上。`}},
    {l:'😤 自己頂硬上',f:()=>{low.score+=4;apply({h:-5});return '你逐課慢慢追，好辛苦，但冇放棄。'}},
    {l:'🙏 祈禱交畀天父，再約導師食飯傾',f:()=>{low.score+=6;apply({men:12,fel:true,p:6,b:2});return `導師請你食飯，聽你講晒${low.n}嘅煩惱，仲同你一齊祈禱。你冇咁驚。`}}];
   if(S.subs.length===3)ch.push({l:`✂️ 退修${low.n}`,f:()=>{S.subs=S.subs.filter(s=>s!==low);addAll(8);S.dropped=low.n;return `你退咗${low.n}，其他科多咗時間溫，成績好返。`}});
-  choiceScreen(ART.stuck,`中五，你發覺${low.n}愈嚟愈跟唔上，測驗卷愈嚟愈多紅筆。`,ch);
+  choiceScreen(ART.stuck,is('good')?`你一向成績幾好，但中五${low.n}第一次唔合格，你望住張卷呆咗。`:is('weak')?`你成績本身已經麻麻，中五${low.n}更加跟唔上，你開始諗係咪自己唔係讀書嘅材料。`:`中五，你發覺${low.n}愈嚟愈跟唔上，測驗卷愈嚟愈多紅筆。`,ch);
 }
-const ev6=()=>choiceScreen(ART.night,'中六，mock 完又到 DSE，自修室坐到夜晚十點，你開始失眠。',[
- {l:'🙏 同朋友或導師傾，一齊祈禱',f:()=>{apply({men:8,fr:5,p:15,h:10,b:5});return '講出嚟之後，你第一次覺得唔係得自己一個。'}},
+const ev6=()=>choiceScreen(ART.night,`中六，mock 完又到 DSE，自修室坐到夜晚十點，你開始失眠。${is('stress')?'你本身已經好大壓力，最近仲成日心跳、食唔落嘢。':''}${is('alone')?'你覺得冇人明白你，唔知可以同邊個講。':''}${is('phone')?'你瞓唔著就拎起手機，一碌又兩點。':''}`,[
+ {l:is('alone')?'🙏 鼓起勇氣搵導師傾，一齊祈禱':'🙏 同朋友或導師傾，一齊祈禱',f:()=>{apply({men:8,fr:5,p:15,h:10,b:5});return '講出嚟之後，你第一次覺得唔係得自己一個。'}},
  {l:'☕ 通頂溫書',f:()=>{addAll(4);apply({h:-20,p:-5});return '你溫多咗，但考試前病咗一場。'}},
- {l:'🎮 打機減壓',f:()=>{addAll(-2);apply({p:5});return '你放鬆咗，但時間過得好快。'}}
+ {l:'🎮 打機減壓',f:()=>{addAll(is('phone')?-6:-2);apply({p:5,h:is('phone')?-5:0});return is('phone')?'你一打就打到天光，第二日考試成個人飄吓飄吓。':'你放鬆咗，但時間過得好快。'}}
 ]);
 
 // Family: pocket money stopped after a bad report card
-const evHome=()=>choiceScreen(ART.home,`${is('strict')?'屋企人一向管得嚴。今次':''}屋企人睇到你張成績表，話你退步咗，由今個月起唔畀零用錢。`,[
+const evHome=()=>choiceScreen(ART.home,`${is('strict')?'屋企人一向管得嚴。今次':is('support')?'屋企人平時好支持你，但今次':''}屋企人睇到你張成績表，話你退步咗，由今個月起唔畀零用錢。${is('poor')?'你本身零用錢已經唔多，而家連買午飯都要諗。':''}`,[
  {l:'🗣️ 冷靜同屋企人傾，講自己嘅難處',f:()=>{apply({fam:10,b:5,p:3,r:-3});return '傾完之後，屋企人話睇多一個月先，仲問你使唔使幫手。'}},
  {l:'🙏 先祈禱交畀天父，再同屋企人講',f:()=>{apply({fam:10,fel:true,p:6,b:4,r:-3});return '你祈完禱個心定咗，講嘢冇咁衝。屋企人第一次聽到你真正嘅諗法。'}},
  {l:'🛵 自己搵兼職賺錢',f:()=>{addAll(-4);apply({r:10,h:-5});return '你有返錢使，但放學要返工，溫書時間少咗。'}},
  {l:'😠 嬲住唔講嘢',f:()=>{apply({fam:-15,b:-10,p:-5,r:-5});return '你同屋企人冷戰咗成個月，返到屋企都唔想出房。'}}]);
 // Romance in Form 5, with a follow-up before the DSE for those who are dating
-const evLove=()=>choiceScreen(ART.love,S.flags.dating?'你同佢拍咗拖一段時間。佢話想每日放學都見面，但你功課愈嚟愈多。':'有個同班同學約你單獨出街，仲話鍾意你。你對佢都有好感。',[
+const evLove=()=>choiceScreen(ART.love,S.flags.dating?'你同佢拍咗拖一段時間。佢話想每日放學都見面，但你功課愈嚟愈多。':is('crush')?'你暗戀咗好耐嗰個人，原來都鍾意你，佢約你單獨出街。':'有個同班同學約你單獨出街，仲話鍾意你。你對佢都有好感。',[
  {l:S.flags.dating?'💕 每日都見，拍拖行先':'💕 答應，開始拍拖',f:()=>{addAll(-3);apply({dating:true,b:5,p:3});return '你哋成日一齊，好開心，但溫書時間少咗。'}},
  {l:S.flags.dating?'📅 傾好一星期見兩次，其餘時間各自溫書':'🤝 做住好朋友先，畢業再算',f:()=>{addAll(2);apply({b:3,p:2});return S.flags.dating?'你哋定好時間表，見面嗰陣更加珍惜。':'你哋繼續做朋友，一齊溫書、一齊返團契。'}},
  {l:'🙏 祈禱，再搵導師傾吓點處理',f:()=>{apply({men:8,fel:true,p:5,b:2});return '導師冇話你應該點揀，只係陪你諗清楚：你想要一段點樣嘅關係。'}},
@@ -1073,6 +1078,7 @@ function path(){
     S.path=PATHS.find(p=>p.n===b.dataset.n);
     const fun=S.subs.filter(s=>s.reason==='興趣').map(s=>s.k);
     S.flags.love=S.path.link==='*'?fun.length>0:S.path.link.some(k=>fun.includes(k));
+    if(S.flags.hobby)S.flags.love=true; // kept a hobby going since Form 4
     next();
   });
 }
@@ -1163,10 +1169,11 @@ async function saveCard(G,earned){
 }
 // Sends the card as an image through the phone's share sheet (WhatsApp, Signal, Instagram...).
 // Browsers that cannot share files save the image instead.
-async function shareCard(G,earned){
-  const file=new File([await cardBlob(G,earned)],'a11blooms-card.png',{type:'image/png'});
+// The file is made before the tap: Safari only opens the share sheet straight after a tap.
+async function shareCard(G,earned,ready){
+  const file=ready||new File([await cardBlob(G,earned)],'a11blooms-card.png',{type:'image/png'});
   try{
-    if(navigator.canShare&&navigator.canShare({files:[file]}))return await navigator.share({files:[file]});
+    if(navigator.canShare&&navigator.canShare({files:[file]}))return await navigator.share({files:[file],title:'揀科人生｜A11BLOOMS'});
   }catch(e){if(e.name==='AbortError')return}
   await saveCard(G,earned);alert('呢個瀏覽器唔支援直接分享圖片，已經幫你儲存張成就卡。喺 WhatsApp／Signal 揀返張相就 send 得。');
 }
@@ -1206,7 +1213,8 @@ function end(){
    <div class="verse"><blockquote>${V.end.t}</blockquote><cite>${V.end.c}</cite></div>
    <button class="btn ghost" id="again" style="margin-top:18px">揀過另一個組合</button>
    <button class="btn ghost" id="home">返主頁</button>`);
-  $('share').onclick=()=>shareCard(G,earned);$('savec').onclick=()=>saveCard(G,earned);
+  let ready=null;cardBlob(G,earned).then(b=>{ready=new File([b],'a11blooms-card.png',{type:'image/png'})});
+  $('share').onclick=()=>shareCard(G,earned,ready);$('savec').onclick=()=>saveCard(G,earned);
   $('again').onclick=setup;$('home').onclick=home;
 }
 home();
