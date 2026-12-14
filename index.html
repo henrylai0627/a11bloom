@@ -18,7 +18,7 @@
 :root{
   --bg:#EEF0FA;--card:#FFFFFF;--ink:#1F2350;--muted:#585D8A;--line:#D5D8EE;
   --primary:#5B4CD6;--on-primary:#FFFFFF;--err:#D92D5B;
-  --c-math:#2F6BFF;--c-mem:#7C4DFF;--c-art:#E8366F;--c-field:#0E9F4F;--c-team:#E07800;--c-hunt:#0898AE;
+  --c-math:#2F6BFF;--c-mem:#7C4DFF;--c-art:#E8366F;--c-field:#0E9F4F;--c-team:#E07800;--c-hunt:#0898AE;--c-quiz:#B4478F;
   color-scheme:light;box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 }
@@ -141,7 +141,7 @@ details li,.qs li{margin-bottom:6px}
 <script>
 // ===== 設定（組長可改）=====
 const LEADER_PIN='20251128';
-const ST={math:'📐 心算（手機）',mem:'🧠 記憶（手機）',art:'🎨 創作站',field:'🏃 操場站',team:'🤝 團隊站'};
+const ST={math:'📐 心算（手機）',mem:'🧠 記憶（手機）',quiz:'📝 選擇題（手機）',art:'🎨 創作站',field:'🏃 操場站',team:'🤝 團隊站'};
 // 尋寶卡：印出嚟收埋喺學校，卡上嘅碼學生自己輸入
 const HUNT=[
  {c:'3188',v:'你的話是我腳前的燈，是我路上的光。',r:'詩篇 119:105'},
@@ -153,16 +153,16 @@ const HUNT=[
 
 // ===== 選修科（簡化）；t = 現實任務類型 =====
 const SUB=[
- {k:'phy',e:'⚛️',n:'物理',t:'math'},{k:'chem',e:'🧪',n:'化學',t:'math'},{k:'bio',e:'🧬',n:'生物',t:'mem'},
- {k:'m1',e:'📐',n:'數學延伸 M1/M2',t:'math'},{k:'ict',e:'💻',n:'資訊及通訊科技',t:'math'},{k:'econ',e:'📈',n:'經濟',t:'math'},
- {k:'bafs',e:'💼',n:'企會財',t:'math'},{k:'geog',e:'🌏',n:'地理',t:'mem'},{k:'hist',e:'🏛️',n:'歷史',t:'mem'},
- {k:'chist',e:'🏯',n:'中國歷史',t:'mem'},{k:'clit',e:'📜',n:'中國文學',t:'mem'},{k:'ers',e:'🙏',n:'倫理與宗教',t:'mem'},
- {k:'hmsc',e:'🏥',n:'健康管理與社會關懷',t:'mem'},{k:'thm',e:'🧳',n:'旅遊與款待',t:'mem'},{k:'va',e:'🎨',n:'視覺藝術',t:'draw'},
+ {k:'phy',e:'⚛️',n:'物理',t:'quiz',q:'sci'},{k:'chem',e:'🧪',n:'化學',t:'quiz',q:'sci'},{k:'bio',e:'🧬',n:'生物',t:'quiz',q:'sci'},
+ {k:'m1',e:'📐',n:'數學延伸 M1/M2',t:'math'},{k:'ict',e:'💻',n:'資訊及通訊科技',t:'quiz',q:'ict'},{k:'econ',e:'📈',n:'經濟',t:'quiz',q:'biz'},
+ {k:'bafs',e:'💼',n:'企會財',t:'quiz',q:'biz'},{k:'geog',e:'🌏',n:'地理',t:'quiz',q:'geog'},{k:'hist',e:'🏛️',n:'歷史',t:'quiz',q:'hist'},
+ {k:'chist',e:'🏯',n:'中國歷史',t:'quiz',q:'chist'},{k:'clit',e:'📜',n:'中國文學',t:'quiz',q:'chi'},{k:'ers',e:'🙏',n:'倫理與宗教',t:'quiz',q:'bible'},
+ {k:'hmsc',e:'🏥',n:'健康管理與社會關懷',t:'quiz',q:'life'},{k:'thm',e:'🧳',n:'旅遊與款待',t:'quiz',q:'life'},{k:'va',e:'🎨',n:'視覺藝術',t:'draw'},
  {k:'dat',e:'🛠️',n:'設計與應用科技',t:'draw'},{k:'pe',e:'🏃',n:'體育',t:'run'},{k:'music',e:'🎵',n:'音樂',t:'perform'},
- {k:'elit',e:'📚',n:'英國文學',t:'mem'},{k:'tl',e:'🍳',n:'科技與生活',t:'draw'},{k:'csci',e:'🔬',n:'組合科學',t:'math'},
- {k:'apl',e:'🧰',n:'應用學習（ApL）',t:'draw'},{k:'lang',e:'🗣️',n:'其他語言（日文、法文等）',t:'mem'}
+ {k:'elit',e:'📚',n:'英國文學',t:'quiz',q:'eng'},{k:'tl',e:'🍳',n:'科技與生活',t:'draw'},{k:'csci',e:'🔬',n:'組合科學',t:'quiz',q:'sci'},
+ {k:'apl',e:'🧰',n:'應用學習（ApL）',t:'draw'},{k:'lang',e:'🗣️',n:'其他語言（日文、法文等）',t:'quiz',q:'eng'}
 ];
-const TST={math:'math',mem:'mem',draw:'art',perform:'art',run:'field'};
+const TST={math:'math',mem:'mem',quiz:'quiz',draw:'art',perform:'art',run:'field'};
 const OTYPES=[['math','計數類'],['mem','記憶類'],['draw','創作類'],['run','體能類']];
 const REASONS=['興趣','將來搵工','成績好','朋友都揀','屋企人想','未諗過'];
 const GOALS=[
@@ -279,7 +279,7 @@ function home(){
   <p style="font-size:18px;font-weight:700;margin:14px 0 0">A11BLOOMS 中三揀科週會</p>
   <div class="stripes">${Object.keys(ST).map(k=>`<span style="--c:var(--c-${k})"></span>`).join('')}</div>
   <div class="legend">${Object.keys(ST).map(k=>`<span style="--c:var(--c-${k})"><i></i>${ST[k].slice(ST[k].indexOf(' ')+1)}</span>`).join('')}</div>
-  <p class="muted">揀你嘅選修科，快轉到30歲。心算同記憶喺自己手機完成；實體任務就要跑去搵站長導師，由導師解鎖先可以行下一步。</p>
+  <p class="muted">揀你嘅選修科，快轉到30歲。選擇題、心算同記憶喺自己手機完成；實體任務就要跑去搵站長導師，由導師解鎖先可以行下一步。</p>
   ${sv&&!sv.done?`<button class="btn" id="cont" style="margin-top:18px">繼續上次（${esc(sv.name)}・${sv.label}）</button><button class="btn ghost" id="go">由頭開始</button>`
    :`<button class="btn" id="go" style="margin-top:18px">開始</button>${sv?'<button class="btn ghost" id="cont">睇返上次成就卡</button>':''}`}
   ${got.length?`<p class="small muted" style="margin:18px 0 0">你嘅成就簿：${BADGES.filter(b=>got.includes(b.k)).map(b=>b.i).join(' ')}（${got.length}/${BADGES.length}）</p>`:''}
@@ -318,8 +318,8 @@ function leader(){
    <p class="small" style="margin:0">團友揀 2–3 科選修，由中三快轉到 30 歲，睇吓揀科點影響人生，最後有一張成就卡。全程大約 50 分鐘。</p>
    <p class="small" style="margin:10px 0 4px"><b>兩類任務</b></p>
    <ul class="small">
-    <li><b>手機任務</b>（唔使搵導師）：心算 45 秒答 5 題、記憶記 5 個圖案次序。App 自動計分，做完即過。</li>
-    <li><b>實體任務</b>（要導師批准）：創作站畫畫或表演；操場站跑圈、掌上壓；團隊站二人三足、欣賞團友、幫人。</li>
+    <li><b>手機任務</b>（唔使搵導師）：選擇題 60 秒答 5 題（中三學過嘅嘢）、心算 45 秒答 5 題、記憶記 5 個圖案次序。App 自動計分，做完即過。</li>
+    <li><b>實體任務</b>（要導師批准）：創作站畫畫，音樂科會邀請導師一齊夾 band 表演；操場站跑圈、掌上壓；團隊站二人三足、欣賞團友、幫人。</li>
    </ul>
    <p class="small" style="margin:10px 0 4px"><b>實體任務點批准</b></p>
    <ol class="small">
@@ -375,11 +375,35 @@ function leader(){
 }
 
 // ===== 1. 理想人生 =====
+// What the player's life looks like now; more than one can apply
+const NOW=[
+ {k:'good',n:'📈 成績幾好'},{k:'weak',n:'📉 成績麻麻'},{k:'stress',n:'😣 讀書壓力大',fx:{p:-10}},{k:'lost',n:'🤷 未知自己想點'},
+ {k:'support',n:'🏠 屋企人支持我',fx:{p:5}},{k:'strict',n:'👨‍👩‍👧 屋企人管得嚴'},{k:'poor',n:'💸 零用錢唔多',fx:{r:-10}},
+ {k:'dating',n:'💕 拍緊拖／有鍾意嘅人'},{k:'church',n:'⛪ 有返教會或團契',fx:{p:5}},{k:'team',n:'🏀 有玩校隊或課外活動',fx:{h:5,b:5}},
+ {k:'friends',n:'🧑‍🤝‍🧑 有幾個好朋友',fx:{b:10}},{k:'alone',n:'😶 覺得冇乜人明白我',fx:{b:-10}}
+];
+const is=k=>!!(S.now&&S.now.includes(k));
+const base=()=>45+(is('good')?5:0)-(is('weak')?5:0);
 function setup(){
-  const sel=new Set();
-  show(`<h2>30歲嘅你，理想人生係點？</h2>
+  const now=new Set();let sex='';
+  show(`<h2>先講吓而家嘅你</h2>
   <label for="nm" class="small muted">你個名</label>
   <input id="nm" maxlength="12" autocomplete="off" value="${esc(store.get('a11-name',''))}">
+  <p class="small muted" style="margin:0">你係：</p>
+  <div class="grid" style="margin-top:8px"><button class="tog sx" aria-pressed="false" data-x="m">👦 男仔</button><button class="tog sx" aria-pressed="false" data-x="f">👧 女仔</button></div>
+  <p class="small muted" style="margin:0">而家嘅你係點？可以揀多過一樣：</p>
+  <div class="grid">${NOW.map(g=>`<button class="tog nw" aria-pressed="false" data-k="${g.k}">${g.n}</button>`).join('')}</div>
+  <button class="btn" id="go" disabled>下一步</button>`);
+  const check=()=>{$('go').disabled=!sex||!now.size};
+  app.querySelectorAll('.sx').forEach(b=>b.onclick=()=>{sex=b.dataset.x;app.querySelectorAll('.sx').forEach(x=>x.setAttribute('aria-pressed',x===b));check()});
+  app.querySelectorAll('.nw').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.k;now.has(k)?now.delete(k):now.add(k);b.setAttribute('aria-pressed',now.has(k));check();
+  });
+  $('go').onclick=()=>{const nm=$('nm').value.trim()||'無名氏';store.set('a11-name',nm);ideals(nm,sex,[...now])};
+}
+function ideals(nm,sex,now){
+  const sel=new Set();
+  show(`<h2>30歲嘅你，理想人生係點？</h2>
   <p class="small muted" style="margin:0">揀3樣你最想擁有嘅（<span id="cnt">0</span>/3）：</p>
   <div class="grid">${GOALS.map(g=>`<button class="tog" aria-pressed="false" data-k="${g.k}">${g.n}</button>`).join('')}</div>
   <button class="btn" id="go" disabled>下一步</button>`);
@@ -389,8 +413,9 @@ function setup(){
     $('go').disabled=sel.size!==3;$('cnt').textContent=sel.size;
   });
   $('go').onclick=()=>{
-    const nm=$('nm').value.trim()||'無名氏';store.set('a11-name',nm);
-    S={name:nm,goals:[...sel],subs:[],m:{h:70,b:50,r:30,p:60},flags:{},helped:0,tuition:0,label:'中三',notes:[],tk:[],hunt:null,found:[],i:-1};
+    S={name:nm,sex,now,goals:[...sel],subs:[],m:{h:70,b:50,r:30,p:60},flags:{},helped:0,tuition:0,label:'中三',notes:[],tk:[],hunt:null,found:[],i:-1};
+    NOW.forEach(n=>{if(now.includes(n.k)&&n.fx)apply(n.fx)});delta={};
+    if(is('dating'))S.flags.dating=true;if(is('church'))S.flags.fel=true;
     next();
   };
 }
@@ -398,9 +423,9 @@ function setup(){
 // ===== 流程 =====
 const STEPS=()=>[
  ()=>reflect('gift'), choose, exam3, ()=>reasons(0), intro4,
- ()=>subjEvent(0,'中四'), ev4, ()=>groupEvent('field','中四'), ()=>groupEvent('hunt','中四'),
- ()=>subjEvent(1,'中五'), ev5, ()=>chance('school'), ()=>groupEvent('team','中五'), ()=>groupEvent('hunt','中五'),
- ()=>subjEvent(2,'中六'), ()=>groupEvent('hunt','中六'), ev6,
+ ()=>subjEvent(0,'中四'), ev4, evHome, ()=>groupEvent('field','中四'), ()=>groupEvent('hunt','中四'),
+ ()=>subjEvent(1,'中五'), evLove, ev5, ()=>chance('school'), evTeam, ()=>groupEvent('team','中五'), ()=>groupEvent('hunt','中五'),
+ ()=>subjEvent(2,'中六'), evTest, ()=>groupEvent('hunt','中六'), evLove6, ev6,
  dse, path, ()=>reflect('dse'), job, workTask, ev25, ()=>chance('adult'), ev27, task28, ev28, ()=>reflect('r30'), end
 ];
 const run=()=>{delta={};STEPS()[S.i]()};
@@ -443,8 +468,8 @@ function choose(){
   app.querySelectorAll('.ot').forEach(b=>b.onclick=()=>{ot=b.dataset.t;app.querySelectorAll('.ot').forEach(x=>x.setAttribute('aria-pressed',x===b));check()});
   $('on').oninput=check;
   $('go').onclick=()=>{
-    S.subs=SUB.filter(s=>sel.has(s.k)).map(s=>({...s,score:45,reason:''}));
-    if(sel.has('other'))S.subs.push({k:'other',n:esc($('on').value.trim()),t:ot,score:45,reason:''});
+    S.subs=SUB.filter(s=>sel.has(s.k)).map(s=>({...s,score:base(),reason:''}));
+    if(sel.has('other'))S.subs.push({k:'other',n:esc($('on').value.trim()),t:ot,score:base(),reason:''});
     S.real=S.subs.map(s=>s.n);next();
   };
 }
@@ -455,7 +480,9 @@ function exam3(){
   show(`${hud()}<div class="scene">${ART.exam}</div>
    <p class="serif" style="font-size:21px;line-height:1.7">揀科表交咗。唔少學校會按中三期考成績排名派科，熱門科額滿，就要改揀第二科。</p>
    <button class="choice" id="a">📐 考計數卷<small>${ST.math}</small></button>
-   <button class="choice" id="b">🧠 考背誦卷<small>${ST.mem}</small></button>`);
+   <button class="choice" id="b">🧠 考背誦卷<small>${ST.mem}</small></button>
+   <button class="choice" id="c">📝 考常識卷<small>${ST.quiz}</small></button>`);
+  $('c').onclick=()=>doTask('quiz','中三期考',allocate,'all');
   $('a').onclick=()=>doTask('math','中三期考',allocate);
   $('b').onclick=()=>doTask('mem','中三期考',allocate);
 }
@@ -477,7 +504,7 @@ function allocate(perf,res){
     $('go').disabled=sel.size!==lost.length;$('cnt').textContent=sel.size;
   });
   $('go').onclick=()=>{
-    const add=SUB.filter(x=>sel.has(x.k)).map(x=>({...x,score:45,reason:''}));
+    const add=SUB.filter(x=>sel.has(x.k)).map(x=>({...x,score:base(),reason:''}));
     S.subs=[...kept,...add];S.lost=lost.map(x=>x.n);apply({p:-5});
     outcome(`你改讀${add.map(x=>x.n).join('、')}。未必係第一志願，但路仲係要行落去。`,'','','📋');
   };
@@ -485,7 +512,7 @@ function allocate(perf,res){
 // 過渡：解釋高中三年點玩
 function intro4(){
   S.label='中四開學';
-  const phone=t=>t==='math'||t==='mem';
+  const phone=t=>t==='math'||t==='mem'||t==='quiz';
   show(`${hud()}<div class="scene">${ART.school}</div><h2>中四開學喇！</h2>
    <p>接住落嚟三年，你會遇到唔同事情：測驗、交作品、陸運會、模擬試…… <b>遇到嗰陣先要做任務</b>。認真應戰會令成績上升，求其就會跌。</p>
    <h3>你嘅科目</h3>
@@ -493,7 +520,7 @@ function intro4(){
      <b>${s.e||'📘'} ${s.n}</b><span class="station" style="--c:var(--c-${TST[s.t]});margin:0">${ST[TST[s.t]]}</span></div>`).join('')}
    <h3>點玩</h3>
    <ul class="qs" style="margin-bottom:18px">
-    <li><b>手機任務</b>（心算、記憶）：自己做，App 自動計分</li>
+    <li><b>手機任務</b>（選擇題、心算、記憶）：自己做，App 自動計分</li>
     <li><b>實體任務</b>：跑去對應嘅站搵站長，做完由站長評分同解鎖</li>
     <li>有啲活動可以揀參加或者唔參加，例如陸運會、二人三足、搵金句卡</li>
     <li>其他人生選擇喺手機揀就得，會影響成績同生活</li>
@@ -516,6 +543,7 @@ function reasons(i){
 // 科目事件：遇到事先做任務；可以揀唔理，但會扣分
 const SEV={
  math:['{n}第一次測驗，老師即場考心算。','{n}要交實驗報告，啲數據要計清楚。','{n}模擬試，限時作答。'],
+ quiz:['{n}第一次測驗，全部係選擇題。','{n}統測，範圍好闊。','{n}模擬試，卷一選擇題。'],
  mem:['{n}第一次測驗，要記好多資料。','{n}考試範圍好闊，重點要記熟。','{n}模擬試，要記嘅嘢多到爆。'],
  draw:['{n}要交第一份作品，限時完成。','{n}要準備 SBA 作品集。','{n}模擬試，即場創作。'],
  perform:['{n}要喺全班面前表演。','{n}要準備演奏考試。','{n}模擬試，即場表演。'],
@@ -525,7 +553,7 @@ function subjEvent(yi,label){
   S.label=label;
   const sub=S.subs[yi]||S.subs[Math.floor(R()*S.subs.length)];
   const txt=SEV[sub.t][Math.min(yi,2)].replace('{n}',sub.n);
-  show(`${hud()}<div class="scene">${{math:ART.exam,mem:ART.exam,draw:ART.art,perform:ART.art,run:ART.sport}[sub.t]}</div><span class="station" style="--c:var(--c-${TST[sub.t]})">${sub.n}</span>
+  show(`${hud()}<div class="scene">${{math:ART.exam,mem:ART.exam,quiz:ART.exam,draw:ART.art,perform:ART.art,run:ART.sport}[sub.t]}</div><span class="station" style="--c:var(--c-${TST[sub.t]})">${sub.n}</span>
    <p class="serif" style="font-size:21px;line-height:1.7">${txt}</p>
    <button class="choice" id="a">💪 認真應戰<small>${ST[TST[sub.t]]}｜做任務，表現決定${sub.n}成績</small></button>
    <button class="choice" id="b">😴 求其算數<small>唔使做任務，但${sub.n}成績會跌</small></button>`);
@@ -533,7 +561,7 @@ function subjEvent(yi,label){
     // A skipped task counts the same as not trying, never better
     const d=skipped?-8:Math.round(35*perf)-5;sub.score+=d;
     outcome(`${res}<br>${sub.n}成績 ${d>=0?'+'+d:d}`,skipped?'':perf>=.8?'表現好好！':perf>=.5?'過關':'有啲吃力');
-  });
+  },sub.q);
   $('b').onclick=()=>{sub.score-=8;outcome(`你冇點準備，${sub.n}成績跌咗。`)};
 }
 // 全體事件：可以參加或者唔參加
@@ -556,11 +584,12 @@ function groupEvent(kind,label){
     outcome(kind==='hunt'?'你留喺課室繼續溫書。':'你冇參加，之後聽到大家講得好開心。')};
 }
 const DRAW=['一隻貓','你理想中嘅屋企','30歲嘅自己','一部未來交通工具','你最鍾意嘅食物','你嘅團契'];
-function doTask(t,title,cb){
+function doTask(t,title,cb,bank){
+  if(t==='quiz')return goTo('quiz',title,'60秒內答5條選擇題',()=>quizTask(bank,title,cb));
   if(t==='math')return goTo('math',title,'45秒內答5條心算',()=>mathTask(title,cb));
   if(t==='mem')return goTo('mem',title,'記住5個圖案嘅次序',()=>memTask(title,cb));
   if(t==='draw')return station('art',`30秒內喺紙上畫「${DRAW[Math.floor(R()*DRAW.length)]}」`,'畫完畀站長評分',title,cb,30);
-  if(t==='perform')return station('art','拍一段8拍節奏，或者唱兩句詩歌','表演畀站長睇',title,cb);
+  if(t==='perform')return station('art','邀請一位導師同你夾 band：一齊唱或者彈奏一首歌（最少四句）','搵創作站站長或者任何一位導師一齊表演',title,cb);
   if(t==='run')return station('field','跑一個操場圈，再做10下掌上壓（可以跪住做）','站長睇住你做',title,cb);
 }
 // App 自動計分嘅任務：先去站，喺導師面前開始
@@ -628,6 +657,38 @@ function mathTask(title,cb){
   $('sub').onclick=sub;$('ans').onkeydown=e=>{if(e.key==='Enter')sub()};$('ans').focus();
   countdown(t,s=>{$('tm').textContent=s;$('tm').classList.toggle('low',s<=10)},()=>{buzz();fin()});
 }
+// Multiple-choice questions on things learned by Form 3: [question, correct answer, three wrong answers]
+const QB={
+ sci:[['植物進行光合作用，要吸收邊種氣體？','二氧化碳','氧氣','氮氣','氫氣'],['水嘅化學式係？','H₂O','CO₂','O₂','NaCl'],['人體邊個器官負責將血液泵到全身？','心臟','肺','肝','腎'],['聲音喺邊度傳播唔到？','真空','水','空氣','鋼鐵'],['純水嘅 pH 值大約係？','7','1','10','14'],['電流嘅單位係？','安培','伏特','瓦特','牛頓'],['空氣入面最多嘅氣體係？','氮氣','氧氣','二氧化碳','氫氣'],['細胞入面控制細胞活動嘅係？','細胞核','細胞壁','細胞膜','液泡'],['力嘅單位係？','牛頓','焦耳','瓦特','帕斯卡']],
+ geog:[['香港位於邊個大洲？','亞洲','歐洲','非洲','大洋洲'],['世界上面積最大嘅海洋係？','太平洋','大西洋','印度洋','北冰洋'],['地圖上等高線愈密，代表地勢？','愈陡峭','愈平坦','愈低','有河流'],['熱帶雨林主要分佈喺邊度附近？','赤道','北極圈','南極','沙漠中心'],['板塊移動最直接引起邊種災害？','地震','颱風','旱災','沙塵暴'],['香港夏季主要吹邊個方向嘅季候風？','西南風','東北風','西北風','正北風'],['以下邊個係可再生能源？','太陽能','煤','石油','天然氣'],['中國最長嘅河流係？','長江','黃河','珠江','黑龍江']],
+ hist:[['第一次世界大戰喺邊一年爆發？','1914','1939','1918','1945'],['第二次世界大戰喺邊一年結束？','1945','1918','1939','1950'],['工業革命最先喺邊個國家出現？','英國','法國','美國','德國'],['文藝復興發源於邊個國家？','意大利','英國','希臘','西班牙'],['香港喺邊一年回歸中國？','1997','1984','1949','2000'],['香港「三年零八個月」日佔時期，發生喺邊場戰爭期間？','第二次世界大戰','第一次世界大戰','鴉片戰爭','韓戰'],['美國《獨立宣言》喺邊一年發表？','1776','1789','1492','1865'],['法國大革命喺邊一年爆發？','1789','1776','1815','1848']],
+ chist:[['統一六國、自稱「始皇帝」嘅係？','秦始皇','漢武帝','唐太宗','劉邦'],['中國歷史上唯一嘅女皇帝係？','武則天','慈禧太后','呂后','楊貴妃'],['辛亥革命喺邊一年爆發？','1911','1919','1949','1898'],['鴉片戰爭後，清政府簽邊條條約割讓香港島？','南京條約','北京條約','馬關條約','辛丑條約'],['中華人民共和國喺邊一年成立？','1949','1911','1937','1978'],['「絲綢之路」最初喺邊個朝代開通？','漢朝','唐朝','宋朝','明朝'],['明朝七次下西洋嘅航海家係？','鄭和','張騫','玄奘','鄭成功'],['科舉制度喺邊個朝代開始？','隋朝','秦朝','漢朝','清朝']],
+ chi:[['「床前明月光，疑是地上霜」出自邊位詩人？','李白','杜甫','白居易','王維'],['《論語》主要記錄邊個嘅言行？','孔子','孟子','老子','莊子'],['「但願人長久，千里共嬋娟」嘅作者係？','蘇軾','李清照','辛棄疾','李白'],['《三國演義》「桃園結義」嘅三個人係劉備、關羽同？','張飛','趙雲','諸葛亮','曹操'],['「山不在高，有仙則名」出自邊篇文章？','《陋室銘》','《愛蓮說》','《岳陽樓記》','《出師表》'],['成語「畫蛇添足」比喻？','多此一舉','做事認真','畫功了得','半途而廢'],['「欲窮千里目」嘅下一句係？','更上一層樓','白日依山盡','黃河入海流','一覽眾山小'],['以下邊句用咗「比喻」？','月亮像一個銀盤','風在唱歌','難道你唔知？','我好開心好開心']],
+ eng:[['Past tense of "go"?','went','goed','gone','going'],['Which word is a noun?','happiness','quickly','beautiful','between'],['Plural of "child"?','children','childs','childes','childrens'],['She ___ to school every day.','goes','go','going','gone'],['Opposite of "ancient"?','modern','old','huge','quiet'],['Comparative of "good"?','better','gooder','best','more good'],['Which sentence is correct?',"He doesn't like fish.","He don't like fish.",'He not like fish.',"He doesn't likes fish."],['A person who writes books is an ___.','author','actor','athlete','architect']],
+ bible:[['聖經第一卷書係？','創世記','出埃及記','馬太福音','詩篇'],['耶穌喺邊度出生？','伯利恆','拿撒勒','耶路撒冷','耶利哥'],['用機弦甩石打敗歌利亞嘅係？','大衛','掃羅','參孫','摩西'],['耶穌揀選咗幾多個使徒？','12 個','7 個','10 個','40 個'],['帶領以色列人出埃及嘅係？','摩西','亞伯拉罕','約書亞','大衛'],['「愛是恆久忍耐，又有恩慈」出自邊卷書？','哥林多前書','羅馬書','約翰福音','詩篇'],['新約聖經頭四卷書叫做？','福音書','先知書','書信','律法書'],['挪亞起方舟，係因為神要降？','洪水','大火','蝗蟲','旱災']],
+ ict:[['1 byte 等於幾多 bit？','8','4','16','1024'],['以下邊個係輸入裝置？','鍵盤','顯示器','打印機','喇叭'],['CPU 嘅中文係？','中央處理器','記憶體','硬碟','顯示卡'],['HTML 主要用嚟做咩？','製作網頁','剪片','計數','畫圖'],['以下邊個密碼最安全？','T7#kq9!Lm2','12345678','password','自己嘅生日'],['二進制數 101 等於十進制幾多？','5','3','6','101'],['「釣魚電郵」通常想做咩？','呃你嘅個人資料','幫你清垃圾郵件','加快上網速度','更新系統'],['1 KB 等於幾多 byte？','1024','100','8','1,000,000']],
+ biz:[['物價持續上升叫做？','通脹','通縮','衰退','失業'],['香港嘅法定貨幣係？','港元','人民幣','美元','澳門元'],['一樣嘢供不應求，價格通常會？','上升','下跌','不變','變成零'],['銀行畀存戶嘅回報叫做？','利息','股息','租金','稅'],['打工仔按收入交畀香港政府嘅稅叫做？','薪俸稅','消費稅','關稅','遺產稅'],['「機會成本」係指？','放棄咗嘅最高價值選擇','買嘢嘅價錢','賺到嘅利潤','銀行手續費'],['公司嘅收入減去成本叫做？','利潤','資產','負債','股本'],['強積金（MPF）主要係為咗？','退休儲蓄','買樓','醫療','失業救濟']],
+ life:[['香港嘅緊急求助電話係？','999','911','110','119'],['以下邊樣食物含最多蛋白質？','雞胸肉','白飯','薯片','汽水'],['急救入面 CPR 係指？','心肺復甦法','止血法','包紮法','洗傷口'],['青少年每晚建議瞓幾耐？','8–10 小時','4–5 小時','6 小時','12 小時以上'],['健康飲食金字塔最底層（應該食最多）係？','穀物類','肉類','油鹽糖','奶類'],['世界衞生組織嘅英文縮寫係？','WHO','WTO','UN','WWF'],['正確洗手最少要搓幾耐？','20 秒','3 秒','5 秒','2 分鐘'],['以下邊樣最有助減壓？','做運動','通頂唔瞓','唔食嘢','一直碌手機']]
+};
+function quizTask(bank,title,cb){
+  const qs=shuffle(QB[bank]||Object.values(QB).flat()).slice(0,5).map(q=>({t:q[0],ans:q[1],opts:shuffle(q.slice(1))}));
+  let i=0,right=0,over=false,busy=false;
+  show(`${hud()}<div class="timer" id="tm" aria-live="polite">60</div>
+   <p class="serif" id="q" style="font-size:20px;line-height:1.6;min-height:3.2em"></p><div id="os"></div>
+   <div class="dots" aria-hidden="true">${'<i></i>'.repeat(5)}</div><p class="fb" id="fb" aria-live="polite"></p>`);
+  const fin=()=>{if(over)return;over=true;clearTimers();selfDone('quiz',`答啱 ${right}/5 題`,right/5,cb)};
+  const ask=()=>{busy=false;$('q').textContent=qs[i].t;
+    $('os').innerHTML=qs[i].opts.map((o,j)=>`<button class="choice" data-j="${j}">${esc(o)}</button>`).join('');
+    app.querySelectorAll('#os .choice').forEach(b=>b.onclick=()=>{
+      if(busy||over)return;busy=true;
+      const ok=qs[i].opts[+b.dataset.j]===qs[i].ans;if(ok)right++;
+      app.querySelectorAll('.dots i')[i].className=ok?'ok':'bad';
+      $('fb').textContent=ok?'✓ 啱':`✗ 答案：${qs[i].ans}`;$('fb').style.color=ok?'var(--c-field)':'var(--err)';
+      setTimeout(()=>{if(over)return;if(++i>=5)return fin();ask()},ok?350:900);
+    })};
+  ask();
+  countdown(60,s=>{$('tm').textContent=s;$('tm').classList.toggle('low',s<=10)},()=>{buzz();fin()});
+}
 const EMO=['🍎','🚌','📖','⚽','🎧','🌙','🐱','✏️','☕','🌈','🔑','🎈'];
 function memTask(title,cb){
   const seq=shuffle(EMO).slice(0,5), opts=shuffle([...seq,...shuffle(EMO.filter(e=>!seq.includes(e))).slice(0,3)]);
@@ -676,7 +737,8 @@ function look(){
   const n=(typeof S==='object'&&S&&S.name)||'';let h=7;
   for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;
   const a=h%5,b=(h>>3)%3,c=(h>>5)&1;
-  const me={shirt:PAL[a],hair:['#2B1D17','#4A2F20','#15131F'][b],long:!!c,id:`${a}${b}${c}`};
+  const sx=typeof S==='object'&&S&&S.sex, lg=sx?sx==='f':!!c;
+  const me={shirt:PAL[a],hair:['#2B1D17','#4A2F20','#15131F'][b],long:lg,id:`${a}${b}${+lg}`};
   const sub=typeof S==='object'&&S&&S.subs&&S.subs[0], job=typeof S==='object'&&S&&S.path&&S.path.job;
   // At school the sprite carries something from the first elective; after choosing a path it wears the job's outfit
   if(job&&JOBFIT[job])return {...me,...JOBFIT[job],id:me.id+job};
@@ -684,7 +746,7 @@ function look(){
   return me;
 }
 const SUBPROP={phy:'flask',chem:'flask',bio:'flask',csci:'flask',m1:'calc',econ:'calc',bafs:'calc',ict:'laptop',va:'brush',dat:'brush',tl:'brush',apl:'brush',music:'note',pe:'ball'};
-const TPROP={math:'calc',mem:'book',draw:'brush',perform:'note',run:'ball'};
+const TPROP={math:'calc',mem:'book',quiz:'book',draw:'brush',perform:'note',run:'ball'};
 const JOBFIT={
  '醫生':{shirt:'#FFFFFF',tie:'#6B7280',prop:'heart'},'護士':{shirt:'#BFE8E0',hat:'#FFFFFF',hatDot:'#E8366F'},
  '工程師':{shirt:'#E07800',hat:'#FFD45E',prop:'wrench'},'程式員':{shirt:'#3B4160',prop:'laptop'},
@@ -779,6 +841,13 @@ const SCENES={
  life:['人生下一步',(R,me)=>{R(0,0,128,72,'#FFE3EA');R(0,62,128,10,'#F2C4D0');bubble(R,6,8,30,24);bubble(R,49,2,30,24);bubble(R,92,8,30,24);
   bm(R,17,18,G.ring,YEL);bm(R,17,19,G.ring,YEL);R(18,14,2,3,'#6FB6FF');bm(R,60,11,G.plane,'#5B4CD6');R(100,18,5,10,'#8794FF');R(106,13,6,15,'#2E356A');R(113,20,4,8,'#8794FF');R(98,28,21,1,NV);
   R(62,30,3,3,'#fff');R(63,36,2,2,'#fff');R(40,34,3,3,'#fff');R(48,40,2,2,'#fff');R(86,34,3,3,'#fff');R(80,40,2,2,'#fff');sprite(R,57,70,{...me,mood:'flat'})}],
+ home:['屋企',(R,me)=>{R(0,0,128,72,'#FBE9D7');R(0,58,128,14,'#C9A27A');R(8,8,30,22,NV);R(9,9,28,20,SKY);R(22,9,1,20,NV);R(9,18,28,1,NV);cloud(R,12,11);
+  R(46,10,14,12,WOOD);R(48,12,10,8,'#FFF1CF');R(51,14,4,4,'#E8366F');R(70,38,50,20,'#8794FF');R(66,44,6,18,'#6E7BE0');R(118,44,6,18,'#6E7BE0');R(72,34,46,6,'#6E7BE0');
+  R(100,20,2,18,NV);R(94,12,14,9,YEL);R(44,50,18,3,WOOD);R(46,53,2,9,WOOD);R(58,53,2,9,WOOD);R(49,44,8,6,'#fff');R(51,46,4,1,'#E8366F');
+  sprite(R,84,62,{shirt:'#7A5C8E',hair:'#6B6B78',mood:'flat',glasses:1});sprite(R,22,68,{...me,mood:'sad',prop:0})}],
+ love:['拍拖',(R,me)=>{R(0,0,128,72,'#FFD9C2');R(0,30,128,14,'#FFC0B0');sun(R,96,18);cloud(R,14,8);cloud(R,60,14);R(0,52,128,20,GRASS);tree(R,8,52);tree(R,112,52);
+  R(40,54,48,3,WOOD);R(40,46,48,2,WOOD);R(42,48,2,14,WOOD);R(84,48,2,14,WOOD);
+  sprite(R,44,66,{...me,prop:0});sprite(R,70,66,{shirt:'#FFFFFF',hair:'#4A2F20',long:!me.long});bm(R,61,24,G.heart,'#E8366F');bm(R,54,32,G.spark,'#fff');bm(R,72,30,G.spark,'#fff')}],
  church:['教會團契',(R,me)=>{R(0,0,128,72,SKY);cloud(R,8,10);cloud(R,96,6);sun(R,112,18);R(0,58,128,14,GRASS);R(56,58,16,14,'#E6D9C2');R(44,32,40,26,'#fff');
   for(let i=0;i<13;i++)R(64-i*2-1,19+i,i*4+2,1,'#C24B5A');R(63,3,2,16,NV);R(59,7,10,2,NV);R(58,44,12,14,'#5B4CD6');R(60,42,8,2,'#5B4CD6');R(48,40,5,9,'#8794FF');R(75,40,5,9,'#8794FF');R(62,34,4,4,YEL);
   tree(R,6,58);tree(R,116,58);sprite(R,20,68,me);sprite(R,48,68,{shirt:'#8794FF',hair:'#4A2F20',long:true});sprite(R,90,68,{shirt:'#E07800',hair:'#4A2F20'});bm(R,104,40,G.heart,'#E8366F')}]
@@ -808,7 +877,8 @@ function ev5(){
   const low=S.subs.reduce((a,s)=>s.score<a.score?s:a);
   const ch=[
    {l:'🙋 搵老師同學幫手',f:()=>{low.score+=10;apply({b:5});return `有同學放學陪你溫${low.n}，你慢慢跟得上。`}},
-   {l:'😤 自己頂硬上',f:()=>{low.score+=4;apply({h:-5});return '你逐課慢慢追，好辛苦，但冇放棄。'}}];
+   {l:'😤 自己頂硬上',f:()=>{low.score+=4;apply({h:-5});return '你逐課慢慢追，好辛苦，但冇放棄。'}},
+   {l:'🙏 祈禱交畀天父，再約導師食飯傾',f:()=>{low.score+=6;apply({fel:true,p:10,b:3});return `導師請你食飯，聽你講晒${low.n}嘅煩惱，仲同你一齊祈禱。你冇咁驚。`}}];
   if(S.subs.length===3)ch.push({l:`✂️ 退修${low.n}`,f:()=>{S.subs=S.subs.filter(s=>s!==low);addAll(8);S.dropped=low.n;return `你退咗${low.n}，其他科多咗時間溫，成績好返。`}});
   choiceScreen(ART.stuck,`中五，你發覺${low.n}愈嚟愈跟唔上，測驗卷愈嚟愈多紅筆。`,ch);
 }
@@ -817,6 +887,33 @@ const ev6=()=>choiceScreen(ART.night,'中六，mock 完又到 DSE，自修室坐
  {l:'☕ 通頂溫書',f:()=>{addAll(4);apply({h:-20,p:-5});return '你溫多咗，但考試前病咗一場。'}},
  {l:'🎮 打機減壓',f:()=>{addAll(-2);apply({p:5});return '你放鬆咗，但時間過得好快。'}}
 ]);
+
+// Family: pocket money stopped after a bad report card
+const evHome=()=>choiceScreen(ART.home,`${is('strict')?'屋企人一向管得嚴。今次':''}屋企人睇到你張成績表，話你退步咗，由今個月起唔畀零用錢。`,[
+ {l:'🗣️ 冷靜同屋企人傾，講自己嘅難處',f:()=>{apply({b:8,p:5,r:-3});return '傾完之後，屋企人話睇多一個月先，仲問你使唔使幫手。'}},
+ {l:'🙏 先祈禱交畀天父，再同屋企人講',f:()=>{apply({fel:true,p:10,b:6,r:-3});return '你祈完禱個心定咗，講嘢冇咁衝。屋企人第一次聽到你真正嘅諗法。'}},
+ {l:'🛵 自己搵兼職賺錢',f:()=>{addAll(-4);apply({r:10,h:-5});return '你有返錢使，但放學要返工，溫書時間少咗。'}},
+ {l:'😠 嬲住唔講嘢',f:()=>{apply({b:-10,p:-5,r:-5});return '你同屋企人冷戰咗成個月，返到屋企都唔想出房。'}}]);
+// Romance in Form 5, with a follow-up before the DSE for those who are dating
+const evLove=()=>choiceScreen(ART.love,S.flags.dating?'你同佢拍咗拖一段時間。佢話想每日放學都見面，但你功課愈嚟愈多。':'有個同班同學約你單獨出街，仲話鍾意你。你對佢都有好感。',[
+ {l:S.flags.dating?'💕 每日都見，拍拖行先':'💕 答應，開始拍拖',f:()=>{addAll(-3);apply({dating:true,b:8,p:5});return '你哋成日一齊，好開心，但溫書時間少咗。'}},
+ {l:S.flags.dating?'📅 傾好一星期見兩次，其餘時間各自溫書':'🤝 做住好朋友先，畢業再算',f:()=>{addAll(2);apply({b:5,p:3});return S.flags.dating?'你哋定好時間表，見面嗰陣更加珍惜。':'你哋繼續做朋友，一齊溫書、一齊返團契。'}},
+ {l:'🙏 祈禱，再搵導師傾吓點處理',f:()=>{apply({fel:true,p:8,b:3});return '導師冇話你應該點揀，只係陪你諗清楚：你想要一段點樣嘅關係。'}},
+ {l:S.flags.dating?'💔 分手，專心讀書':'🙅 婉拒，專心讀書',f:()=>{addAll(3);apply({dating:false,b:-3,p:-3});return '你有啲唔開心，但將時間放返喺讀書度。'}}]);
+const evLove6=()=>S.flags.dating?choiceScreen(ART.love,'DSE 前，你同另一半見面少咗，成日為小事嗌交。',[
+ {l:'📚 約埋一齊去自修室，互相鼓勵',f:()=>{addAll(2);apply({b:5,p:3});return '你哋坐喺隔籬位各自溫書，小息先傾偈，反而關係好咗。'}},
+ {l:'🙏 一齊祈禱，將關係同前路交畀天父',f:()=>{apply({fel:true,p:10,b:5});return '你哋學識先講自己嘅感受，唔再鬥嬲。'}},
+ {l:'💔 分手',f:()=>{addAll(2);apply({dating:false,p:-10,b:-5});return '你喊咗幾晚，但朋友同導師一直陪住你。'}}]):next();
+// School team
+const evTeam=()=>choiceScreen(ART.sport,is('team')?'你玩開嘅校隊入咗學界決賽，教練要加操，每星期放學練四日。':'校隊教練見你打波有天份，叫你加入，每星期放學練三日。',[
+ {l:'🏀 加入，落力練',f:()=>{addAll(-4);apply({h:12,b:8});return '你識咗一班好隊友，學界賽仲攞咗獎。不過功課要夜晚先做。'}},
+ {l:'⛹️ 間中同朋友打吓波就算',f:()=>{apply({h:5,b:3});return '你每個禮拜打一次波，流完汗溫書反而精神啲。'}},
+ {l:'📚 推咗，專心溫書',f:()=>{addAll(3);apply({h:-3});return '你多咗時間溫書，但成日坐喺度，個人攰咗。'}}]);
+// Honesty in a test
+const evTest=()=>choiceScreen(ART.exam,'統測前一晚，同學喺 group 傳咗份「貼題」答案，話係上年嘅卷。',[
+ {l:'✋ 唔睇，照自己進度溫',f:()=>{addAll(2);apply({p:8});return '你考得唔算好高分，但每一分都係自己嘅。'}},
+ {l:'👀 睇咗先算',f:()=>{addAll(5);apply({p:-12});return '你高分咗，但老師話會查，你成個禮拜都瞓得唔好。'}},
+ {l:'🙏 祈禱求天父幫你專心，再約同學一齊溫',f:()=>{addAll(3);apply({fel:true,p:10,b:5});return '你同兩個同學互相問書，發現原來大家都驚，一齊溫安心好多。'}}]);
 
 // Random life events: one in secondary school, one in working life
 const CHANCE={
@@ -829,7 +926,11 @@ const CHANCE={
   {e:'💢',t:'你同好朋友嗌咗大交，成個月冇講嘢。',fx:{b:-10,p:-5}},
   {e:'📱',t:'你晚晚碌手機碌到凌晨，第二日上堂恰眼瞓。',fx:{h:-6},sub:-3},
   {e:'🧓',t:'學校義工服務，你去探訪獨居長者，傾咗成個下晝。',fx:{b:5,p:6}},
-  {e:'🏠',t:'屋企地方細，夜晚冇位溫書，你改去自修室。',fx:{p:-4},sub:2}],
+  {e:'🏠',t:'屋企地方細，夜晚冇位溫書，你改去自修室。',fx:{p:-4},sub:2},
+  {e:'🍜',t:'導師約你食飯，聽你講近況，仲為你祈禱。',fx:{p:8,b:4}},
+  {e:'🎤',t:'班際歌唱比賽，你同成班同學練咗成個月，攞咗季軍。',fx:{b:8}},
+  {e:'🗯️',t:'你同屋企人因為揀科嘅事嗌咗一場大交。',fx:{b:-6,p:-6}},
+  {e:'📝',t:'默書連續三次唔合格，老師要你留堂重默。',fx:{p:-5},sub:-2}],
  adult:[
   {e:'📉',t:'公司業績差，全部人減人工。',fx:{r:-10,p:-5}},
   {e:'📈',t:'上司欣賞你，加咗你人工。',fx:{r:10}},
@@ -901,7 +1002,7 @@ function ev25(){
    {l:'🛡️ 唔轉，穩陣啲',f:()=>{apply({r:5});return '你繼續做落去，偶然會諗：如果當初轉咗會點？'}}]);
 }
 const ev27=()=>{S.label='27歲';choiceScreen(ART.life,'27歲，身邊嘅朋友有人結婚、有人移民、有人儲首期。你諗緊人生下一步。',[
- {l:'💍 同另一半結婚，成家立室',f:()=>{apply({family:true,b:10,r:-10});return '婚禮喺教會舉行，團契班朋友全部嚟咗。'}},
+ {l:S.flags.dating?'💍 同拍拖多年嘅另一半結婚':'💍 同另一半結婚，成家立室',f:()=>{apply({family:true,b:10,r:-10});return '婚禮喺教會舉行，團契班朋友全部嚟咗。'}},
  {l:'✈️ 申請去外國工作幾年',f:()=>{apply({abroad:true,r:10,b:-10,p:5});return '你喺外國見咗好多新嘅嘢，但好掛住香港嘅人。'}},
  {l:'🏙️ 留喺香港，專心事業',f:()=>{apply({r:10});return '你升咗職，工作愈嚟愈上手。'}}]);};
 function task28(){
