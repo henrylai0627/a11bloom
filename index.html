@@ -118,6 +118,7 @@ details li,.qs li{margin-bottom:6px}
 .chip{font-size:14px;font-weight:700;border-radius:999px;padding:3px 12px;background:color-mix(in srgb,var(--c-field) 16%,var(--card));color:var(--c-field)}
 .chip.down{background:color-mix(in srgb,var(--err) 14%,var(--card));color:var(--err)}
 .timer.low{color:var(--err)}
+.pad2{display:block;width:100%;max-width:320px;aspect-ratio:1;margin:0 auto;background:#fff;border:2px solid var(--line);border-radius:18px;touch-action:none}
 .segs{display:flex;gap:6px}
 .segs i{flex:1;height:14px;border-radius:999px;background:var(--card);border:1.5px solid var(--line)}
 .segs i.ok{background:var(--c-field);border-color:var(--c-field)}
@@ -329,7 +330,7 @@ function leader(){
    <p class="small" style="margin:10px 0 4px"><b>兩類任務</b></p>
    <ul class="small">
     <li><b>手機任務</b>（唔使搵導師）：選擇題 90 秒答 5 題（中三學過嘅嘢）、心算 45 秒答 5 題、記憶記 5 個圖案次序。App 自動計分，做完即過。</li>
-    <li><b>實體任務</b>（要導師批准）：創作站畫畫，音樂科會邀請導師一齊夾 band 表演；操場站跑圈、掌上壓；團隊站二人三足、欣賞團友、幫人。</li>
+    <li><b>實體任務</b>（要導師批准）：創作科喺手機畫畫由 AI 評分（AI 評唔到先搵導師）；音樂科會邀請導師一齊夾 band 表演；操場站跑圈、掌上壓；團隊站二人三足、欣賞團友、幫人。</li>
    </ul>
    <p class="small" style="margin:10px 0 4px"><b>實體任務點批准</b></p>
    <ol class="small">
@@ -346,7 +347,7 @@ function leader(){
    <p class="small" style="margin:10px 0 4px"><b>當日你要做</b></p>
    <ul class="small">
     <li>負責一個站，帶住自己手機，預先入好呢個導師模式</li>
-    <li>創作站預備紙筆；團隊站預備毛巾或者繩</li>
+    <li>創作站：畫畫喺手機由 AI 評分，AI 評唔到先要你評；團隊站預備毛巾或者繩</li>
     <li>玩完之後帶分組分享</li>
    </ul>
    <p class="small muted" style="margin:0">想自己試玩：喺網址後面加 <b>?test</b>，唔使解鎖碼。密碼同試玩網址都唔好畀團友。</p>
@@ -354,7 +355,7 @@ function leader(){
   <details><summary>組長流程（2小時）</summary>
    <p class="small" style="margin:10px 0 4px"><b>站點（每站一位導師）</b></p>
    <ol class="small">
-    <li>${ST.art}：預備紙筆，畫畫或表演</li>
+    <li>${ST.art}：同音樂科團友夾 band；AI 評唔到畫畫分數時幫手評分</li>
     <li>${ST.field}：操場，跑圈、掌上壓、平板支撐</li>
     <li>${ST.team}：二人三足（預備毛巾或繩）、欣賞團友、幫人</li>
    </ol>
@@ -593,21 +594,55 @@ function groupEvent(kind,label){
   $('b').onclick=()=>{apply(kind==='hunt'?{}:{b:-5});
     outcome(kind==='hunt'?'你留喺課室繼續溫書。':'你冇參加，之後聽到大家講得好開心。')};
 }
+// Same order as TOPICS in api/judge.js: only the index is sent for scoring
 const DRAW=['一隻貓','你理想中嘅屋企','30歲嘅自己','一部未來交通工具','你最鍾意嘅食物','你嘅團契'];
 function doTask(t,title,cb,bank){
   if(t==='quiz')return goTo('quiz',title,'90秒內答5條選擇題',()=>quizTask(bank,title,cb));
   if(t==='math')return goTo('math',title,'45秒內答5條心算',()=>mathTask(title,cb));
   if(t==='mem')return goTo('mem',title,'記住5個圖案嘅次序',()=>memTask(title,cb));
-  if(t==='draw')return station('art',`30秒內喺紙上畫「${DRAW[Math.floor(R()*DRAW.length)]}」`,'畫完畀站長評分',title,cb,30);
+  if(t==='draw'){const di=Math.floor(R()*DRAW.length);return goTo('art',title,`45秒內喺手機畫「${DRAW[di]}」`,()=>drawTask(di,title,cb),'喺自己手機畫，AI 會評你畫得有幾似')}
   if(t==='perform')return station('art','邀請一位導師同你夾 band：一齊唱或者彈奏一首歌（最少四句）','搵創作站站長或者任何一位導師一齊表演',title,cb);
   if(t==='run')return station('field','跑一個操場圈，再做10下掌上壓（可以跪住做）','站長睇住你做',title,cb);
 }
 // App 自動計分嘅任務：先去站，喺導師面前開始
-function goTo(st,title,desc,start){
+function goTo(st,title,desc,start,note){
   show(`${hud()}<p class="small muted">${title}</p><span class="station" style="--c:var(--c-${st})">${ST[st]}</span>
-   <div class="task" style="--c:var(--c-${st})"><div class="big">${desc}</div><div class="note">喺自己手機完成，唔使搵導師</div></div>
+   <div class="task" style="--c:var(--c-${st})"><div class="big">${desc}</div><div class="note">${note||'喺自己手機完成，唔使搵導師'}</div></div>
    <button class="btn" id="go">準備好，開始</button>`);
   $('go').onclick=start;
+}
+// Drawing task: draw on the phone, then the server asks an AI how closely it matches the topic.
+// If scoring is unavailable (offline, not configured, error) a leader scores it with an unlock code instead.
+function drawTask(di,title,cb){
+  show(`${hud()}<p class="center" style="font-weight:700;font-size:18px;margin:0">畫「${DRAW[di]}」</p>
+   <p class="center small muted" style="margin:6px 0 10px;font-weight:700">⏱ <span id="tm" aria-live="polite">45</span></p>
+   <canvas id="cv" width="320" height="320" class="pad2" aria-label="畫板"></canvas>
+   <p class="fb" id="fb" aria-live="polite"></p>
+   <button class="btn ok" id="send" disabled>畫完，交畀 AI 評分</button><button class="btn ghost" id="clr">清除重畫</button>`);
+  const cv=$('cv'),g=cv.getContext('2d');let down=false,ink=0,sent=false;
+  const blank=()=>{g.fillStyle='#fff';g.fillRect(0,0,320,320);ink=0;$('send').disabled=true};
+  blank();g.lineWidth=5;g.lineCap=g.lineJoin='round';g.strokeStyle='#1F2350';
+  const pt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*320/r.width,(e.clientY-r.top)*320/r.height]};
+  cv.onpointerdown=e=>{if(sent)return;down=true;try{cv.setPointerCapture(e.pointerId)}catch{}const [x,y]=pt(e);g.beginPath();g.moveTo(x,y);g.lineTo(x+.1,y+.1);g.stroke();ink++;$('send').disabled=false};
+  cv.onpointermove=e=>{if(!down||sent)return;const [x,y]=pt(e);g.lineTo(x,y);g.stroke();ink++};
+  cv.onpointerup=cv.onpointercancel=()=>{down=false};
+  $('clr').onclick=()=>{if(!sent)blank()};
+  const leaderScores=why=>{unlock('art',title,`<b>${why}</b><br>將幅畫畀導師睇，由導師評分。`,true,cb)};
+  const send=async()=>{
+    if(sent)return;sent=true;clearTimers();$('send').disabled=$('clr').disabled=true;
+    if(!ink)return selfDone('art','你冇畫到嘢',0,cb);
+    $('fb').textContent='AI 評緊分…';
+    const ac=new AbortController(),to=setTimeout(()=>ac.abort(),25000);
+    try{
+      const r=await fetch('/api/judge',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:di,image:cv.toDataURL('image/png')}),signal:ac.signal});
+      if(!r.ok)throw 0;
+      const v=await r.json();if(typeof v.score!=='number')throw 0;
+      selfDone('art',`AI 話你畫嘅「${DRAW[di]}」有 ${v.score}% 似${v.comment?`</b><br>「${esc(v.comment)}」<b>`:''}`,v.score/100,cb);
+    }catch{leaderScores('AI 暫時評唔到分。')}
+    finally{clearTimeout(to)}
+  };
+  $('send').onclick=send;
+  countdown(45,t=>{$('tm').textContent=t;$('tm').style.color=t<=10?'var(--err)':''},()=>{buzz();send()});
 }
 // 手機任務：App 自動計分，唔使解鎖
 function selfDone(st,text,perf,cb){S.tk.push({st,p:perf});cb(perf,`<b>${text}</b>`)}
