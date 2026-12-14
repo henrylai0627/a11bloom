@@ -115,6 +115,14 @@ details li,.qs li{margin-bottom:6px}
 .card .bigcode{font-size:40px;margin:8px 0 0}
 .scene{font-size:64px;line-height:1.1;text-align:center;margin:4px 0 14px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:-8px 0 18px}
+.prof{margin-top:8px;padding:6px 12px;border-radius:12px;font-size:14px}
+.prof summary{font-size:14px}
+.prof .pbody{max-height:42vh;overflow:auto}
+.prof p{margin:8px 0 2px}
+.rows{list-style:none;padding:0;margin:0}
+.rows li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line);margin:0}
+.rows.log li{justify-content:flex-start}
+.rows.log li span:first-child{flex:0 0 4.5em}
 .chip{font-size:14px;font-weight:700;border-radius:999px;padding:3px 12px;background:color-mix(in srgb,var(--c-field) 16%,var(--card));color:var(--c-field)}
 .chip.down{background:color-mix(in srgb,var(--err) 14%,var(--card));color:var(--err)}
 .timer.low{color:var(--err)}
@@ -257,7 +265,7 @@ const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(200)}catch{}};
 function show(html){clearTimers();app.innerHTML=`<div class="screen">${html}</div>`;window.scrollTo(0,0);const q=$('quit');if(q)q.onclick=home}
 // Meter changes are collected in `delta` so the next outcome screen can show them
 // A meter already at 70 or more only takes half of any further gain, so it does not max out early
-function apply(fx){for(const k in fx){if(k in S.m){const b=S.m[k],v=fx[k]>0&&b>=70?Math.ceil(fx[k]/2):fx[k];S.m[k]=clamp(b+v,0,100);delta[k]=(delta[k]||0)+S.m[k]-b}else S.flags[k]=fx[k]}}
+function apply(fx){for(const k in fx){if(k in S.m){const b=S.m[k],v=fx[k]>0&&b>=70?Math.ceil(fx[k]/2):fx[k];S.m[k]=clamp(b+v,0,100);delta[k]=(delta[k]||0)+S.m[k]-b}else if(k in S.ppl)S.ppl[k]=clamp(S.ppl[k]+fx[k],0,100);else S.flags[k]=fx[k]}}
 const MN={h:'健康',b:'關係',r:'錢',p:'平安'};
 function chips(){
   const h=Object.keys(delta).filter(k=>delta[k]).map(k=>`<span class="chip ${delta[k]>0?'up':'down'}">${MN[k]} ${delta[k]>0?'+':''}${delta[k]}</span>`).join('');
@@ -266,9 +274,12 @@ function chips(){
 // Progress is saved at every step so a reload or a closed tab can resume
 const SAVE='a11-save';
 const save=()=>store.set(SAVE,{...S,path:S.path?S.path.n:null});
-function resume(sv){S=sv;S.found=S.found||[];S.path=PATHS.find(p=>p.n===sv.path)||null;run()}
+function resume(sv){S=sv;S.found=S.found||[];S.ppl=S.ppl||{fam:50,fr:50,men:40};S.log=S.log||[];S.path=PATHS.find(p=>p.n===sv.path)||null;run()}
 // Result screen for a finished step; the step is committed before the screen shows
 function outcome(html,title,pre,ico){
+  // Every finished step goes into the life log
+  const line=(pre?pre.replace('你揀咗：',''):html).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+  if(line)S.log.push({l:S.label,t:line.length>34?line.slice(0,33)+'…':line});
   const go=commit(),c=chips();
   show(`${hud()}${ico?`<div class="scene">${ico}</div>`:''}${pre?`<p class="muted small">${pre}</p>`:''}${title?`<h2>${title}</h2>`:''}<div class="outcome">${html}</div>${c}<button class="btn" id="n">繼續</button>`);
   $('n').onclick=go;
@@ -279,7 +290,13 @@ function hud(){
   const pct=Math.round(Math.max(0,S.i+1)/STEPS().length*100);
   return `<div class="hud"><div class="prog" aria-hidden="true"><i style="width:${pct}%"></i></div><div class="hud-top"><span class="age">${S.label}</span><span class="small muted">${esc(S.name)}<button class="quit" id="quit">主頁</button></span></div>
   <div class="meters">${M.map(([n,k,c])=>`<div class="meter">${n} ${S.m[k]}<div class="bar"><i style="width:${S.m[k]}%;background:var(${c})"></i></div></div>`).join('')}</div>
-  ${S.subs.length?`<div class="subs">${S.subs.map(s=>`<span>${s.n}${S.grades?' '+GL[S.grades[s.k]]:''}</span>`).join('')}</div>`:''}</div>`;
+  ${S.subs.length?`<div class="subs">${S.subs.map(s=>`<span>${s.n}${S.grades?' '+GL[S.grades[s.k]]:''}</span>`).join('')}</div>`:''}
+  <details class="prof"><summary>👤 我嘅檔案</summary><div class="pbody">
+   <p>${S.sex==='f'?'👧 女仔':'👦 男仔'}・${S.now.map(k=>NOW.find(n=>n.k===k).n).join('　')}</p>
+   <p><b>理想</b>　${S.goals.map(k=>GOALS.find(g=>g.k===k).n).join('　')}</p>
+   <p><b>身邊嘅人</b></p><ul class="rows">${pplRows()}</ul>
+   ${S.log.length?`<p><b>人生紀錄</b>（最近 6 項）</p><ul class="rows log">${logRows(S.log.slice(-6).reverse())}</ul>`:''}
+  </div></details></div>`;
 }
 
 // ===== 主頁 =====
@@ -394,6 +411,11 @@ const NOW=[
  {k:'friends',n:'🧑‍🤝‍🧑 有幾個好朋友',fx:{b:5}},{k:'alone',n:'😶 覺得冇乜人明白我',fx:{b:-10}}
 ];
 const is=k=>!!(S.now&&S.now.includes(k));
+// The people around the player: family, friends, fellowship leader (0-100 each)
+const PPL=[['fam','👨‍👩‍👧 屋企人'],['fr','🧑‍🤝‍🧑 好朋友'],['men','🙋 導師']];
+const near=v=>v>=65?'😊 親近':v>=40?'🙂 平順':'😟 疏遠';
+const pplRows=()=>PPL.map(([k,n])=>`<li><span>${n}</span><span>${near(S.ppl[k])}</span></li>`).join('')+(S.flags.family?'<li><span>💍 另一半</span><span>已結婚</span></li>':S.flags.dating?'<li><span>💕 另一半</span><span>拍緊拖</span></li>':'');
+const logRows=a=>a.map(e=>`<li><span class="muted">${e.l}</span><span>${esc(e.t)}</span></li>`).join('');
 const base=()=>45+(is('good')?5:0)-(is('weak')?5:0);
 function setup(){
   const now=new Set();let sex='';
@@ -424,7 +446,8 @@ function ideals(nm,sex,now){
     $('go').disabled=sel.size!==3;$('cnt').textContent=sel.size;
   });
   $('go').onclick=()=>{
-    S={name:nm,sex,now,goals:[...sel],subs:[],m:{h:70,b:50,r:30,p:60},flags:{},helped:0,tuition:0,label:'中三',notes:[],tk:[],hunt:null,found:[],i:-1};
+    S={name:nm,sex,now,goals:[...sel],subs:[],m:{h:70,b:50,r:30,p:60},flags:{},helped:0,tuition:0,label:'中三',notes:[],tk:[],hunt:null,found:[],log:[],i:-1,
+      ppl:{fam:now.includes('support')?70:now.includes('strict')?40:50,fr:now.includes('friends')?70:now.includes('alone')?30:50,men:now.includes('church')?60:40}};
     NOW.forEach(n=>{if(now.includes(n.k)&&n.fx)apply(n.fx)});delta={};
     if(is('dating'))S.flags.dating=true;if(is('church'))S.flags.fel=true;
     next();
@@ -678,7 +701,8 @@ function unlock(st,title,appText,scored,cb,appPerf){
     if(sc===SKIP){S.tk.push({st,p:0});return cb(0,'導師批准你跳過呢個任務。',true)}
     const p=scored?(sc?sc/5:.6):appPerf;
     S.tk.push({st,p});
-    cb(p,scored?(sc?`導師畀咗你 <b>${sc}/5</b> 分`:'導師確認咗你完成'):appText);
+    const what=title.split('・').pop();
+    cb(p,scored?(sc?`${what}：導師畀咗你 <b>${sc}/5</b> 分`:`${what}：導師確認咗你完成`):appText);
   };
 }
 function mathTask(title,cb){
@@ -773,7 +797,7 @@ function hunt(){
   $('go').onclick=()=>{
     const h=HUNT.find(x=>x.c===$('hc').value.trim());
     if(!h||S.found.includes(h.c)){$('he').textContent=h?'呢張卡你搵過喇，搵第二張':'唔係呢個碼，再搵吓';$('he').hidden=false;return}
-    S.hunt=h;S.found.push(h.c);apply({fel:true,p:6});S.tk.push({st:'hunt',p:1});
+    S.hunt=h;S.found.push(h.c);apply({fel:true,p:6});S.tk.push({st:'hunt',p:1});S.log.push({l:S.label,t:`📖 搵到金句卡：${h.r}`});
     const go=commit(),c=chips();
     show(`${hud()}<h2>你搵到咗！</h2><div class="verse"><blockquote>${h.v}</blockquote><cite>${h.r}（和合本）</cite></div>
      ${c}<p class="small muted">你已經搵到 ${S.found.length} 張金句卡。記住呢節金句，分享時講畀組員聽。</p><button class="btn" id="n">繼續</button>`);
@@ -923,76 +947,76 @@ function choiceScreen(ico,text,ch){
 }
 const ev4=()=>choiceScreen(ART.busy,'中四開學，功課、測驗、課外活動一齊嚟，星期六日你只得一個空檔。',[
  {l:'📚 報補習社',f:()=>{S.tuition=1;addAll(5);apply({r:-5,p:-5});return '成績穩咗啲，但星期六日都要上堂。'}},
- {l:'🙏 繼續返團契',f:()=>{apply({fel:true,b:10,p:10});return '你每個禮拜都有一班人一齊祈禱、一齊食飯。'}},
- {l:'🥵 兩樣都做',f:()=>{S.tuition=1;addAll(5);apply({fel:true,h:-15});return '你好充實，但好多晚瞓唔夠。'}}
+ {l:'🙏 繼續返團契',f:()=>{apply({men:10,fr:5,fel:true,b:10,p:10});return '你每個禮拜都有一班人一齊祈禱、一齊食飯。'}},
+ {l:'🥵 兩樣都做',f:()=>{S.tuition=1;addAll(5);apply({men:5,fel:true,h:-15});return '你好充實，但好多晚瞓唔夠。'}}
 ]);
 function ev5(){
   const low=S.subs.reduce((a,s)=>s.score<a.score?s:a);
   const ch=[
-   {l:'🙋 搵老師同學幫手',f:()=>{low.score+=10;apply({b:5});return `有同學放學陪你溫${low.n}，你慢慢跟得上。`}},
+   {l:'🙋 搵老師同學幫手',f:()=>{low.score+=10;apply({fr:8,b:5});return `有同學放學陪你溫${low.n}，你慢慢跟得上。`}},
    {l:'😤 自己頂硬上',f:()=>{low.score+=4;apply({h:-5});return '你逐課慢慢追，好辛苦，但冇放棄。'}},
-   {l:'🙏 祈禱交畀天父，再約導師食飯傾',f:()=>{low.score+=6;apply({fel:true,p:6,b:2});return `導師請你食飯，聽你講晒${low.n}嘅煩惱，仲同你一齊祈禱。你冇咁驚。`}}];
+   {l:'🙏 祈禱交畀天父，再約導師食飯傾',f:()=>{low.score+=6;apply({men:12,fel:true,p:6,b:2});return `導師請你食飯，聽你講晒${low.n}嘅煩惱，仲同你一齊祈禱。你冇咁驚。`}}];
   if(S.subs.length===3)ch.push({l:`✂️ 退修${low.n}`,f:()=>{S.subs=S.subs.filter(s=>s!==low);addAll(8);S.dropped=low.n;return `你退咗${low.n}，其他科多咗時間溫，成績好返。`}});
   choiceScreen(ART.stuck,`中五，你發覺${low.n}愈嚟愈跟唔上，測驗卷愈嚟愈多紅筆。`,ch);
 }
 const ev6=()=>choiceScreen(ART.night,'中六，mock 完又到 DSE，自修室坐到夜晚十點，你開始失眠。',[
- {l:'🙏 同朋友或導師傾，一齊祈禱',f:()=>{apply({p:15,h:10,b:5});return '講出嚟之後，你第一次覺得唔係得自己一個。'}},
+ {l:'🙏 同朋友或導師傾，一齊祈禱',f:()=>{apply({men:8,fr:5,p:15,h:10,b:5});return '講出嚟之後，你第一次覺得唔係得自己一個。'}},
  {l:'☕ 通頂溫書',f:()=>{addAll(4);apply({h:-20,p:-5});return '你溫多咗，但考試前病咗一場。'}},
  {l:'🎮 打機減壓',f:()=>{addAll(-2);apply({p:5});return '你放鬆咗，但時間過得好快。'}}
 ]);
 
 // Family: pocket money stopped after a bad report card
 const evHome=()=>choiceScreen(ART.home,`${is('strict')?'屋企人一向管得嚴。今次':''}屋企人睇到你張成績表，話你退步咗，由今個月起唔畀零用錢。`,[
- {l:'🗣️ 冷靜同屋企人傾，講自己嘅難處',f:()=>{apply({b:5,p:3,r:-3});return '傾完之後，屋企人話睇多一個月先，仲問你使唔使幫手。'}},
- {l:'🙏 先祈禱交畀天父，再同屋企人講',f:()=>{apply({fel:true,p:6,b:4,r:-3});return '你祈完禱個心定咗，講嘢冇咁衝。屋企人第一次聽到你真正嘅諗法。'}},
+ {l:'🗣️ 冷靜同屋企人傾，講自己嘅難處',f:()=>{apply({fam:10,b:5,p:3,r:-3});return '傾完之後，屋企人話睇多一個月先，仲問你使唔使幫手。'}},
+ {l:'🙏 先祈禱交畀天父，再同屋企人講',f:()=>{apply({fam:10,fel:true,p:6,b:4,r:-3});return '你祈完禱個心定咗，講嘢冇咁衝。屋企人第一次聽到你真正嘅諗法。'}},
  {l:'🛵 自己搵兼職賺錢',f:()=>{addAll(-4);apply({r:10,h:-5});return '你有返錢使，但放學要返工，溫書時間少咗。'}},
- {l:'😠 嬲住唔講嘢',f:()=>{apply({b:-10,p:-5,r:-5});return '你同屋企人冷戰咗成個月，返到屋企都唔想出房。'}}]);
+ {l:'😠 嬲住唔講嘢',f:()=>{apply({fam:-15,b:-10,p:-5,r:-5});return '你同屋企人冷戰咗成個月，返到屋企都唔想出房。'}}]);
 // Romance in Form 5, with a follow-up before the DSE for those who are dating
 const evLove=()=>choiceScreen(ART.love,S.flags.dating?'你同佢拍咗拖一段時間。佢話想每日放學都見面，但你功課愈嚟愈多。':'有個同班同學約你單獨出街，仲話鍾意你。你對佢都有好感。',[
  {l:S.flags.dating?'💕 每日都見，拍拖行先':'💕 答應，開始拍拖',f:()=>{addAll(-3);apply({dating:true,b:5,p:3});return '你哋成日一齊，好開心，但溫書時間少咗。'}},
  {l:S.flags.dating?'📅 傾好一星期見兩次，其餘時間各自溫書':'🤝 做住好朋友先，畢業再算',f:()=>{addAll(2);apply({b:3,p:2});return S.flags.dating?'你哋定好時間表，見面嗰陣更加珍惜。':'你哋繼續做朋友，一齊溫書、一齊返團契。'}},
- {l:'🙏 祈禱，再搵導師傾吓點處理',f:()=>{apply({fel:true,p:5,b:2});return '導師冇話你應該點揀，只係陪你諗清楚：你想要一段點樣嘅關係。'}},
+ {l:'🙏 祈禱，再搵導師傾吓點處理',f:()=>{apply({men:8,fel:true,p:5,b:2});return '導師冇話你應該點揀，只係陪你諗清楚：你想要一段點樣嘅關係。'}},
  {l:S.flags.dating?'💔 分手，專心讀書':'🙅 婉拒，專心讀書',f:()=>{addAll(3);apply({dating:false,b:-3,p:-3});return '你有啲唔開心，但將時間放返喺讀書度。'}}]);
 const evLove6=()=>S.flags.dating?choiceScreen(ART.love,'DSE 前，你同另一半見面少咗，成日為小事嗌交。',[
  {l:'📚 約埋一齊去自修室，互相鼓勵',f:()=>{addAll(2);apply({b:3,p:2});return '你哋坐喺隔籬位各自溫書，小息先傾偈，反而關係好咗。'}},
- {l:'🙏 一齊祈禱，將關係同前路交畀天父',f:()=>{apply({fel:true,p:6,b:3});return '你哋學識先講自己嘅感受，唔再鬥嬲。'}},
+ {l:'🙏 一齊祈禱，將關係同前路交畀天父',f:()=>{apply({men:5,fel:true,p:6,b:3});return '你哋學識先講自己嘅感受，唔再鬥嬲。'}},
  {l:'💔 分手',f:()=>{addAll(2);apply({dating:false,p:-10,b:-5});return '你喊咗幾晚，但朋友同導師一直陪住你。'}}]):next();
 // School team
 const evTeam=()=>choiceScreen(ART.sport,is('team')?'你玩開嘅校隊入咗學界決賽，教練要加操，每星期放學練四日。':'校隊教練見你打波有天份，叫你加入，每星期放學練三日。',[
- {l:'🏀 加入，落力練',f:()=>{addAll(-4);apply({h:10,b:5});return '你識咗一班好隊友，學界賽仲攞咗獎。不過功課要夜晚先做。'}},
+ {l:'🏀 加入，落力練',f:()=>{addAll(-4);apply({fr:10,h:10,b:5});return '你識咗一班好隊友，學界賽仲攞咗獎。不過功課要夜晚先做。'}},
  {l:'⛹️ 間中同朋友打吓波就算',f:()=>{apply({h:5,b:3});return '你每個禮拜打一次波，流完汗溫書反而精神啲。'}},
  {l:'📚 推咗，專心溫書',f:()=>{addAll(3);apply({h:-3});return '你多咗時間溫書，但成日坐喺度，個人攰咗。'}}]);
 // Honesty in a test
 const evTest=()=>choiceScreen(ART.exam,'統測前一晚，同學喺 group 傳咗份「貼題」答案，話係上年嘅卷。',[
  {l:'✋ 唔睇，照自己進度溫',f:()=>{addAll(2);apply({p:5});return '你考得唔算好高分，但每一分都係自己嘅。'}},
  {l:'👀 睇咗先算',f:()=>{addAll(5);apply({p:-12});return '你高分咗，但老師話會查，你成個禮拜都瞓得唔好。'}},
- {l:'🙏 祈禱求天父幫你專心，再約同學一齊溫',f:()=>{addAll(3);apply({fel:true,p:6,b:3});return '你同兩個同學互相問書，發現原來大家都驚，一齊溫安心好多。'}}]);
+ {l:'🙏 祈禱求天父幫你專心，再約同學一齊溫',f:()=>{addAll(3);apply({fr:8,fel:true,p:6,b:3});return '你同兩個同學互相問書，發現原來大家都驚，一齊溫安心好多。'}}]);
 
 // Random life events: one in secondary school, one in working life
 const CHANCE={
  school:[
   {e:'🤒',t:'你病咗成個禮拜，追唔切功課。',fx:{h:-10},sub:-3},
-  {e:'🏥',t:'屋企人入咗醫院，你放學要去探病。',fx:{p:-8,b:5}},
-  {e:'🧑‍🤝‍🧑',t:'你喺團契識到一個好傾得嘅朋友。',fx:{b:10}},
-  {e:'🏕️',t:'你去咗教會夏令營，返嚟之後心定咗好多。',fx:{p:10}},
+  {e:'🏥',t:'屋企人入咗醫院，你放學要去探病。',fx:{fam:8,p:-8,b:5}},
+  {e:'🧑‍🤝‍🧑',t:'你喺團契識到一個好傾得嘅朋友。',fx:{fr:12,b:10}},
+  {e:'🏕️',t:'你去咗教會夏令營，返嚟之後心定咗好多。',fx:{men:5,p:10}},
   {e:'👏',t:'老師喺全班面前讚你有進步。',fx:{p:5},sub:4},
-  {e:'💢',t:'你同好朋友嗌咗大交，成個月冇講嘢。',fx:{b:-10,p:-5}},
+  {e:'💢',t:'你同好朋友嗌咗大交，成個月冇講嘢。',fx:{fr:-15,b:-10,p:-5}},
   {e:'📱',t:'你晚晚碌手機碌到凌晨，第二日上堂恰眼瞓。',fx:{h:-6},sub:-3},
   {e:'🧓',t:'學校義工服務，你去探訪獨居長者，傾咗成個下晝。',fx:{b:5,p:6}},
   {e:'🏠',t:'屋企地方細，夜晚冇位溫書，你改去自修室。',fx:{p:-4},sub:2},
-  {e:'🍜',t:'導師約你食飯，聽你講近況，仲為你祈禱。',fx:{p:6,b:3}},
-  {e:'🎤',t:'班際歌唱比賽，你同成班同學練咗成個月，攞咗季軍。',fx:{b:6}},
-  {e:'🗯️',t:'你同屋企人因為揀科嘅事嗌咗一場大交。',fx:{b:-6,p:-6}},
+  {e:'🍜',t:'導師約你食飯，聽你講近況，仲為你祈禱。',fx:{men:12,p:6,b:3}},
+  {e:'🎤',t:'班際歌唱比賽，你同成班同學練咗成個月，攞咗季軍。',fx:{fr:6,b:6}},
+  {e:'🗯️',t:'你同屋企人因為揀科嘅事嗌咗一場大交。',fx:{fam:-12,b:-6,p:-6}},
   {e:'📝',t:'默書連續三次唔合格，老師要你留堂重默。',fx:{p:-5},sub:-2}],
  adult:[
   {e:'📉',t:'公司業績差，全部人減人工。',fx:{r:-10,p:-5}},
   {e:'📈',t:'上司欣賞你，加咗你人工。',fx:{r:10}},
-  {e:'🍻',t:'中學同學搞聚會，大家傾到好夜。',fx:{b:8}},
-  {e:'💸',t:'屋企人急需用錢，你攞咗積蓄出嚟幫手。',fx:{r:-10,b:6}},
+  {e:'🍻',t:'中學同學搞聚會，大家傾到好夜。',fx:{fr:8,b:8}},
+  {e:'💸',t:'屋企人急需用錢，你攞咗積蓄出嚟幫手。',fx:{fam:10,r:-10,b:6}},
   {e:'😷',t:'你長期加班，身體開始出毛病。',fx:{h:-12}},
-  {e:'⛪',t:'朋友邀請你返教會小組，你開始每星期都去。',fx:{p:8,b:4}},
+  {e:'⛪',t:'朋友邀請你返教會小組，你開始每星期都去。',fx:{men:5,p:8,b:4}},
   {e:'🏢',t:'業主加租，你要搬去細啲、遠啲嘅單位。',fx:{r:-8,p:-4}},
-  {e:'🧧',t:'你開始每個月畀家用，屋企人好欣慰。',fx:{r:-6,b:8}},
+  {e:'🧧',t:'你開始每個月畀家用，屋企人好欣慰。',fx:{fam:10,r:-6,b:8}},
   {e:'🎓',t:'你放工之後讀兼讀課程進修，好攰但學到嘢。',fx:{r:6,h:-6}}]
 };
 // Health under 40 forces the sick event instead of a random one
@@ -1072,7 +1096,7 @@ function task28(){
   });
 }
 const ev28=()=>{S.label='30歲';choiceScreen(ART.church,'教會中三團契缺導師，有人問你可唔可以幫手。',[
- {l:'🙌 答應',f:()=>{S.helped++;apply({fel:true,p:15,h:-5});return '你陪住一班揀緊科嘅中三生，好似見返以前嘅自己。'}},
+ {l:'🙌 答應',f:()=>{S.helped++;apply({men:10,fel:true,p:15,h:-5});return '你陪住一班揀緊科嘅中三生，好似見返以前嘅自己。'}},
  {l:'⏰ 工作太忙，遲啲先',f:()=>{apply({r:5});return '你繼續專心返工。'}}]);};
 
 // Draw the result card on a canvas so it can be shared or saved as one image
@@ -1135,6 +1159,8 @@ function end(){
    <h3 class="serif">你嘅揀科</h3>
    <table>${S.subs.map(s=>`<tr><td>${s.n}<br><span class="small muted">理由：${s.reason}</span></td><td>${GL[S.grades[s.k]]}</td></tr>`).join('')}</table>
    ${S.lost?`<p class="small muted">原本想讀${S.lost.join('、')}，但學額滿咗派唔到。</p>`:''}
+   <h3 class="serif">30歲，你身邊嘅人</h3><ul class="rows">${pplRows()}</ul>
+   <h3 class="serif">你嘅人生紀錄</h3><ul class="rows log small">${logRows(S.log)}</ul>
    ${S.dropped?`<p class="small muted">中五退修咗：${S.dropped}</p>`:''}
    ${HUNT.filter(h=>(S.found||[]).includes(h.c)).map(h=>`<div class="verse"><blockquote>${h.v}</blockquote><cite>你搵到嘅金句：${h.r}（和合本）</cite></div>`).join('')}
    ${S.notes.length?`<h3 class="serif">你途中寫低嘅諗法</h3>${S.notes.map(n=>`<div class="outcome small"><b>${n.l}</b>　${esc(n.t)}</div>`).join('')}`:''}
