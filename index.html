@@ -135,8 +135,12 @@ details li,.qs li{margin-bottom:6px}
 .chip{font-size:14px;font-weight:700;border-radius:999px;padding:3px 12px;background:color-mix(in srgb,var(--c-field) 16%,var(--card));color:var(--c-field)}
 .chip.down{background:color-mix(in srgb,var(--err) 14%,var(--card));color:var(--err)}
 .timer.low{color:var(--err)}
-.drawres{display:flex;gap:14px;align-items:center;margin-top:12px}
-.drawres img{width:120px;height:120px;border-radius:12px;border:1.5px solid var(--line);background:#fff;flex:none}
+.dhead{display:flex;justify-content:space-between;align-items:center;font-size:15px;margin:4px 0 6px}.dhead b{font-size:19px}.dhead #tm{font-weight:700}
+.dthumbs{display:flex;gap:8px;justify-content:center;margin:4px 0 8px;min-height:4px}
+.dth{text-align:center;font-size:12px}.dth img{display:block;width:58px;height:58px;border-radius:10px;border:2px solid var(--line);background:#fff}
+.dth.y img{border-color:#2E9E5B}.dth.n img{opacity:.5}
+.dwrap{position:relative}.dok{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;color:#2E9E5B;pointer-events:none;text-shadow:0 0 12px #fff}
+.dok[hidden]{display:none}
 .pad2{display:block;width:100%;max-width:320px;aspect-ratio:1;margin:0 auto;background:#fff;border:2px solid var(--line);border-radius:18px;touch-action:none}
 .segs{display:flex;gap:6px}
 .segs i{flex:1;height:14px;border-radius:999px;background:var(--card);border:1.5px solid var(--line)}
@@ -370,7 +374,7 @@ function leader(){
    <p class="small" style="margin:10px 0 4px"><b>兩類任務</b></p>
    <ul class="small">
     <li><b>手機任務</b>（唔使搵導師）：選擇題 90 秒答 5 題（中三學過嘅嘢）、心算 45 秒答 5 題、記憶記 5 個圖案次序。App 自動計分，做完即過。</li>
-    <li><b>實體任務</b>（要導師批准）：創作科喺手機畫畫由 AI 評分（AI 評唔到先搵導師）；音樂科會邀請導師一齊夾 band 表演；操場站跑圈、掌上壓；團隊站二人三足、欣賞團友、幫人。</li>
+    <li><b>實體任務</b>（要導師批准）：創作科喺手機畫畫，AI 一路畫一路估（畫板載入唔到先搵導師）；音樂科會邀請導師一齊夾 band 表演；操場站跑圈、掌上壓；團隊站二人三足、欣賞團友、幫人。</li>
    </ul>
    <p class="small" style="margin:10px 0 4px"><b>實體任務點批准</b></p>
    <ol class="small">
@@ -387,7 +391,7 @@ function leader(){
    <p class="small" style="margin:10px 0 4px"><b>當日你要做</b></p>
    <ul class="small">
     <li>負責一個站，帶住自己手機，預先入好呢個導師模式</li>
-    <li>創作站：畫畫喺手機由 AI 評分，AI 評唔到先要你評；團隊站預備毛巾或者繩</li>
+    <li>創作站：畫畫喺手機由 AI 即時估，畫板載入唔到先要你評；團隊站預備毛巾或者繩</li>
     <li>玩完之後帶分組分享</li>
    </ul>
    <p class="small muted" style="margin:0">想自己試玩：喺網址後面加 <b>?test</b>，唔使解鎖碼。密碼同試玩網址都唔好畀團友。</p>
@@ -404,7 +408,7 @@ function leader(){
   <details><summary>組長流程（2小時）</summary>
    <p class="small" style="margin:10px 0 4px"><b>站點（每站一位導師）</b></p>
    <ol class="small">
-    <li>${ST.art}：同音樂科團友夾 band；AI 評唔到畫畫分數時幫手評分</li>
+    <li>${ST.art}：同音樂科團友夾 band；畫板載入唔到時幫手評畫畫</li>
     <li>${ST.field}：操場，跑圈、掌上壓、平板支撐</li>
     <li>${ST.team}：二人三足（預備毛巾或繩）、欣賞團友、幫人</li>
    </ol>
@@ -653,12 +657,15 @@ function groupEvent(kind,label){
     outcome(kind==='hunt'?'你留喺課室繼續溫書。':'你冇參加，之後聽到大家講得好開心。')};
 }
 // Same order as TOPICS in api/judge.js: only the index is sent for scoring
-const DRAW=['一個橙', '一隻貓', '一把雨遮', '一架單車', '一條魚', '一間屋', '一個十字架', '一隻手錶', '一棵樹', '一個雪糕筒'];
+// Drawing words, each a [Chinese name, Quick Draw class] pair the on-device model knows
+const DRAW=[['雨遮','umbrella'],['屋','house'],['太陽','sun'],['雪糕筒','ice_cream'],['魚','fish'],['單車','bicycle'],['樹','tree'],['手錶','wristwatch'],['蘋果','apple'],['香蕉','banana'],['眼鏡','eyeglasses'],['鎖匙','key'],['書','book'],['手機','cell_phone'],['結他','guitar'],['降落傘','parachute'],['枱','table'],['帆船','sailboat'],['巴士','bus'],['飛機','airplane'],['剪刀','scissors'],['教堂','church'],['燈膽','light_bulb'],['T恤','t-shirt'],['漢堡包','hamburger'],['蛋糕','cake'],['彩虹','rainbow'],['雪人','snowman'],['花','flower'],['蝴蝶','butterfly'],['貓','cat'],['杯','mug'],['星星','star'],['雲','cloud']];
+// Chinese names for the model's guesses; a guess outside this list shows as "…"
+const GUESS_ZH=Object.assign(Object.fromEntries(DRAW.map(([z,k])=>[k,z])),{mushroom:'蘑菇',barn:'穀倉',tent:'帳篷',whale:'鯨魚',shark:'鯊魚',dog:'狗',tiger:'老虎',lion:'獅子',circle:'圓形',square:'正方形',triangle:'三角形',line:'一條線',house_plant:'盆栽',cup:'杯',clock:'時鐘',moon:'月亮',car:'車',hot_air_balloon:'熱氣球',pear:'梨',strawberry:'士多啤梨',donut:'冬甩',pizza:'薄餅',bread:'麵包',bird:'雀仔',rain:'雨',mountain:'山',coffee_cup:'咖啡杯',hospital:'醫院',castle:'城堡',lollipop:'波板糖',popsicle:'雪條',hat:'帽',sock:'襪',crown:'皇冠',diamond:'鑽石',envelope:'信封',laptop:'手提電腦',door:'門',ladder:'梯',fence:'圍欄',flashlight:'電筒',bracelet:'手鐲',wheel:'車轆',motorbike:'電單車',smiley_face:'笑臉',face:'塊面',leaf:'葉',grass:'草',butterfly:'蝴蝶'});
 function doTask(t,title,cb,bank){
   if(t==='quiz')return goTo('quiz',title,'90秒內答5條選擇題',()=>quizTask(bank,title,cb));
   if(t==='math')return goTo('math',title,'45秒內答5條心算',()=>mathTask(title,cb));
   if(t==='mem')return goTo('mem',title,'記住5個圖案嘅次序',()=>memTask(title,cb));
-  if(t==='draw'){const di=Math.floor(R()*DRAW.length);return goTo('art',title,`45秒內喺手機畫「${DRAW[di]}」`,()=>drawTask(di,title,cb),'喺自己手機畫，AI 會睇吓認唔認得出你畫乜')}
+  if(t==='draw')return goTo('art',title,'60秒內喺手機畫 3 樣嘢，AI 估中就過',()=>drawTask(title,cb),'喺自己手機畫，AI 會一路估你畫緊乜')
   if(t==='perform')return station('art','邀請一位導師同你夾 band：一齊唱或者彈奏一首歌（最少四句）','搵創作站站長或者任何一位導師一齊表演',title,cb);
   if(t==='run')return station('field','跑一個操場圈，再做10下掌上壓（可以跪住做）','站長睇住你做',title,cb);
 }
@@ -671,40 +678,69 @@ function goTo(st,title,desc,start,note){
 }
 // Drawing task: draw on the phone, then the server asks an AI how closely it matches the topic.
 // If scoring is unavailable (offline, not configured, error) a leader scores it with an unlock code instead.
-function drawTask(di,title,cb){
-  show(`${hud()}<p class="center" style="font-weight:700;font-size:18px;margin:0">畫「${DRAW[di]}」</p>
-   <p class="center small muted" style="margin:6px 0 10px;font-weight:700">⏱ <span id="tm" aria-live="polite">45</span></p>
-   <canvas id="cv" width="320" height="320" class="pad2" aria-label="畫板"></canvas>
-   <p class="fb" id="fb" aria-live="polite"></p>
-   <button class="btn ok" id="send" disabled>畫完，交畀 AI 睇</button><button class="btn ghost" id="clr">清除重畫</button>`);
-  const cv=$('cv'),g=cv.getContext('2d');let down=false,ink=0,sent=false;
-  const blank=()=>{g.fillStyle='#fff';g.fillRect(0,0,320,320);ink=0;$('send').disabled=true};
-  blank();g.lineWidth=5;g.lineCap=g.lineJoin='round';g.strokeStyle='#1F2350';
+// The sketch model (DoodleNet, 345 Quick Draw classes, MIT) runs on the phone and loads on first use
+let doodle=null;
+function loadDoodle(){
+  if(!doodle)doodle=new Promise((ok,no)=>{if(window.tf)return ok();const sc=document.createElement('script');sc.src='/doodle/tf.min.js';sc.onload=ok;sc.onerror=no;document.head.append(sc)})
+    .then(()=>Promise.all([tf.loadLayersModel('/doodle/model.json'),fetch('/doodle/class_names.txt').then(r=>{if(!r.ok)throw 0;return r.text()})]))
+    .then(([m,t])=>{tf.tidy(()=>m.predict(tf.zeros([1,28,28,1])));return {m,names:t.trim().split('\n')}})
+    .catch(e=>{doodle=null;throw e});
+  return doodle;
+}
+// Redraw the strokes into a 28x28 Quick Draw style bitmap (ink cropped and centred), return the top 3 guesses
+function guessDoodle(D,strokes){
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(const st of strokes)for(const [x,y] of st){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
+  const sc=28*.76/Math.max(x1-x0,y1-y0,1),ox=(28-(x1-x0)*sc)/2,oy=(28-(y1-y0)*sc)/2;
+  const o=document.createElement('canvas');o.width=o.height=28;const g=o.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,28,28);g.strokeStyle='#000';g.lineWidth=2;g.lineCap=g.lineJoin='round';
+  for(const st of strokes){g.beginPath();g.moveTo(ox+(st[0][0]-x0)*sc,oy+(st[0][1]-y0)*sc);for(const [x,y] of st)g.lineTo(ox+(x-x0)*sc+.01,oy+(y-y0)*sc);g.stroke()}
+  const p=tf.tidy(()=>D.m.predict(tf.scalar(1).sub(tf.browser.fromPixels(o,1).toFloat().div(255)).expandDims(0)).dataSync());
+  return [...p].map((v,i)=>[D.names[i],v]).sort((a,b)=>b[1]-a[1]).slice(0,3);
+}
+function drawTask(title,cb){
+  const words=[];while(words.length<3){const w=DRAW[Math.floor(R()*DRAW.length)];if(!words.includes(w))words.push(w)}
+  show(`${hud()}<div class="dhead"><span id="dn">1/3</span><b id="dw">畫「${words[0][0]}」</b><span id="tm" aria-live="polite">60</span></div>
+   <div class="dthumbs" id="th"></div>
+   <div class="dwrap"><canvas id="cv" width="320" height="320" class="pad2" aria-label="畫板"></canvas><div class="dok" id="ok" hidden>✓ 估中咗！</div></div>
+   <p class="fb" id="fb" aria-live="polite">準備緊畫板…</p>
+   <button class="btn ghost" id="clr">清除重畫</button><button class="btn ghost" id="send">跳過呢題</button>`);
+  const cv=$('cv'),g=cv.getContext('2d');
+  let D=null,wi=0,strokes=[],cur=null,len=0,lastGuess=0,busy=false,over=false;const got=[];
+  const here=()=>$('cv')===cv;
+  const blank=()=>{g.fillStyle='#fff';g.fillRect(0,0,320,320);strokes=[];len=0};
+  blank();g.lineWidth=6;g.lineCap=g.lineJoin='round';g.strokeStyle='#1F2350';
   const pt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*320/r.width,(e.clientY-r.top)*320/r.height]};
-  cv.onpointerdown=e=>{if(sent)return;down=true;try{cv.setPointerCapture(e.pointerId)}catch{}const [x,y]=pt(e);g.beginPath();g.moveTo(x,y);g.lineTo(x+.1,y+.1);g.stroke();ink++;$('send').disabled=false};
-  cv.onpointermove=e=>{if(!down||sent)return;const [x,y]=pt(e);g.lineTo(x,y);g.stroke();ink++};
-  cv.onpointerup=cv.onpointercancel=()=>{down=false};
-  $('clr').onclick=()=>{if(!sent)blank()};
-  const leaderScores=why=>{unlock('art',title,`<b>${why}</b><br>將幅畫畀導師睇，由導師評分。`,true,cb)};
-  const send=async()=>{
-    if(sent)return;sent=true;clearTimers();$('send').disabled=$('clr').disabled=true;
-    if(!ink)return selfDone('art','你冇畫到嘢',0,cb);
-    $('fb').textContent='AI 睇緊你幅畫…';
-    const ac=new AbortController(),to=setTimeout(()=>ac.abort(),25000);
-    try{
-      const r=await fetch('/api/judge',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:di,image:cv.toDataURL('image/png')}),signal:ac.signal});
-      if(!r.ok)throw 0;
-      const v=await r.json();if(typeof v.score!=='number')throw 0;
-      if($('cv')!==cv)return; // the player left this screen while waiting
-      // Only whether the AI recognises the topic matters; the score itself is never shown
-      const ok=v.score>=40;
-      if(ok)S.art={n:DRAW[di]};
-      selfDone('art',`${ok?`✅ AI 認得出你畫嘅係「${DRAW[di]}」`:`🤔 AI 認唔出你畫嘅係「${DRAW[di]}」`}</b><div class="drawres"><img src="${cv.toDataURL('image/png')}" alt="你幅畫"><div>${v.comment?`「${esc(v.comment)}」`:''}</div></div><b>`,ok?1:.4,cb);
-    }catch{if($('cv')===cv)leaderScores('AI 暫時評唔到分。')}
-    finally{clearTimeout(to)}
+  const thumb=ok=>{const im=document.createElement('div');im.className='dth '+(ok?'y':'n');im.innerHTML=`<img src="${cv.toDataURL('image/png')}" alt=""><span>${ok?'✓':'✗'} ${words[wi][0]}</span>`;$('th').append(im)};
+  const next=ok=>{
+    thumb(ok);if(ok)got.push(words[wi][0]);wi++;
+    if(wi>=words.length)return finish();
+    blank();$('dn').textContent=`${wi+1}/3`;$('dw').textContent=`畫「${words[wi][0]}」`;$('fb').textContent='開始畫吧！';$('ok').hidden=true;busy=false;
   };
-  $('send').onclick=send;
-  countdown(45,t=>{$('tm').textContent=t;$('tm').style.color=t<=10?'var(--err)':''},()=>{buzz();send()});
+  // A guess counts once the word is in the top 3 with some confidence and there is enough ink
+  const check=()=>{
+    if(!D||busy||over||len<150)return;lastGuess=Date.now();
+    const top=guessDoodle(D,strokes),zh=GUESS_ZH[top[0][0]];
+    if(top.some(([k,p])=>k===words[wi][1]&&p>=.15)){busy=true;$('fb').textContent=`我估係：${words[wi][0]}！`;$('ok').hidden=false;timers.push(setTimeout(()=>here()&&!over&&next(true),900));return}
+    $('fb').textContent=zh?`我估係…${zh}？`:'我估緊…';
+  };
+  cv.onpointerdown=e=>{if(!D||busy||over)return;try{cv.setPointerCapture(e.pointerId)}catch{}cur=[pt(e)];strokes.push(cur);g.beginPath();g.moveTo(...cur[0]);g.lineTo(cur[0][0]+.1,cur[0][1]+.1);g.stroke()};
+  // Read every coalesced touch point, so a slow guess never turns a curve into a straight line
+  cv.onpointermove=e=>{if(!cur)return;for(const ev of (e.getCoalescedEvents&&e.getCoalescedEvents().length?e.getCoalescedEvents():[e])){const p=pt(ev),q=cur[cur.length-1];len+=Math.hypot(p[0]-q[0],p[1]-q[1]);cur.push(p);g.lineTo(...p)}g.stroke();if(Date.now()-lastGuess>900)check()};
+  cv.onpointerup=cv.onpointercancel=()=>{if(cur){cur=null;check()}};
+  $('clr').onclick=()=>{if(D&&!busy&&!over){blank();$('fb').textContent='開始畫吧！'}};
+  $('send').onclick=()=>{if(D&&!busy&&!over)next(false)};
+  function finish(){
+    if(over)return;over=true;clearTimers();
+    const n=got.length;if(n)S.art={n:got.join('、'),k:n};
+    selfDone('art',`${n?`✅ AI 估中咗你畫嘅 ${n} 樣嘢`:'🤔 AI 一樣都估唔中'}</b><div class="dthumbs">${$('th').innerHTML}</div><b>`,n?.4+.2*n:.3,cb);
+  }
+  const leader=()=>{if(here()&&!over){over=true;clearTimers();unlock('art',title,'<b>畫板載入唔到。</b><br>喺紙上或者手機畫一樣嘢，畀導師睇，由導師評分。',true,cb)}};
+  const slow=setTimeout(leader,20000);
+  loadDoodle().then(d=>{
+    clearTimeout(slow);if(!here()||over)return;D=d;$('fb').textContent='開始畫吧！';
+    countdown(60,t=>{$('tm').textContent=t;$('tm').style.color=t<=10?'var(--err)':''},()=>{buzz();if(wi<words.length&&!busy)thumb(false);finish()});
+  },()=>{clearTimeout(slow);leader()});
 }
 // 手機任務：App 自動計分，唔使解鎖
 function selfDone(st,text,perf,cb){S.tk.push({st,p:perf});cb(perf,`<b>${text}</b>`)}
