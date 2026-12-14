@@ -31,12 +31,26 @@ comment 用廣東話寫一句短評（20 字以內），語氣鼓勵、輕鬆。
 // and read leniently, since not every provider supports a JSON response format.
 async function judgeCompatible(topic, image) {
   const { AI_API_KEY, AI_BASE_URL, AI_MODEL } = process.env;
-  const r = await fetch(`${AI_BASE_URL.replace(/\/+$/, "")}/chat/completions`, {
+  // AI_MODEL may list several models, comma-separated: free models are often busy, so try each in turn
+  const models = AI_MODEL.split(",").map((m) => m.trim()).filter(Boolean);
+  const deadline = Date.now() + 22000;
+  let last = { status: 502, error: "api" };
+  for (const model of models) {
+    const left = deadline - Date.now();
+    if (left < 3000) break;
+    last = await askModel(model, topic, image, AI_API_KEY, AI_BASE_URL, left).catch(() => ({ status: 502, error: "api" }));
+    if (last.status === 200 || last.error === "not_configured") break;
+  }
+  return last;
+}
+
+async function askModel(model, topic, image, key, base, ms) {
+  const r = await fetch(`${base.replace(/\/+$/, "")}/chat/completions`, {
     method: "POST",
-    headers: { "content-type": "application/json", authorization: `Bearer ${AI_API_KEY}` },
-    signal: AbortSignal.timeout(22000),
+    headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
+    signal: AbortSignal.timeout(ms),
     body: JSON.stringify({
-      model: AI_MODEL,
+      model,
       max_tokens: 300,
       messages: [
         { role: "system", content: `${SYSTEM}\n只輸出一個 JSON 物件：{"score": 數字, "comment": "短評"}，唔好有其他文字。` },
@@ -47,13 +61,14 @@ async function judgeCompatible(topic, image) {
       ],
     }),
   });
+  if (!r.ok) console.error("judge", model, r.status, (await r.text()).slice(0, 300));
   if (r.status === 401 || r.status === 403) return { status: 503, error: "not_configured" };
   if (r.status === 429) return { status: 429, error: "busy" };
   if (!r.ok) return { status: 502, error: "api" };
   const text = (await r.json())?.choices?.[0]?.message?.content;
   const json = typeof text === "string" && text.match(/\{[\s\S]*\}/);
   let out;
-  try { out = Verdict.parse(JSON.parse(json[0])); } catch { return { status: 502, error: "no_verdict" }; }
+  try { out = Verdict.parse(JSON.parse(json[0])); } catch { console.error("judge", model, "unreadable", String(text).slice(0, 200)); return { status: 502, error: "no_verdict" }; }
   return { status: 200, out };
 }
 
