@@ -128,7 +128,6 @@ details li,.qs li{margin-bottom:6px}
 .timer.low{color:var(--err)}
 .drawres{display:flex;gap:14px;align-items:center;margin-top:12px}
 .drawres img{width:120px;height:120px;border-radius:12px;border:1.5px solid var(--line);background:#fff;flex:none}
-.pct{font-size:44px;font-weight:900;color:var(--accent,#5B4CD6);line-height:1}
 .pad2{display:block;width:100%;max-width:320px;aspect-ratio:1;margin:0 auto;background:#fff;border:2px solid var(--line);border-radius:18px;touch-action:none}
 .segs{display:flex;gap:6px}
 .segs i{flex:1;height:14px;border-radius:999px;background:var(--card);border:1.5px solid var(--line)}
@@ -636,7 +635,7 @@ function doTask(t,title,cb,bank){
   if(t==='quiz')return goTo('quiz',title,'90秒內答5條選擇題',()=>quizTask(bank,title,cb));
   if(t==='math')return goTo('math',title,'45秒內答5條心算',()=>mathTask(title,cb));
   if(t==='mem')return goTo('mem',title,'記住5個圖案嘅次序',()=>memTask(title,cb));
-  if(t==='draw'){const di=Math.floor(R()*DRAW.length);return goTo('art',title,`45秒內喺手機畫「${DRAW[di]}」`,()=>drawTask(di,title,cb),'喺自己手機畫，AI 會評你畫得有幾似')}
+  if(t==='draw'){const di=Math.floor(R()*DRAW.length);return goTo('art',title,`45秒內喺手機畫「${DRAW[di]}」`,()=>drawTask(di,title,cb),'喺自己手機畫，AI 會睇吓認唔認得出你畫乜')}
   if(t==='perform')return station('art','邀請一位導師同你夾 band：一齊唱或者彈奏一首歌（最少四句）','搵創作站站長或者任何一位導師一齊表演',title,cb);
   if(t==='run')return station('field','跑一個操場圈，再做10下掌上壓（可以跪住做）','站長睇住你做',title,cb);
 }
@@ -654,7 +653,7 @@ function drawTask(di,title,cb){
    <p class="center small muted" style="margin:6px 0 10px;font-weight:700">⏱ <span id="tm" aria-live="polite">45</span></p>
    <canvas id="cv" width="320" height="320" class="pad2" aria-label="畫板"></canvas>
    <p class="fb" id="fb" aria-live="polite"></p>
-   <button class="btn ok" id="send" disabled>畫完，交畀 AI 評分</button><button class="btn ghost" id="clr">清除重畫</button>`);
+   <button class="btn ok" id="send" disabled>畫完，交畀 AI 睇</button><button class="btn ghost" id="clr">清除重畫</button>`);
   const cv=$('cv'),g=cv.getContext('2d');let down=false,ink=0,sent=false;
   const blank=()=>{g.fillStyle='#fff';g.fillRect(0,0,320,320);ink=0;$('send').disabled=true};
   blank();g.lineWidth=5;g.lineCap=g.lineJoin='round';g.strokeStyle='#1F2350';
@@ -667,16 +666,17 @@ function drawTask(di,title,cb){
   const send=async()=>{
     if(sent)return;sent=true;clearTimers();$('send').disabled=$('clr').disabled=true;
     if(!ink)return selfDone('art','你冇畫到嘢',0,cb);
-    $('fb').textContent='AI 評緊分…';
+    $('fb').textContent='AI 睇緊你幅畫…';
     const ac=new AbortController(),to=setTimeout(()=>ac.abort(),25000);
     try{
       const r=await fetch('/api/judge',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:di,image:cv.toDataURL('image/png')}),signal:ac.signal});
       if(!r.ok)throw 0;
       const v=await r.json();if(typeof v.score!=='number')throw 0;
       if($('cv')!==cv)return; // the player left this screen while waiting
-      // Keep the best drawing for the result card, then show the drawing beside a big score to compare with friends
-      if(!S.art||v.score>S.art.score)S.art={n:DRAW[di],score:v.score};
-      selfDone('art',`AI 話你畫嘅「${DRAW[di]}」有 ${v.score}% 似</b><div class="drawres"><img src="${cv.toDataURL('image/png')}" alt="你幅畫"><div><span class="pct">${v.score}%</span>${v.comment?`<br>「${esc(v.comment)}」`:''}<br><span class="small muted">同隔籬比吓，邊個高分啲？</span></div></div><b>`,v.score/100,cb);
+      // Only whether the AI recognises the topic matters; the score itself is never shown
+      const ok=v.score>=40;
+      if(ok)S.art={n:DRAW[di]};
+      selfDone('art',`${ok?`✅ AI 認得出你畫嘅係「${DRAW[di]}」`:`🤔 AI 認唔出你畫嘅係「${DRAW[di]}」`}</b><div class="drawres"><img src="${cv.toDataURL('image/png')}" alt="你幅畫"><div>${v.comment?`「${esc(v.comment)}」`:''}</div></div><b>`,ok?1:.4,cb);
     }catch{if($('cv')===cv)leaderScores('AI 暫時評唔到分。')}
     finally{clearTimeout(to)}
   };
@@ -1148,7 +1148,7 @@ function cardImage(G,earned){
   const subs=S.subs.map(s=>`${s.n} ${GL[S.grades[s.k]]}`);
   const facts=[['選修科成績',subs.slice(0,2).join('　')],[subs[2]?'　':'30歲職業',subs[2]||`${S.path.e} ${S.path.job}`],
     ['身邊嘅人',PPL.map(([k,n])=>`${n.split(' ')[1]}${near(S.ppl[k]).split(' ')[1]}`).join('　')],[subs[2]?'30歲職業':'人生大事',subs[2]?`${S.path.e} ${S.path.job}`:(S.flags.family?'已結婚':S.flags.abroad?'移居海外':'留喺香港')],
-    ['搵到金句卡',`${(S.found||[]).length} 張`],S.art?['畫畫 AI 評分',`「${S.art.n}」${S.art.score}% 似`]:['中五退修',S.dropped||'冇']];
+    ['搵到金句卡',`${(S.found||[]).length} 張`],S.art?['畫畫',`AI 認得出「${S.art.n}」`]:['中五退修',S.dropped||'冇']];
   const cw=(R-L)/2;
   facts.forEach(([k,v],i)=>{const fx=L+(i%2)*cw,fy=650+Math.floor(i/2)*110;T(k,fx,fy,24,MUTE,500);T(v,fx,fy+46,34,NAVY,700,'left',cw-30)});
   x.fillStyle='#D9DCEF';x.fillRect(L,960,R-L,2);
@@ -1207,7 +1207,7 @@ function end(){
    <h3 class="serif">30歲，你身邊嘅人</h3><ul class="rows">${pplRows()}</ul>
    <h3 class="serif">你嘅人生紀錄</h3><ul class="rows log small">${logRows(S.log)}</ul>
    ${S.dropped?`<p class="small muted">中五退修咗：${S.dropped}</p>`:''}
-   ${S.art?`<p class="small muted">畫畫 AI 評分最高：「${S.art.n}」${S.art.score}% 似</p>`:''}
+   ${S.art?`<p class="small muted">畫畫：AI 認得出你畫嘅「${esc(S.art.n)}」</p>`:''}
    ${HUNT.filter(h=>(S.found||[]).includes(h.c)).map(h=>`<div class="verse"><blockquote>${h.v}</blockquote><cite>你搵到嘅金句：${h.r}（和合本）</cite></div>`).join('')}
    ${S.notes.length?`<h3 class="serif">你途中寫低嘅諗法</h3>${S.notes.map(n=>`<div class="outcome small"><b>${n.l}</b>　${esc(n.t)}</div>`).join('')}`:''}
    <div class="verse"><blockquote>${V.end.t}</blockquote><cite>${V.end.c}</cite></div>
