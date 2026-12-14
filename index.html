@@ -384,7 +384,7 @@ function leader(){
    <p class="small" style="margin:10px 0 4px"><b>兩類任務</b></p>
    <ul class="small">
     <li><b>手機任務</b>（唔使搵導師）：選擇題 90 秒答 5 題（中三學過嘅嘢）、心算 45 秒答 5 題、記憶記 5 個圖案次序。App 自動計分，做完即過。</li>
-    <li><b>實體任務</b>（要導師批准）：創作科喺手機畫畫，AI 一路畫一路估（畫板載入唔到先搵導師）；音樂科會邀請導師一齊夾 band 表演；操場站跑圈、掌上壓；團隊站二人三足、欣賞團友、幫人。</li>
+    <li><b>實體任務</b>（要導師批准）：創作科喺手機畫畫，AI 一路畫一路估（畫板載入唔到先搵導師）；音樂科會邀請導師一齊夾 band 表演；操場站跑圈、掌上壓；團隊站二人三足、欣賞團友、幫人。另外有 4 個任務要搵另一個團友一齊做（鏡子模仿、你畫我估、背靠背企起身、盲人帶路），兩個人做完一齊搵站長。</li>
    </ul>
    <p class="small" style="margin:10px 0 4px"><b>實體任務點批准</b></p>
    <ol class="small">
@@ -418,9 +418,9 @@ function leader(){
   <details><summary>組長流程（2小時）</summary>
    <p class="small" style="margin:10px 0 4px"><b>站點（每站一位導師）</b></p>
    <ol class="small">
-    <li>${ST.art}：同音樂科團友夾 band；畫板載入唔到時幫手評畫畫</li>
-    <li>${ST.field}：操場，跑圈、掌上壓、平板支撐</li>
-    <li>${ST.team}：二人三足（預備毛巾或繩）、欣賞團友、幫人</li>
+    <li>${ST.art}：同音樂科團友夾 band；兩人「你畫我估」（預備紙筆）；畫板載入唔到時幫手評畫畫</li>
+    <li>${ST.field}：操場，跑圈、掌上壓、平板支撐；兩人背靠背企起身</li>
+    <li>${ST.team}：二人三足（預備毛巾或繩）、欣賞團友、幫人；兩人鏡子模仿、盲人帶路（預備起點同終點）</li>
    </ol>
    <p class="small" style="margin:10px 0 4px"><b>時間表</b></p>
    <ol class="small">
@@ -1026,13 +1026,18 @@ Object.keys(SCENES).forEach(k=>Object.defineProperty(ART,k,{enumerable:true,get(
 function choiceScreen(ico,text,ch,q='你會點做？'){
   show(`${hud()}<div class="scene">${ico}</div><p class="serif" style="font-size:21px;line-height:1.7">${text}</p><p class="ask">👉 ${q}</p>${ch.map((c,i)=>`<button class="choice" data-i="${i}">${c.l}</button>`).join('')}`);
   app.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
-    const c=ch[+b.dataset.i];outcome(c.f(),'',`你揀咗：${c.l}`,ico);
+    const c=ch[+b.dataset.i];
+    // A choice with `pair` is a task done with another member; its effects only count once a leader unlocks it
+    if(c.pair)return station(c.pair.st,c.pair.d,'搵一個團友一齊做，做完兩個人一齊搵站長',`${S.label}・團友任務`,(p,res,skipped)=>{
+      if(skipped){apply({b:-3});return outcome(`你哋冇完成到任務。${res}`,'',`你揀咗：${c.l}`,ico)}
+      outcome(`${c.f()}<br>${res}`,'',`你揀咗：${c.l}`,ico)});
+    outcome(c.f(),'',`你揀咗：${c.l}`,ico);
   });
 }
 // Scenes below change with the profile chosen at the start (NOW)
 const ev4=()=>{const ch=[
  {l:is('poor')?'📚 報補習社（屋企要慳返嚟俾學費）':'📚 報補習社',f:()=>{S.tuition=1;addAll(5);apply({r:is('poor')?-12:-5,p:-5,fam:is('poor')?-5:0});return is('poor')?'成績穩咗啲，但你見到屋企人為學費慳衣縮食，心入面唔好受。':'成績穩咗啲，但星期六日都要上堂。'}},
- {l:is('church')?'🙏 繼續返團契':'🙏 跟朋友第一次返團契',f:()=>{apply({men:10,fr:5,fel:true,b:10,p:10});return is('church')?'你每個禮拜都有一班人一齊祈禱、一齊食飯。':'你第一次返團契，有人記得你個名，仲約你下個禮拜再嚟。'}},
+ {l:is('church')?'🙏 繼續返團契':'🙏 跟朋友第一次返團契',pair:{st:'team',d:'團契破冰：同一個團友玩「鏡子模仿」30 秒，一個做動作，另一個好似鏡咁跟住做'},f:()=>{apply({men:10,fr:5,fel:true,b:10,p:10});return is('church')?'你每個禮拜都有一班人一齊祈禱、一齊食飯。':'你第一次返團契，有人記得你個名，仲約你下個禮拜再嚟。'}},
  {l:'🥵 兩樣都做',f:()=>{S.tuition=1;addAll(5);apply({men:5,fel:true,h:-15});return '你好充實，但好多晚瞓唔夠。'}}];
  if(is('hobby'))ch.push({l:'🎨 留返時間做自己鍾意嘅興趣',f:()=>{S.flags.hobby=true;apply({p:10,h:3});return '你每個禮拜都留一晚畫畫、玩音樂或者做運動。成績冇咁快升，但你好清楚自己鍾意乜。'}});
  if(is('phone'))ch.push({l:'📵 刪咗幾個 game，逼自己早啲瞓',f:()=>{addAll(4);apply({h:8,p:-3});return '頭兩個禮拜好難頂，之後你發覺自己精神咗，功課都做得快啲。'}});
@@ -1041,7 +1046,7 @@ const ev4=()=>{const ch=[
 function ev5(){
   const low=S.subs.reduce((a,s)=>s.score<a.score?s:a);
   const ch=[
-   {l:is('friends')?'🙋 搵班好朋友一齊溫':'🙋 搵老師同學幫手',f:()=>{low.score+=is('friends')?12:10;apply({fr:8,b:5});return is('friends')?`你班好朋友輪流同你溫${low.n}，仲整咗份筆記畀你。`:`有同學放學陪你溫${low.n}，你慢慢跟得上。`}},
+   {l:is('friends')?'🙋 搵班好朋友一齊溫':'🙋 搵老師同學幫手',pair:{st:'art',d:'同一個團友玩「你畫我估」：一個喺紙上畫，另一個估，估中 3 樣'},f:()=>{low.score+=is('friends')?12:10;apply({fr:8,b:5});return is('friends')?`你班好朋友輪流同你溫${low.n}，仲整咗份筆記畀你。`:`有同學放學陪你溫${low.n}，你慢慢跟得上。`}},
    {l:'😤 自己頂硬上',f:()=>{low.score+=4;apply({h:-5});return '你逐課慢慢追，好辛苦，但冇放棄。'}},
    {l:'🙏 祈禱交畀天父，再約導師食飯傾',f:()=>{low.score+=6;apply({men:12,fel:true,p:6,b:2});return `導師請你食飯，聽你講晒${low.n}嘅煩惱，仲同你一齊祈禱。你冇咁驚。`}}];
   if(S.subs.length===3)ch.push({l:`✂️ 退修${low.n}`,f:()=>{S.subs=S.subs.filter(s=>s!==low);addAll(8);S.dropped=low.n;return `你退咗${low.n}，其他科多咗時間溫，成績好返。`}});
@@ -1071,7 +1076,7 @@ const evLove6=()=>S.flags.dating?choiceScreen(ART.love,'DSE 前，你同另一�
  {l:'💔 分手',f:()=>{addAll(2);apply({dating:false,p:-10,b:-5});return '你喊咗幾晚，但朋友同導師一直陪住你。'}}],'你哋會點做？'):next();
 // School team
 const evTeam=()=>choiceScreen(ART.sport,is('team')?'你玩開嘅校隊入咗學界決賽，教練要加操，每星期放學練四日。':'校隊教練見你打波有天份，叫你加入，每星期放學練三日。',[
- {l:'🏀 加入，落力練',f:()=>{addAll(-4);apply({fr:10,h:10,b:5});return '你識咗一班好隊友，學界賽仲攞咗獎。不過功課要夜晚先做。'}},
+ {l:'🏀 加入，落力練',pair:{st:'field',d:'同一個團友背靠背坐喺地下，手扣手，唔用手撐地一齊企起身'},f:()=>{addAll(-4);apply({fr:10,h:10,b:5});return '你識咗一班好隊友，學界賽仲攞咗獎。不過功課要夜晚先做。'}},
  {l:'⛹️ 間中同朋友打吓波就算',f:()=>{apply({h:5,b:3});return '你每個禮拜打一次波，流完汗溫書反而精神啲。'}},
  {l:'📚 推咗，專心溫書',f:()=>{addAll(3);apply({h:-3});return '你多咗時間溫書，但成日坐喺度，個人攰咗。'}},
  {l:'🙏 祈禱求智慧，再同導師傾點平衡',f:()=>{apply({men:6,fel:true,h:5,p:5,b:2});return '導師同你一齊排時間表：一星期練兩日，其餘時間溫書同返團契。'}}],'教練等你答覆，你會點做？');
@@ -1163,7 +1168,7 @@ function evBud4(){
 }
 function evBud5(){
   if(S.bud)choiceScreen(ART.stuck,'阿晴屋企出咗事，成績跌得好緊要。佢問你放學可唔可以陪佢溫書。',[
-   {l:'📚 陪佢溫書',f:()=>{S.bud=2;addAll(2);apply({fr:8,b:5,h:-3});return '你哋晚晚喺自修室溫到關門，教佢嘅時候你自己都溫熟咗。'}},
+   {l:'📚 陪佢溫書',pair:{st:'team',d:'「盲人帶路」：一個團友閉埋眼，你只可以用講嘅，帶佢由起點安全行到終點'},f:()=>{S.bud=2;addAll(2);apply({fr:8,b:5,h:-3});return '你哋晚晚喺自修室溫到關門，教佢嘅時候你自己都溫熟咗。'}},
    {l:'🙏 陪佢祈禱，再介紹導師畀佢',f:()=>{S.bud=2;apply({fr:6,men:5,p:4});return '導師約咗你哋食飯，阿晴講咗好多屋企嘅事，講完輕鬆咗。'}},
    {l:'⏰ 自己都溫唔切，叫佢搵第個',f:()=>{apply({p:-2});return '阿晴話「唔緊要」，之後少咗搵你。'}}],'你會點答阿晴？');
   else choiceScreen(ART.stuck,'放學你經過圖書館，見到阿晴一個人坐喺角落喊。',[
