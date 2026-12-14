@@ -162,6 +162,7 @@ details li,.qs li{margin-bottom:6px}
 .dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}
 .dots i.ok{background:var(--c-field)}
 .dots i.bad{background:var(--err)}
+.mk.y{color:var(--c-field)}.mk.n{color:var(--err)}
 .fb{text-align:center;font-weight:700;min-height:1.7em;margin:8px 0 0}
 .quit{background:none;border:0;padding:4px 0 4px 12px;font-size:13px;color:var(--muted);text-decoration:underline}
 .link{display:block;width:100%;background:none;border:0;padding:14px 0 0;font-size:14px;color:var(--muted);text-decoration:underline}
@@ -796,21 +797,24 @@ function mathTask(title,cb){
     if(op==='×'){a=3+Math.floor(R()*9);b=3+Math.floor(R()*9)}else{a=12+Math.floor(R()*80);b=5+Math.floor(R()*40);if(op==='−'&&b>a)[a,b]=[b,a]}
     return {t:`${a} ${op} ${b}`,ans:op==='+'?a+b:op==='−'?a-b:a*b};
   });
-  let i=0,right=0,t=45,over=false;
-  show(`${hud()}<div class="timer" id="tm" aria-live="polite">${t}</div>
+  let i=0,right=0,t=45,over=false,busy=false;
+  show(`${hud()}<p class="center small muted" style="margin:0;font-weight:700" id="qn">1/5</p><div class="timer" id="tm" aria-live="polite">⏱ ${t}</div>
    <div class="q" id="q">${qs[0].t}</div>
    <input id="ans" inputmode="numeric" autocomplete="off" aria-label="答案">
    <button class="btn" id="sub">答</button>
    <div class="dots" aria-hidden="true">${'<i></i>'.repeat(5)}</div><p class="fb" id="fb" aria-live="polite"></p>`);
   const fin=()=>{if(over)return;over=true;clearTimers();selfDone('math',`答啱 ${right}/5 題`,right/5,cb)};
-  const sub=()=>{const v=$('ans').value.trim();if(v==='')return;
+  // The answer stays on the question line for a moment, marked right or wrong, before the next question
+  const sub=()=>{if(busy||over)return;const v=$('ans').value.trim();if(v==='')return;busy=true;
     const ok=+v===qs[i].ans;if(ok)right++;
     app.querySelectorAll('.dots i')[i].className=ok?'ok':'bad';
-    $('fb').textContent=ok?'✓ 啱':`✗ ${qs[i].t} = ${qs[i].ans}`;$('fb').style.color=ok?'var(--c-field)':'var(--err)';
-    if(++i>=5)return fin();
-    $('q').textContent=qs[i].t;$('ans').value='';$('ans').focus()};
+    $('q').innerHTML=`${qs[i].t} = ${esc(v)} <span class="mk ${ok?'y':'n'}">${ok?'✓':'✗'}</span>`;
+    $('fb').textContent=ok?'答啱！':`答錯，答案係 ${qs[i].ans}`;$('fb').style.color=ok?'var(--c-field)':'var(--err)';
+    $('ans').disabled=$('sub').disabled=true;
+    timers.push(setTimeout(()=>{if(over)return;if(++i>=5)return fin();busy=false;
+      $('q').textContent=qs[i].t;$('qn').textContent=`${i+1}/5`;$('fb').textContent='';$('ans').value='';$('ans').disabled=$('sub').disabled=false;$('ans').focus()},ok?700:1400))};
   $('sub').onclick=sub;$('ans').onkeydown=e=>{if(e.key==='Enter')sub()};$('ans').focus();
-  countdown(t,s=>{$('tm').textContent=s;$('tm').classList.toggle('low',s<=10)},()=>{buzz();fin()});
+  countdown(t,s=>{$('tm').textContent='⏱ '+s;$('tm').classList.toggle('low',s<=10)},()=>{buzz();fin()});
 }
 // Multiple-choice questions kept at Form 3 level even when the story is in Form 4 to 6: [question, correct answer, three wrong answers]
 const QB={
