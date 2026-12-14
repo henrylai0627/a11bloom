@@ -936,7 +936,7 @@ function sceneCanvas(k){
 const pxCache={},ART={};
 Object.keys(SCENES).forEach(k=>Object.defineProperty(ART,k,{enumerable:true,get(){
   const id=k+look().id;
-  return pxCache[id]||(pxCache[id]=`<img src="${sceneCanvas(k).toDataURL()}" alt="${SCENES[k][0]}" width="${PXW}" height="${PXH}" style="width:100%;height:auto;image-rendering:pixelated;border-radius:14px;display:block">`);
+  return pxCache[id]||(pxCache[id]=`<img src="${sceneCanvas(k).toDataURL()}" alt="${SCENES[k][0]}" width="${PXW}" height="${PXH}" style="width:min(100%,256px);height:auto;image-rendering:pixelated;border-radius:12px;display:block;margin:0 auto">`);
 }}));
 
 function choiceScreen(ico,text,ch){
