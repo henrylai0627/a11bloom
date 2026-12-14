@@ -656,7 +656,6 @@ function groupEvent(kind,label){
   $('b').onclick=()=>{apply(kind==='hunt'?{}:{b:-5});
     outcome(kind==='hunt'?'你留喺課室繼續溫書。':'你冇參加，之後聽到大家講得好開心。')};
 }
-// Same order as TOPICS in api/judge.js: only the index is sent for scoring
 // Drawing words, each a [Chinese name, Quick Draw class] pair the on-device model knows
 const DRAW=[['雨遮','umbrella'],['屋','house'],['太陽','sun'],['雪糕筒','ice_cream'],['魚','fish'],['單車','bicycle'],['樹','tree'],['手錶','wristwatch'],['蘋果','apple'],['香蕉','banana'],['眼鏡','eyeglasses'],['鎖匙','key'],['書','book'],['手機','cell_phone'],['結他','guitar'],['降落傘','parachute'],['枱','table'],['帆船','sailboat'],['巴士','bus'],['飛機','airplane'],['剪刀','scissors'],['教堂','church'],['燈膽','light_bulb'],['T恤','t-shirt'],['漢堡包','hamburger'],['蛋糕','cake'],['彩虹','rainbow'],['雪人','snowman'],['花','flower'],['蝴蝶','butterfly'],['貓','cat'],['杯','mug'],['星星','star'],['雲','cloud']];
 // Chinese names for the model's guesses; a guess outside this list shows as "…"
