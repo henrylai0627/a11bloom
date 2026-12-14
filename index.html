@@ -146,9 +146,11 @@ details li,.qs li{margin-bottom:6px}
 .segs i{flex:1;height:14px;border-radius:999px;background:var(--card);border:1.5px solid var(--line)}
 .segs i.ok{background:var(--c-field);border-color:var(--c-field)}
 .segs i.bad{background:var(--err);border-color:var(--err)}
+.ask{font-weight:700;font-size:18px;margin:4px 0 12px;color:var(--primary)}
 .opt{padding:18px 16px;font-weight:500;box-shadow:0 3px 0 var(--line)}
 .opt[aria-pressed=true]{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 12%,var(--card));box-shadow:0 3px 0 var(--primary)}
 .opt.right{border-color:var(--c-field);background:color-mix(in srgb,var(--c-field) 16%,var(--card));box-shadow:0 3px 0 var(--c-field)}
+.opt.right::after{content:'✓';float:right;font-weight:800;color:var(--c-field)}.opt.wrong::after{content:'✗';float:right;font-weight:800;color:var(--err)}
 .opt.wrong{border-color:var(--err);background:color-mix(in srgb,var(--err) 12%,var(--card));box-shadow:0 3px 0 var(--err)}
 .btn.ok{background:var(--c-field);box-shadow:0 4px 0 color-mix(in srgb,var(--c-field) 70%,#000)}
 .dots{display:flex;justify-content:center;gap:8px;margin:12px 0 0}
@@ -188,8 +190,8 @@ const HUNT=[
 // The school's own elective list, then Applied Learning (ApL) course examples
 const SUB=[
  {k:'clit',e:'📜',n:'中國文學',t:'quiz',q:'chi'},{k:'econ',e:'📈',n:'經濟',t:'quiz',q:'biz'},{k:'hist',e:'🏛️',n:'歷史',t:'quiz',q:'hist'},
- {k:'phy',e:'⚛️',n:'物理',t:'quiz',q:'sci'},{k:'thm',e:'🧳',n:'旅遊與款待',t:'quiz',q:'life'},{k:'va',e:'🎨',n:'視覺藝術',t:'draw'},
- {k:'bafs',e:'💼',n:'企會財',t:'quiz',q:'biz'},{k:'bio',e:'🧬',n:'生物',t:'quiz',q:'sci'},{k:'chem',e:'🧪',n:'化學',t:'quiz',q:'sci'},
+ {k:'phy',e:'⚛️',n:'物理',t:'quiz',q:'phy'},{k:'thm',e:'🧳',n:'旅遊與款待',t:'quiz',q:'life'},{k:'va',e:'🎨',n:'視覺藝術',t:'draw'},
+ {k:'bafs',e:'💼',n:'企會財',t:'quiz',q:'biz'},{k:'bio',e:'🧬',n:'生物',t:'quiz',q:'bio'},{k:'chem',e:'🧪',n:'化學',t:'quiz',q:'chem'},
  {k:'chist',e:'🏯',n:'中國歷史',t:'quiz',q:'chist'},{k:'geog',e:'🌏',n:'地理',t:'quiz',q:'geog'},{k:'ict',e:'💻',n:'資訊及通訊科技',t:'quiz',q:'ict'},
  {k:'m1',e:'📐',n:'數學延伸 M2',t:'math'},{k:'lang',e:'🗣️',n:'日語',t:'mem'},
  {k:'pe',e:'🏃',n:'應用學習・運動及體適能',t:'run'}
@@ -802,7 +804,9 @@ function mathTask(title,cb){
 }
 // Multiple-choice questions kept at Form 3 level even when the story is in Form 4 to 6: [question, correct answer, three wrong answers]
 const QB={
- sci:[['植物進行光合作用，要吸收邊種氣體？','二氧化碳','氧氣','氮氣','氫氣'],['水嘅化學式係？','H₂O','CO₂','O₂','NaCl'],['人體邊個器官負責將血液泵到全身？','心臟','肺','肝','腎'],['聲音喺邊度傳播唔到？','真空','水','空氣','鋼鐵'],['用 pH 試紙測試，酸性物質會顯示咩顏色？','紅色','藍色','紫色','綠色'],['電流嘅單位係？','安培','伏特','瓦特','牛頓'],['空氣入面最多嘅氣體係？','氮氣','氧氣','二氧化碳','氫氣'],['細胞入面控制細胞活動嘅係？','細胞核','細胞壁','細胞膜','液泡'],['力嘅單位係？','牛頓','焦耳','瓦特','帕斯卡'],['人體最大嘅器官係？', '皮膚', '肝', '肺', '心'],['以下邊樣係電嘅導體？', '銅', '膠', '木', '玻璃'],['冰變成水叫做？', '熔化', '凝固', '蒸發', '凝結'],['食物嘅養分主要喺邊度被吸收？', '小腸', '大腸', '胃', '食道'],['酸同鹼混合，會發生咩反應？', '中和作用', '光合作用', '呼吸作用', '燃燒'],['地球繞太陽轉一圈大約要幾耐？', '一年', '一日', '一個月', '一星期'],['紅血球嘅主要功能係？', '運送氧氣', '抵抗病菌', '幫助血液凝固', '消化食物'],['光喺空氣中大約每秒行幾遠？', '30萬公里', '300公里', '3萬公里', '3000公里']],
+ phy:[['聲音喺邊度傳播唔到？','真空','水','空氣','鋼'],['電流嘅單位係？','安培','伏特','瓦特','歐姆'],['力嘅單位係？','牛頓','焦耳','瓦特','安培'],['以下邊樣係電嘅導體？','銅','膠','木','玻璃'],['冰變成水叫做？','熔化','凝固','蒸發','凝結'],['地球繞太陽轉一圈大約要幾耐？','一年','一日','一個月','一星期'],['光喺空氣中大約每秒行幾遠？','30萬公里','300公里','3萬公里','3000公里'],['電路入面用嚟控制電流通唔通嘅係？','開關','電池','燈泡','電線'],['兩塊磁石嘅同極靠近，會點？','互相排斥','互相吸引','冇反應','發熱'],['筷子放入水入面睇落好似屈咗，係因為光嘅？','折射','反射','散射','吸收'],['金屬匙羹放入熱湯，手柄都熱，係靠咩方法傳熱？','傳導','對流','輻射','蒸發'],['能量嘅單位係？','焦耳','瓦特','牛頓','安培'],['質量嘅單位係？','公斤','牛頓','米','秒']],
+ chem:[['水嘅化學式係？','H₂O','CO₂','O₂','NaCl'],['用 pH 試紙測試，酸性物質會顯示咩顏色？','紅色','綠色','藍色','紫色'],['空氣入面最多嘅氣體係？','氮氣','氧氣','二氧化碳','氫氣'],['酸同鹼混合，會發生咩反應？','中和作用','光合作用','呼吸作用','燃燒'],['以下邊樣係元素？','氧','空氣','海水','汽水'],['鐵生鏽需要水同？','氧氣','氮氣','二氧化碳','氫氣'],['燃燒需要燃料、熱同？','氧氣','水','氮氣','二氧化碳'],['以下邊樣係化學變化？','燒紙','冰溶化','切開蘋果','水蒸發'],['要由鹽水攞返啲鹽出嚟，最簡單係用？','蒸發','過濾','磁石','攪拌'],['二氧化碳通入石灰水，石灰水會變成？','混濁','藍色','紅色','冇變化'],['化學符號「O」代表？','氧','金','鋅','氫']],
+ bio:[['植物進行光合作用，要吸收邊種氣體？','二氧化碳','氧氣','氮氣','氫氣'],['人體邊個器官負責將血液泵到全身？','心臟','肺','肝','胃'],['細胞入面控制細胞活動嘅係？','細胞核','細胞膜','細胞質','細胞壁'],['人體最大嘅器官係？','皮膚','肝','肺','心'],['食物嘅養分主要喺邊度被吸收？','小腸','大腸','胃','食道'],['紅血球嘅主要功能係？','運送氧氣','抵抗病菌','幫助血液凝固','消化食物'],['人體邊個器官負責交換氧氣同二氧化碳？','肺','肝','胃','腎'],['白血球嘅主要功能係？','抵抗病菌','運送氧氣','幫助血液凝固','消化食物'],['植物主要用邊部分吸收水分？','根','葉','花','果實'],['以下邊種係哺乳類動物？','鯨魚','鯊魚','企鵝','鱷魚'],['以下邊種營養素主要為身體提供能量？','碳水化合物','維他命','礦物質','纖維']],
  geog:[['香港位於邊個大洲？','亞洲','歐洲','非洲','大洋洲'],['世界上面積最大嘅海洋係？','太平洋','大西洋','印度洋','北冰洋'],['地圖上等高線愈密，代表地勢？','愈陡峭','愈平坦','愈低','有河流'],['熱帶雨林主要分佈喺邊度附近？','赤道','北極圈','南極','沙漠中心'],['板塊移動最直接引起邊種災害？','地震','颱風','旱災','沙塵暴'],['香港夏季主要吹邊個方向嘅季候風？','西南風','東北風','西北風','正北風'],['以下邊個係可再生能源？','太陽能','煤','石油','天然氣'],['中國最長嘅河流係？','長江','黃河','珠江','黑龍江'],['火山同地震多數出現喺？', '板塊邊界', '板塊中央', '沙漠中心', '平原'],['香港大部分食水來自？', '東江', '長江', '黃河', '海水化淡'],['溫室氣體增加，最主要會引致？', '全球暖化', '臭氧層變厚', '地震增加', '海水變淡'],['以下邊個係香港嘅新市鎮？', '沙田', '中環', '旺角', '灣仔'],['地圖比例尺係 1:50000，地圖上 1 厘米代表實際距離幾多？', '500 米', '50 米', '5 公里', '50 公里'],['河流由上游流到下游，河道通常會變得？', '愈嚟愈闊', '愈嚟愈窄', '愈嚟愈斜', '愈嚟愈急'],['影響香港嘅颱風，最多喺邊段時間出現？', '夏季同秋季', '冬季', '春季', '全年平均']],
  hist:[['第一次世界大戰喺邊一年爆發？','1914','1939','1918','1945'],['第二次世界大戰喺邊一年結束？','1945','1918','1939','1950'],['工業革命最先喺邊個國家出現？','英國','法國','美國','德國'],['文藝復興發源於邊個國家？','意大利','英國','希臘','西班牙'],['香港喺邊一年回歸中國？','1997','1984','1949','2000'],['香港「三年零八個月」日佔時期，發生喺邊場戰爭期間？','第二次世界大戰','第一次世界大戰','鴉片戰爭','韓戰'],['1941年日本偷襲邊度，令美國加入第二次世界大戰？','珍珠港','香港','新加坡','悉尼'],['法國大革命喺邊一年爆發？','1789','1776','1815','1848'],['古埃及人起金字塔，主要用嚟做咩？', '法老嘅陵墓', '糧倉', '市場', '軍營'],['古希臘邊個城邦以民主政治聞名？', '雅典', '斯巴達', '羅馬', '迦太基'],['哥倫布喺 1492 年航海到達邊度？', '美洲', '印度', '澳洲', '南極'],['改良蒸汽機、推動工業革命嘅係？', '瓦特', '牛頓', '愛迪生', '達爾文'],['聯合國喺邊場戰爭之後成立？', '第二次世界大戰', '第一次世界大戰', '越戰', '韓戰'],['冷戰主要係邊兩個國家對峙？', '美國同蘇聯', '英國同法國', '中國同日本', '德國同意大利'],['香港島喺邊場戰爭之後割讓畀英國？', '第一次鴉片戰爭', '甲午戰爭', '八國聯軍', '第二次世界大戰']],
  chist:[['統一六國、自稱「始皇帝」嘅係？','秦始皇','漢武帝','唐太宗','劉邦'],['中國歷史上唯一嘅女皇帝係？','武則天','慈禧太后','呂后','楊貴妃'],['辛亥革命喺邊一年爆發？','1911','1919','1949','1898'],['鴉片戰爭後，清政府簽邊條條約割讓香港島？','南京條約','北京條約','馬關條約','辛丑條約'],['中華人民共和國喺邊一年成立？','1949','1911','1937','1978'],['「絲綢之路」最初喺邊個朝代開通？','漢朝','唐朝','宋朝','明朝'],['明朝七次下西洋嘅航海家係？','鄭和','張騫','玄奘','鄭成功'],['科舉制度喺邊個朝代開始？','隋朝','秦朝','漢朝','清朝'],['「焚書坑儒」係邊個皇帝做嘅？', '秦始皇', '漢武帝', '唐太宗', '宋太祖'],['漢武帝「罷黜百家，獨尊」邊一家？', '儒家', '道家', '法家', '墨家'],['「貞觀之治」係邊個皇帝嘅時代？', '唐太宗', '唐玄宗', '漢高祖', '明太祖'],['由蒙古人建立嘅朝代係？', '元朝', '清朝', '宋朝', '明朝'],['五四運動喺邊一年發生？', '1919年', '1911年', '1937年', '1949年'],['標誌抗日戰爭全面爆發嘅事件係？', '七七事變（盧溝橋事變）', '九一八事變', '西安事變', '甲午戰爭'],['中國古代「四大發明」唔包括以下邊樣？', '地動儀', '造紙術', '火藥', '指南針']],
@@ -833,7 +837,6 @@ function quizTask(bank,title,cb){
     const ok=qs[i].opts[pick]===qs[i].ans;if(ok)right++;
     app.querySelectorAll('#os .opt').forEach(x=>{const o=qs[i].opts[+x.dataset.j];if(o===qs[i].ans)x.classList.add('right');else if(+x.dataset.j===pick)x.classList.add('wrong')});
     app.querySelectorAll('.segs i')[i].className=ok?'ok':'bad';
-    $('fb').textContent=ok?'✓ 啱':`✗ 答案：${qs[i].ans}`;$('fb').style.color=ok?'var(--c-field)':'var(--err)';
     setTimeout(()=>{if(over)return;if(++i>=5)return fin();ask()},ok?600:1300);
   };
   ask();
@@ -1012,8 +1015,8 @@ Object.keys(SCENES).forEach(k=>Object.defineProperty(ART,k,{enumerable:true,get(
   return pxCache[id]||(pxCache[id]=`<img src="${sceneCanvas(k).toDataURL()}" alt="${SCENES[k][0]}" width="${PXW}" height="${PXH}" style="width:min(100%,256px);height:auto;image-rendering:pixelated;border-radius:12px;display:block;margin:0 auto">`);
 }}));
 
-function choiceScreen(ico,text,ch){
-  show(`${hud()}<div class="scene">${ico}</div><p class="serif" style="font-size:21px;line-height:1.7">${text}</p>${ch.map((c,i)=>`<button class="choice" data-i="${i}">${c.l}</button>`).join('')}`);
+function choiceScreen(ico,text,ch,q='你會點做？'){
+  show(`${hud()}<div class="scene">${ico}</div><p class="serif" style="font-size:21px;line-height:1.7">${text}</p><p class="ask">👉 ${q}</p>${ch.map((c,i)=>`<button class="choice" data-i="${i}">${c.l}</button>`).join('')}`);
   app.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
     const c=ch[+b.dataset.i];outcome(c.f(),'',`你揀咗：${c.l}`,ico);
   });
@@ -1026,7 +1029,7 @@ const ev4=()=>{const ch=[
  if(is('hobby'))ch.push({l:'🎨 留返時間做自己鍾意嘅興趣',f:()=>{S.flags.hobby=true;apply({p:10,h:3});return '你每個禮拜都留一晚畫畫、玩音樂或者做運動。成績冇咁快升，但你好清楚自己鍾意乜。'}});
  if(is('phone'))ch.push({l:'📵 刪咗幾個 game，逼自己早啲瞓',f:()=>{addAll(4);apply({h:8,p:-3});return '頭兩個禮拜好難頂，之後你發覺自己精神咗，功課都做得快啲。'}});
  if(is('lost'))ch.push({l:'🧭 用嚟諗吓自己想點，約導師傾',f:()=>{apply({men:10,p:8});return '導師冇畀答案你，但教你逐樣寫低自己鍾意同擅長嘅嘢。你第一次覺得前面有啲方向。'}});
- choiceScreen(ART.busy,`中四開學，功課、測驗、課外活動一齊嚟，星期六日你只得一個空檔。${is('lost')?'你仲未知自己想讀乜、做乜，好似日日都喺度趕。':''}${is('phone')?'你一拎起手機就碌到半夜，功課成日趕死線。':''}`,ch)};
+ choiceScreen(ART.busy,`中四開學，功課、測驗、課外活動一齊嚟，星期六日你只得一個空檔。${is('lost')?'你仲未知自己想讀乜、做乜，好似日日都喺度趕。':''}${is('phone')?'你一拎起手機就碌到半夜，功課成日趕死線。':''}`,ch,'呢個空檔，你會用嚟做咩？')};
 function ev5(){
   const low=S.subs.reduce((a,s)=>s.score<a.score?s:a);
   const ch=[
@@ -1034,40 +1037,41 @@ function ev5(){
    {l:'😤 自己頂硬上',f:()=>{low.score+=4;apply({h:-5});return '你逐課慢慢追，好辛苦，但冇放棄。'}},
    {l:'🙏 祈禱交畀天父，再約導師食飯傾',f:()=>{low.score+=6;apply({men:12,fel:true,p:6,b:2});return `導師請你食飯，聽你講晒${low.n}嘅煩惱，仲同你一齊祈禱。你冇咁驚。`}}];
   if(S.subs.length===3)ch.push({l:`✂️ 退修${low.n}`,f:()=>{S.subs=S.subs.filter(s=>s!==low);addAll(8);S.dropped=low.n;return `你退咗${low.n}，其他科多咗時間溫，成績好返。`}});
-  choiceScreen(ART.stuck,is('good')?`你一向成績幾好，但中五${low.n}第一次唔合格，你望住張卷呆咗。`:is('weak')?`你成績本身已經麻麻，中五${low.n}更加跟唔上，你開始諗係咪自己唔係讀書嘅材料。`:`中五，你發覺${low.n}愈嚟愈跟唔上，測驗卷愈嚟愈多紅筆。`,ch);
+  choiceScreen(ART.stuck,is('good')?`你一向成績幾好，但中五${low.n}第一次唔合格，你望住張卷呆咗。`:is('weak')?`你成績本身已經麻麻，中五${low.n}更加跟唔上，你開始諗係咪自己唔係讀書嘅材料。`:`中五，你發覺${low.n}愈嚟愈跟唔上，測驗卷愈嚟愈多紅筆。`,ch,`${low.n}跟唔上，你會點做？`);
 }
 const ev6=()=>choiceScreen(ART.night,`中六，mock 完又到 DSE，自修室坐到夜晚十點，你開始失眠。${is('stress')?'你本身已經好大壓力，最近仲成日心跳、食唔落嘢。':''}${is('alone')?'你覺得冇人明白你，唔知可以同邊個講。':''}${is('phone')?'你瞓唔著就拎起手機，一碌又兩點。':''}`,[
  {l:is('alone')?'🙏 鼓起勇氣搵導師傾，一齊祈禱':'🙏 同朋友或導師傾，一齊祈禱',f:()=>{apply({men:8,fr:5,p:15,h:10,b:5});return '講出嚟之後，你第一次覺得唔係得自己一個。'}},
  {l:'☕ 通頂溫書',f:()=>{addAll(4);apply({h:-20,p:-5});return '你溫多咗，但考試前病咗一場。'}},
  {l:'🎮 打機減壓',f:()=>{addAll(is('phone')?-6:-2);apply({p:5,h:is('phone')?-5:0});return is('phone')?'你一打就打到天光，第二日考試成個人飄吓飄吓。':'你放鬆咗，但時間過得好快。'}}
-]);
+],'壓力咁大，你會點面對？');
 
 // Family: pocket money stopped after a bad report card
 const evHome=()=>choiceScreen(ART.home,`${is('strict')?'屋企人一向管得嚴。今次':is('support')?'屋企人平時好支持你，但今次':''}屋企人睇到你張成績表，話你退步咗，由今個月起唔畀零用錢。${is('poor')?'你本身零用錢已經唔多，而家連買午飯都要諗。':''}`,[
  {l:'🗣️ 冷靜同屋企人傾，講自己嘅難處',f:()=>{apply({fam:10,b:5,p:3,r:-3});return '傾完之後，屋企人話睇多一個月先，仲問你使唔使幫手。'}},
  {l:'🙏 先祈禱交畀天父，再同屋企人講',f:()=>{apply({fam:10,fel:true,p:6,b:4,r:-3});return '你祈完禱個心定咗，講嘢冇咁衝。屋企人第一次聽到你真正嘅諗法。'}},
  {l:'🛵 自己搵兼職賺錢',f:()=>{addAll(-4);apply({r:10,h:-5});return '你有返錢使，但放學要返工，溫書時間少咗。'}},
- {l:'😠 嬲住唔講嘢',f:()=>{apply({fam:-15,b:-10,p:-5,r:-5});return '你同屋企人冷戰咗成個月，返到屋企都唔想出房。'}}]);
+ {l:'😠 嬲住唔講嘢',f:()=>{apply({fam:-15,b:-10,p:-5,r:-5});return '你同屋企人冷戰咗成個月，返到屋企都唔想出房。'}}],'冇咗零用錢，你會點做？');
 // Romance in Form 5, with a follow-up before the DSE for those who are dating
 const evLove=()=>choiceScreen(ART.love,S.flags.dating?'你同佢拍咗拖一段時間。佢話想每日放學都見面，但你功課愈嚟愈多。':is('crush')?'你暗戀咗好耐嗰個人，原來都鍾意你，佢約你單獨出街。':'有個同班同學約你單獨出街，仲話鍾意你。你對佢都有好感。',[
  {l:S.flags.dating?'💕 每日都見，拍拖行先':'💕 答應，開始拍拖',f:()=>{addAll(-3);apply({dating:true,b:5,p:3});return '你哋成日一齊，好開心，但溫書時間少咗。'}},
  {l:S.flags.dating?'📅 傾好一星期見兩次，其餘時間各自溫書':'🤝 做住好朋友先，畢業再算',f:()=>{addAll(2);apply({b:3,p:2});return S.flags.dating?'你哋定好時間表，見面嗰陣更加珍惜。':'你哋繼續做朋友，一齊溫書、一齊返團契。'}},
  {l:'🙏 祈禱，再搵導師傾吓點處理',f:()=>{apply({men:8,fel:true,p:5,b:2});return '導師冇話你應該點揀，只係陪你諗清楚：你想要一段點樣嘅關係。'}},
- {l:S.flags.dating?'💔 分手，專心讀書':'🙅 婉拒，專心讀書',f:()=>{addAll(3);apply({dating:false,b:-3,p:-3});return '你有啲唔開心，但將時間放返喺讀書度。'}}]);
+ {l:S.flags.dating?'💔 分手，專心讀書':'🙅 婉拒，專心讀書',f:()=>{addAll(3);apply({dating:false,b:-3,p:-3});return '你有啲唔開心，但將時間放返喺讀書度。'}}],'你會點回應？');
 const evLove6=()=>S.flags.dating?choiceScreen(ART.love,'DSE 前，你同另一半見面少咗，成日為小事嗌交。',[
  {l:'📚 約埋一齊去自修室，互相鼓勵',f:()=>{addAll(2);apply({b:3,p:2});return '你哋坐喺隔籬位各自溫書，小息先傾偈，反而關係好咗。'}},
  {l:'🙏 一齊祈禱，將關係同前路交畀天父',f:()=>{apply({men:5,fel:true,p:6,b:3});return '你哋學識先講自己嘅感受，唔再鬥嬲。'}},
- {l:'💔 分手',f:()=>{addAll(2);apply({dating:false,p:-10,b:-5});return '你喊咗幾晚，但朋友同導師一直陪住你。'}}]):next();
+ {l:'💔 分手',f:()=>{addAll(2);apply({dating:false,p:-10,b:-5});return '你喊咗幾晚，但朋友同導師一直陪住你。'}}],'你哋會點做？'):next();
 // School team
 const evTeam=()=>choiceScreen(ART.sport,is('team')?'你玩開嘅校隊入咗學界決賽，教練要加操，每星期放學練四日。':'校隊教練見你打波有天份，叫你加入，每星期放學練三日。',[
  {l:'🏀 加入，落力練',f:()=>{addAll(-4);apply({fr:10,h:10,b:5});return '你識咗一班好隊友，學界賽仲攞咗獎。不過功課要夜晚先做。'}},
  {l:'⛹️ 間中同朋友打吓波就算',f:()=>{apply({h:5,b:3});return '你每個禮拜打一次波，流完汗溫書反而精神啲。'}},
- {l:'📚 推咗，專心溫書',f:()=>{addAll(3);apply({h:-3});return '你多咗時間溫書，但成日坐喺度，個人攰咗。'}}]);
+ {l:'📚 推咗，專心溫書',f:()=>{addAll(3);apply({h:-3});return '你多咗時間溫書，但成日坐喺度，個人攰咗。'}},
+ {l:'🙏 祈禱求智慧，再同導師傾點平衡',f:()=>{apply({men:6,fel:true,h:5,p:5,b:2});return '導師同你一齊排時間表：一星期練兩日，其餘時間溫書同返團契。'}}],'教練等你答覆，你會點做？');
 // Honesty in a test
 const evTest=()=>choiceScreen(ART.exam,'統測前一晚，同學喺 group 傳咗份「貼題」答案，話係上年嘅卷。',[
  {l:'✋ 唔睇，照自己進度溫',f:()=>{addAll(2);apply({p:5});return '你考得唔算好高分，但每一分都係自己嘅。'}},
  {l:'👀 睇咗先算',f:()=>{addAll(5);apply({p:-12});return '你高分咗，但老師話會查，你成個禮拜都瞓得唔好。'}},
- {l:'🙏 祈禱求天父幫你專心，再約同學一齊溫',f:()=>{addAll(3);apply({fr:8,fel:true,p:6,b:3});return '你同兩個同學互相問書，發現原來大家都驚，一齊溫安心好多。'}}]);
+ {l:'🙏 祈禱求天父幫你專心，再約同學一齊溫',f:()=>{addAll(3);apply({fr:8,fel:true,p:6,b:3});return '你同兩個同學互相問書，發現原來大家都驚，一齊溫安心好多。'}}],'你會唔會睇份答案？');
 
 // Random life events: one in secondary school, one in working life
 const CHANCE={
@@ -1147,16 +1151,16 @@ function evBud4(){
   choiceScreen(ART.school,'班上嚟咗個插班生阿晴，小息成日一個人坐喺課室，好似唔多識人。',[
    {l:'🙋 主動同佢傾，小息一齊食嘢',f:()=>{S.bud=1;apply({fr:5,b:3});return '阿晴笑咗，原來佢都鍾意聽同一隊歌。'}},
    {l:'⛪ 約佢一齊返團契',f:()=>{S.bud=1;S.budChurch=true;apply({b:3,p:3,men:3});return '阿晴第一次返團契有啲緊張，但玩完遊戲之後同大家講咗好多嘢。'}},
-   {l:'🤷 唔係好熟，算啦',f:()=>'你同自己班朋友傾計，冇再留意阿晴。'}]);
+   {l:'🤷 唔係好熟，算啦',f:()=>'你同自己班朋友傾計，冇再留意阿晴。'}],'你會點對阿晴？');
 }
 function evBud5(){
   if(S.bud)choiceScreen(ART.stuck,'阿晴屋企出咗事，成績跌得好緊要。佢問你放學可唔可以陪佢溫書。',[
    {l:'📚 陪佢溫書',f:()=>{S.bud=2;addAll(2);apply({fr:8,b:5,h:-3});return '你哋晚晚喺自修室溫到關門，教佢嘅時候你自己都溫熟咗。'}},
    {l:'🙏 陪佢祈禱，再介紹導師畀佢',f:()=>{S.bud=2;apply({fr:6,men:5,p:4});return '導師約咗你哋食飯，阿晴講咗好多屋企嘅事，講完輕鬆咗。'}},
-   {l:'⏰ 自己都溫唔切，叫佢搵第個',f:()=>{apply({p:-2});return '阿晴話「唔緊要」，之後少咗搵你。'}}]);
+   {l:'⏰ 自己都溫唔切，叫佢搵第個',f:()=>{apply({p:-2});return '阿晴話「唔緊要」，之後少咗搵你。'}}],'你會點答阿晴？');
   else choiceScreen(ART.stuck,'放學你經過圖書館，見到阿晴一個人坐喺角落喊。',[
    {l:'🙋 行過去問佢有咩事',f:()=>{S.bud=1;apply({fr:4,b:3});return '原來佢屋企出咗事。你陪佢坐咗一陣，佢話多謝你。'}},
-   {l:'🤐 扮睇唔到，行開',f:()=>'你行開咗，之後都冇再諗起呢件事。'}]);
+   {l:'🤐 扮睇唔到，行開',f:()=>'你行開咗，之後都冇再諗起呢件事。'}],'你會點做？');
 }
 // 25: what became of 阿晴 (no choice)
 function bud25(){
@@ -1192,15 +1196,18 @@ function ev25(){
   S.label='26歲';
   if(S.flags.love)choiceScreen(ART.office,'有份工人工高三成搵你，但同你興趣冇關。',[
    {l:'💰 轉工',f:()=>{apply({r:20,p:-10,love:false});return '人工多咗，但返工好似機械咁。'}},
-   {l:'❤️ 留低做自己鍾意嘅嘢',f:()=>{apply({p:10});return '人工唔算高，但你好清楚自己做緊乜。'}}]);
+   {l:'❤️ 留低做自己鍾意嘅嘢',f:()=>{apply({p:10});return '人工唔算高，但你好清楚自己做緊乜。'}},
+   {l:'🙏 祈禱，同導師同團契朋友分享先決定',f:()=>{apply({men:6,fel:true,p:8});return '導師冇幫你決定，但陪你逐樣諗清楚。你決定唔急住郁，先喺原本份工做好，心入面平安咗好多。'}}],'你轉唔轉工？');
   else choiceScreen(ART.office,'有機會轉去做你鍾意嘅嘢，但人工少三成。',[
    {l:'❤️ 轉',f:()=>{apply({r:-15,p:15,love:true});return '慳啲使，但你好耐冇試過咁期待返工。'}},
-   {l:'🛡️ 唔轉，穩陣啲',f:()=>{apply({r:5});return '你繼續做落去，偶然會諗：如果當初轉咗會點？'}}]);
+   {l:'🛡️ 唔轉，穩陣啲',f:()=>{apply({r:5});return '你繼續做落去，偶然會諗：如果當初轉咗會點？'}},
+   {l:'🙏 祈禱，同導師同團契朋友分享先決定',f:()=>{apply({men:6,fel:true,p:8});return '導師冇幫你決定，但陪你逐樣諗清楚。你決定唔急住郁，先喺原本份工做好，心入面平安咗好多。'}}],'你轉唔轉工？');
 }
 const ev27=()=>{S.label='27歲';choiceScreen(ART.life,'27歲，身邊嘅朋友有人結婚、有人移民、有人儲首期。你諗緊人生下一步。',[
  {l:S.flags.dating?'💍 同拍拖多年嘅另一半結婚':'💍 同另一半結婚，成家立室',f:()=>{apply({family:true,b:10,r:-10});return '婚禮喺教會舉行，團契班朋友全部嚟咗。'}},
  {l:'✈️ 申請去外國工作幾年',f:()=>{apply({abroad:true,r:10,b:-10,p:5});return '你喺外國見咗好多新嘅嘢，但好掛住香港嘅人。'}},
- {l:'🏙️ 留喺香港，專心事業',f:()=>{apply({r:10});return '你升咗職，工作愈嚟愈上手。'}}]);};
+ {l:'🏙️ 留喺香港，專心事業',f:()=>{apply({r:10});return '你升咗職，工作愈嚟愈上手。'}},
+ {l:'🍽️ 約導師食飯分享，再慢慢決定',f:()=>{apply({men:8,fel:true,p:6});return '導師分享佢自己 27 歲嘅掙扎。你發覺唔使急住同人比，決定留喺香港慢慢預備。'}}],'你揀邊條路？');};
 function task28(){
   S.label='28歲';
   show(`${hud()}<div class="scene">⏳</div><h2>28歲，你想將時間放喺邊？</h2>
@@ -1216,7 +1223,7 @@ function task28(){
 }
 const ev28=()=>{S.label='30歲';choiceScreen(ART.church,'教會中三團契缺導師，有人問你可唔可以幫手。',[
  {l:'🙌 答應',f:()=>{S.helped++;apply({men:10,fel:true,p:15,h:-5});return '你陪住一班揀緊科嘅中三生，好似見返以前嘅自己。'}},
- {l:'⏰ 工作太忙，遲啲先',f:()=>{apply({r:5});return '你繼續專心返工。'}}]);};
+ {l:'⏰ 工作太忙，遲啲先',f:()=>{apply({r:5});return '你繼續專心返工。'}}],'你會點答？');};
 
 // Draw the result card on a canvas so it can be shared or saved as one image
 function cardImage(G,earned){
