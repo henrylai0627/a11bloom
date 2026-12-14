@@ -384,7 +384,7 @@ function leader(){
    <p class="small" style="margin:10px 0 4px"><b>兩類任務</b></p>
    <ul class="small">
     <li><b>手機任務</b>（唔使搵導師）：選擇題 90 秒答 5 題（中三學過嘅嘢）、心算 45 秒答 5 題、記憶記 5 個圖案次序。App 自動計分，做完即過。</li>
-    <li><b>實體任務</b>（要導師批准）：創作科喺手機畫畫，AI 一路畫一路估（畫板載入唔到先搵導師）；音樂科喺站長面前自己唱或者彈一首歌；操場站跑圈、掌上壓；團隊站拍手默契、欣賞團友、幫人。另外有 4 個任務要搵另一個團友一齊做（鏡子模仿、你畫我估、背靠背企起身、盲人帶路），兩個人做完一齊搵站長。</li>
+    <li><b>實體任務</b>（要導師批准）：創作科喺手機畫畫，AI 一路畫一路估（畫板載入唔到先搵導師）；音樂科喺站長面前自己唱或者彈一首歌；操場站跑圈、掌上壓；團隊站同步包剪揼、欣賞團友、幫人。另外有 4 個任務要搵另一個團友一齊做（鏡子模仿、你畫我估、同步開合跳、盲人帶路，全部唔使掂到對方），兩個人做完一齊搵站長。</li>
    </ul>
    <p class="small" style="margin:10px 0 4px"><b>實體任務點批准</b></p>
    <ol class="small">
@@ -419,8 +419,8 @@ function leader(){
    <p class="small" style="margin:10px 0 4px"><b>站點（每站一位導師）</b></p>
    <ol class="small">
     <li>${ST.art}：睇音樂科團友表演；兩人「你畫我估」（預備紙筆）；畫板載入唔到時幫手評畫畫</li>
-    <li>${ST.field}：操場，跑圈、掌上壓、平板支撐；兩人背靠背企起身</li>
-    <li>${ST.team}：拍手默契（你拍節奏，兩個團友跟住拍）、欣賞團友、幫人；兩人鏡子模仿、盲人帶路（預備起點同終點）</li>
+    <li>${ST.field}：操場，跑圈、掌上壓、平板支撐；兩人同步開合跳</li>
+    <li>${ST.team}：同步包剪揼、欣賞團友、幫人；兩人鏡子模仿、盲人帶路（預備起點同終點）</li>
    </ol>
    <p class="small" style="margin:10px 0 4px"><b>時間表</b></p>
    <ol class="small">
@@ -661,7 +661,7 @@ function groupEvent(kind,label){
   $('a').onclick=()=>{
     if(kind==='hunt')return hunt();
     if(kind==='field')return station('field','跑一個操場圈','跑完畀站長評分',`${label}・陸運會`,(p,res,skipped)=>{apply(skipped?{b:-5}:{h:Math.round(10*p)+2,b:5});outcome(res)});
-    station('team','同一個團友玩「拍手默契」：兩個人面對面，跟住站長拍嘅節奏一齊拍 10 下，唔可以亂','兩個人一齊搵站長',`${label}・默契大考驗`,(p,res,skipped)=>{apply(skipped?{b:-5}:{b:Math.round(10*p)+2});outcome(res)});
+    station('team','同一個團友玩「同步包剪揼」：兩個人一齊數「1、2、3」再出手，要出同一樣，連續 3 次出得一樣就過關','兩個人一齊搵站長',`${label}・默契大考驗`,(p,res,skipped)=>{apply(skipped?{b:-5}:{b:Math.round(10*p)+2});outcome(res)});
   };
   $('b').onclick=()=>{apply(kind==='hunt'?{}:{b:-5});
     outcome(kind==='hunt'?'你留喺課室繼續溫書。':'你冇參加，之後聽到大家講得好開心。')};
@@ -1076,7 +1076,7 @@ const evLove6=()=>S.flags.dating?choiceScreen(ART.love,'DSE 前，你同另一�
  {l:'💔 分手',f:()=>{addAll(2);apply({dating:false,p:-10,b:-5});return '你喊咗幾晚，但朋友同導師一直陪住你。'}}],'你哋會點做？'):next();
 // School team
 const evTeam=()=>choiceScreen(ART.sport,is('team')?'你玩開嘅校隊入咗學界決賽，教練要加操，每星期放學練四日。':'校隊教練見你打波有天份，叫你加入，每星期放學練三日。',[
- {l:'🏀 加入，落力練',pair:{st:'field',d:'同一個團友背靠背坐喺地下，手扣手，唔用手撐地一齊企起身'},f:()=>{addAll(-4);apply({fr:10,h:10,b:5});return '你識咗一班好隊友，學界賽仲攞咗獎。不過功課要夜晚先做。'}},
+ {l:'🏀 加入，落力練',pair:{st:'field',d:'同一個團友一齊做 10 下開合跳，兩個人要跳得一樣快、動作一齊'},f:()=>{addAll(-4);apply({fr:10,h:10,b:5});return '你識咗一班好隊友，學界賽仲攞咗獎。不過功課要夜晚先做。'}},
  {l:'⛹️ 間中同朋友打吓波就算',f:()=>{apply({h:5,b:3});return '你每個禮拜打一次波，流完汗溫書反而精神啲。'}},
  {l:'📚 推咗，專心溫書',f:()=>{addAll(3);apply({h:-3});return '你多咗時間溫書，但成日坐喺度，個人攰咗。'}},
  {l:'🙏 祈禱求智慧，再同導師傾點平衡',f:()=>{apply({men:6,fel:true,h:5,p:5,b:2});return '導師同你一齊排時間表：一星期練兩日，其餘時間溫書同返團契。'}}],'教練等你答覆，你會點做？');
