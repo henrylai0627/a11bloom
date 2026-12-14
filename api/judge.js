@@ -51,7 +51,7 @@ async function askModel(model, topic, image, key, base, ms) {
     signal: AbortSignal.timeout(ms),
     body: JSON.stringify({
       model,
-      max_tokens: 300,
+      max_tokens: 2000,
       messages: [
         { role: "system", content: `${SYSTEM}\n只輸出一個 JSON 物件：{"score": 數字, "comment": "短評"}，唔好有其他文字。` },
         { role: "user", content: [
