@@ -127,9 +127,14 @@ details li,.qs li{margin-bottom:6px}
 .rows{list-style:none;padding:0;margin:0}
 .rows li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line);margin:0}
 .rows.log li{justify-content:flex-start}
-.foldbtn{display:block;background:none;border:0;color:var(--muted);font:inherit;font-size:14px;padding:2px 0 10px;cursor:pointer;text-decoration:underline}
-.foldview{display:none}.folded>.foldview{display:block}.folded>:not(.hud):not(.foldview){display:none}
-.waitbar{position:sticky;bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:2px solid var(--primary);border-radius:16px;padding:12px 14px;margin-top:16px;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.sheetwrap{position:fixed;inset:0;z-index:50;background:rgba(20,26,51,.4);display:flex;padding:14px;overflow:auto;animation:in .25s ease-out}
+.sheet{margin:auto;width:100%;max-width:560px;max-height:calc(100dvh - 28px);overflow:auto;background:var(--bg);border-radius:20px;padding:12px 18px 18px;box-shadow:0 12px 40px rgba(0,0,0,.25);overscroll-behavior:contain}
+.sheethead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-bottom:6px}
+.foldbtn{background:var(--card);border:1px solid var(--line);border-radius:999px;color:var(--ink);font:inherit;font-size:13px;padding:4px 12px;cursor:pointer}
+.sheet .scene canvas,.sheet .scene img{max-height:22vh;width:auto}
+.lifebg{opacity:.55}.folded .lifebg{opacity:1}.folded .sheetwrap{display:none}
+.waitbar{display:none}.folded .waitbar{display:flex}
+.waitbar{position:sticky;bottom:12px;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:2px solid var(--primary);border-radius:16px;padding:12px 14px;margin-top:16px;box-shadow:0 6px 20px rgba(0,0,0,.12)}
 .waitbar .btn{width:auto;flex:none;margin:0;padding:10px 18px}
 .rows.log li span:first-child{flex:0 0 4.5em}
 .chip{font-size:14px;font-weight:700;border-radius:999px;padding:3px 12px;background:color-mix(in srgb,var(--c-field) 16%,var(--card));color:var(--c-field)}
@@ -278,18 +283,21 @@ function countdown(secs,tick,done){
   timers.push(setInterval(f,250));
 }
 const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(200)}catch{}};
-function show(html){clearTimers();app.innerHTML=`<div class="screen">${html}</div>`;window.scrollTo(0,0);const q=$('quit');if(q)q.onclick=home;addFold()}
-// On a choice screen the choices can be folded away to read the life log, with a bar at the bottom to bring them back
+function show(html){clearTimers();app.classList.remove('folded');document.body.style.overflow='';app.innerHTML=`<div class="screen">${html}</div>`;window.scrollTo(0,0);const q=$('quit');if(q)q.onclick=home;addFold()}
+// Once the story has started, a choice pops up as a card over the life log (like a pause in the story).
+// "先收起來" hides the card to read the log, and a bar at the bottom brings it back.
 function addFold(){
-  const sc=app.querySelector('.screen'),first=sc.querySelector('.choice');
-  if(!first||!sc.querySelector('.hud')||!S||!S.log||!S.log.length)return;
-  const b=document.createElement('button');b.className='foldbtn';b.textContent='▾ 收埋選擇，睇返人生紀錄';first.before(b);
-  const v=document.createElement('div');v.className='foldview';
-  v.innerHTML=`<h3>人生紀錄</h3><p class="small muted" style="margin:0 0 6px">最新嘅喺最頂</p><ul class="rows log">${logRows(S.log.slice().reverse())}</ul>
-   <div class="waitbar"><div><b>有一個抉擇正在等你</b><br><span class="small muted">${S.label}</span></div><button class="btn" id="unfold">重新展開</button></div>`;
-  sc.append(v);
-  b.onclick=()=>{sc.classList.add('folded');window.scrollTo(0,0)};
-  $('unfold').onclick=()=>{sc.classList.remove('folded');window.scrollTo(0,0)};
+  const sc=app.querySelector('.screen');
+  if(!sc.querySelector('.choice')||!sc.querySelector('.hud')||!S||!S.log||!S.log.length)return;
+  const wrap=document.createElement('div');wrap.className='sheetwrap';
+  wrap.innerHTML=`<div class="sheet" role="dialog" aria-label="抉擇"><div class="sheethead"><span>暫停片刻・${S.label}</span><button class="foldbtn" id="fold">先收起來 ▾</button></div></div>`;
+  const sheet=wrap.firstChild;
+  [...sc.children].forEach(n=>{if(!n.classList.contains('hud'))sheet.append(n)});
+  sc.insertAdjacentHTML('beforeend',`<div class="lifebg"><h3>人生紀錄</h3><p class="small muted" style="margin:0 0 6px">最新嘅喺最頂</p><ul class="rows log">${logRows(S.log.slice().reverse())}</ul></div>
+   <div class="waitbar"><div><b>有一個抉擇正在等你</b><br><span class="small muted">暫停片刻・${S.label}</span></div><button class="btn" id="unfold">重新展開</button></div>`);
+  app.append(wrap);document.body.style.overflow='hidden';
+  $('fold').onclick=()=>{app.classList.add('folded');document.body.style.overflow=''};
+  $('unfold').onclick=()=>{app.classList.remove('folded');document.body.style.overflow='hidden';sheet.scrollTop=0};
 }
 // Meter changes are collected in `delta` so the next outcome screen can show them
 // A meter already at 70 or more only takes half of any further gain, so it does not max out early
