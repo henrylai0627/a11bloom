@@ -275,7 +275,8 @@ function chips(){
 }
 // Progress is saved at every step so a reload or a closed tab can resume
 const SAVE='a11-save';
-const save=()=>store.set(SAVE,{...S,path:S.path?S.path.n:null});
+const SAVE_V=2; // bump when STEPS changes order
+const save=()=>store.set(SAVE,{...S,v:SAVE_V,path:S.path?S.path.n:null});
 function resume(sv){S=sv;S.found=S.found||[];S.ppl=S.ppl||{fam:50,fr:50,men:40};S.log=S.log||[];S.path=PATHS.find(p=>p.n===sv.path)||null;run()}
 // Result screen for a finished step; the step is committed before the screen shows
 function outcome(html,title,pre,ico){
@@ -304,7 +305,7 @@ function hud(){
 // ===== 主頁 =====
 function home(){
   const lives=store.get('a11-subject-lives',[]), got=store.get('a11-badges',[]);
-  let sv=store.get(SAVE,null);if(!sv||!sv.goals||!sv.subs||!sv.m||!sv.now)sv=null; // saves without a profile predate the current step order
+  let sv=store.get(SAVE,null);if(!sv||sv.v!==SAVE_V)sv=null; // saves from another step order would resume on the wrong step
   show(`${demo?'<div class="outcome small" style="margin-bottom:18px"><b>🧪 導師試玩模式</b><br>唔使解鎖碼，任務自己揀評分。正式週會請用正常網址。<button class="link" id="exit" style="padding-top:6px;text-align:left">離開試玩模式</button></div>':''}<h1>揀科<br>人生</h1>
   <p style="font-size:18px;font-weight:700;margin:14px 0 0">A11BLOOMS 中三揀科週會</p>
   <div class="stripes">${Object.keys(ST).map(k=>`<span style="--c:var(--c-${k})"></span>`).join('')}</div>
@@ -469,10 +470,10 @@ function ideals(nm,sex,now){
 // ===== 流程 =====
 const STEPS=()=>[
  ()=>reflect('gift'), choose, exam3, ()=>reasons(0), intro4,
- ()=>subjEvent(0,'中四'), ev4, evHome, ()=>groupEvent('field','中四'), ()=>groupEvent('hunt','中四'),
- ()=>subjEvent(1,'中五'), evLove, ev5, ()=>chance('school'), evTeam, ()=>groupEvent('team','中五'), ()=>groupEvent('hunt','中五'),
+ ()=>subjEvent(0,'中四'), ev4, evBud4, evHome, ()=>groupEvent('field','中四'), ()=>groupEvent('hunt','中四'),
+ ()=>subjEvent(1,'中五'), evLove, ev5, ()=>chance('school'), evTeam, evBud5, ()=>groupEvent('team','中五'), ()=>groupEvent('hunt','中五'),
  ()=>subjEvent(2,'中六'), evTest, ()=>groupEvent('hunt','中六'), evLove6, ev6,
- dse, path, ()=>reflect('dse'), job, workTask, ev25, ()=>chance('adult'), ev27, task28, ev28, ()=>reflect('r30'), end
+ dse, path, ()=>reflect('dse'), job, life23, workTask, bud25, ev25, ()=>chance('adult'), ev27, task28, life29, ev28, ()=>reflect('r30'), end
 ];
 const run=()=>{delta={};STEPS()[S.i]()};
 const next=()=>{S.i++;save();run()};
@@ -1034,7 +1035,7 @@ const CHANCE={
   {e:'💸',t:'屋企人急需用錢，你攞咗積蓄出嚟幫手。',fx:{fam:10,r:-10,b:6}},
   {e:'😷',t:'你長期加班，身體開始出毛病。',fx:{h:-12}},
   {e:'⛪',t:'朋友邀請你返教會小組，你開始每星期都去。',fx:{men:5,p:8,b:4}},
-  {e:'🏢',t:'你搬咗出嚟自己租樓，業主加租，你要搬去細啲、遠啲嘅單位。',fx:{r:-8,p:-4}},
+  {e:'🏢',t:'屋企租緊嘅單位業主加租，你每個月要多畀家用幫補。',fx:{r:-8,fam:5,p:-3}},
   {e:'🧧',t:'你開始每個月畀家用，屋企人好欣慰。',fx:{fam:10,r:-6,b:8}},
   {e:'🎓',t:'你放工之後讀兼讀課程進修，好攰但學到嘢。',fx:{r:6,h:-6}}]
 };
@@ -1081,6 +1082,47 @@ function path(){
     if(S.flags.hobby)S.flags.love=true; // kept a hobby going since Form 4
     next();
   });
+}
+
+// ===== 阿晴：a classmate whose story follows the player's choices (S.bud: 0 ignored, 1 friends, 2 close) =====
+function evBud4(){
+  S.bud=0;
+  choiceScreen(ART.school,'班上嚟咗個插班生阿晴，小息成日一個人坐喺課室，好似唔多識人。',[
+   {l:'🙋 主動同佢傾，小息一齊食嘢',f:()=>{S.bud=1;apply({fr:5,b:3});return '阿晴笑咗，原來佢都鍾意聽同一隊歌。'}},
+   {l:'⛪ 約佢一齊返團契',f:()=>{S.bud=1;S.budChurch=true;apply({b:3,p:3,men:3});return '阿晴第一次返團契有啲緊張，但玩完遊戲之後同大家講咗好多嘢。'}},
+   {l:'🤷 唔係好熟，算啦',f:()=>'你同自己班朋友傾計，冇再留意阿晴。'}]);
+}
+function evBud5(){
+  if(S.bud)choiceScreen(ART.stuck,'阿晴屋企出咗事，成績跌得好緊要。佢問你放學可唔可以陪佢溫書。',[
+   {l:'📚 陪佢溫書',f:()=>{S.bud=2;addAll(2);apply({fr:8,b:5,h:-3});return '你哋晚晚喺自修室溫到關門，教佢嘅時候你自己都溫熟咗。'}},
+   {l:'🙏 陪佢祈禱，再介紹導師畀佢',f:()=>{S.bud=2;apply({fr:6,men:5,p:4});return '導師約咗你哋食飯，阿晴講咗好多屋企嘅事，講完輕鬆咗。'}},
+   {l:'⏰ 自己都溫唔切，叫佢搵第個',f:()=>{apply({p:-2});return '阿晴話「唔緊要」，之後少咗搵你。'}}]);
+  else choiceScreen(ART.stuck,'放學你經過圖書館，見到阿晴一個人坐喺角落喊。',[
+   {l:'🙋 行過去問佢有咩事',f:()=>{S.bud=1;apply({fr:4,b:3});return '原來佢屋企出咗事。你陪佢坐咗一陣，佢話多謝你。'}},
+   {l:'🤐 扮睇唔到，行開',f:()=>'你行開咗，之後都冇再諗起呢件事。'}]);
+}
+// 25: what became of 阿晴 (no choice)
+function bud25(){
+  S.label='25歲';const role=S.sex==='m'?'伴郎':'伴娘';
+  if(S.bud>=2){apply({b:8,fr:10,p:5});outcome(`阿晴結婚，搵你做${role}。佢喺台上話：「中五嗰年冇你陪住我，我都唔知點捱過。」${S.budChurch?'婚禮喺當年你帶佢去嘅教會舉行。':''}`,'阿晴結婚','',ART.church)}
+  else if(S.bud===1){apply({b:4,fr:5});outcome('你收到阿晴嘅喜帖。婚宴上佢走嚟同你影相，多謝你中學嗰陣肯同佢做朋友。','阿晴結婚','',ART.church)}
+  else{apply({p:-3});outcome('你喺街遇到阿晴，佢話：「好耐冇見。」傾落先知佢中學嗰陣過得好辛苦。你諗起當年冇行過去同佢講句嘢。','好耐冇見','',ART.life)}
+}
+// 23 and 29: no choice, the story follows earlier choices
+function life23(){
+  S.label='23歲';
+  const t=S.ppl.fam>=55?'出第一份糧，你請屋企人食飯，屋企人話你大個仔／女喇。':'出第一份糧，你想請屋企人食飯，但一直開唔到口。';
+  const t2=S.flags.dating?'另一半陪你揀咗份小禮物畀屋企人。':S.tuition?'你諗起中學補習嗰啲錢，原來屋企人慳咗好耐。':'';
+  apply(S.ppl.fam>=55?{fam:5,p:3}:{p:-2});
+  outcome((t+t2).replace('大個仔／女',S.sex==='m'?'大個仔':'大個女'),'第一份糧','',ART.home);
+}
+function life29(){
+  S.label='29歲';
+  const t=S.flags.fel?'團契舊朋友搞聚會，大家講返中三揀科嗰陣有幾迷惘，笑到停唔到。':'中學同學搞聚會，大家講返中三揀科嗰陣有幾迷惘。';
+  const t2=S.bud?'阿晴都嚟咗，佢話好彩當年識咗你。':'';
+  const t3=S.flags.love?'輪到你講近況，你話好鍾意而家做緊嘅嘢。':'輪到你講近況，你話仲搵緊自己真正鍾意做嘅嘢。';
+  apply({b:4,fr:4});
+  outcome(t+t2+t3,'舊同學聚會','',ART.team);
 }
 
 // ===== 6. 工作同30歲 =====
