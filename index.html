@@ -637,8 +637,9 @@ function drawTask(di,title,cb){
       const r=await fetch('/api/judge',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:di,image:cv.toDataURL('image/png')}),signal:ac.signal});
       if(!r.ok)throw 0;
       const v=await r.json();if(typeof v.score!=='number')throw 0;
+      if($('cv')!==cv)return; // the player left this screen while waiting
       selfDone('art',`AI 話你畫嘅「${DRAW[di]}」有 ${v.score}% 似${v.comment?`</b><br>「${esc(v.comment)}」<b>`:''}`,v.score/100,cb);
-    }catch{leaderScores('AI 暫時評唔到分。')}
+    }catch{if($('cv')===cv)leaderScores('AI 暫時評唔到分。')}
     finally{clearTimeout(to)}
   };
   $('send').onclick=send;

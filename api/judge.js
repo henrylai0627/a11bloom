@@ -26,7 +26,8 @@ comment 用廣東話寫一句短評（20 字以內），語氣鼓勵、輕鬆。
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "method" });
-  if (req.headers.origin && !ORIGINS.test(req.headers.origin)) return res.status(403).json({ error: "origin" });
+  // Browsers always send Origin on this POST; requests without it are not from the game
+  if (!ORIGINS.test(req.headers.origin || "")) return res.status(403).json({ error: "origin" });
   if (!process.env.ANTHROPIC_API_KEY) return res.status(503).json({ error: "not_configured" });
 
   const { topic, image } = req.body || {};
