@@ -546,8 +546,8 @@ function reflect(k){
 function choose(){
   const sel=new Set();
   show(`${hud()}${stepHead(4)}<h2>揀你5月真係諗緊揀嘅科</h2>
-  <p class="muted small">揀2或3科。3科功課多啲、出路多啲；2科輕鬆啲，可以專心讀好。下面寫住讀呢科要去邊個站做任務。</p>
-  <div class="grid">${SUB.map(s=>`<button class="tog" aria-pressed="false" data-k="${s.k}">${s.e} ${s.n}<small style="--c:var(--c-${TST[s.t]})"><i></i>${ST[TST[s.t]]}</small></button>`).join('')}
+  <p class="muted small">揀2或3科。3科功課多啲、出路多啲；2科輕鬆啲，可以專心讀好。</p>
+  <div class="grid">${SUB.map(s=>`<button class="tog" aria-pressed="false" data-k="${s.k}">${s.e} ${s.n}</button>`).join('')}
    <button class="tog" aria-pressed="false" data-k="other">＋ 應用學習・其他課程<small>自己填課程名</small></button></div>
   <div id="oth" hidden>
    <label for="on" class="small muted">課程名稱</label>
@@ -597,7 +597,7 @@ function allocate(perf,res){
   show(`${hud()}<div class="scene">📋</div><h2>派科結果</h2>
    <div class="outcome">${res}<br>你排${rank}。<b>${lost.map(x=>x.n).join('、')}</b>學額滿咗，派唔到畀你。</div>
    <p class="small muted" style="margin:0">改揀 ${lost.length} 科仲有位嘅科（<span id="cnt">0</span>/${lost.length}）：</p>
-   <div class="grid">${pool.map(x=>`<button class="tog" aria-pressed="false" data-k="${x.k}">${x.e} ${x.n}<small style="--c:var(--c-${TST[x.t]})"><i></i>${ST[TST[x.t]]}</small></button>`).join('')}</div>
+   <div class="grid">${pool.map(x=>`<button class="tog" aria-pressed="false" data-k="${x.k}">${x.e} ${x.n}</button>`).join('')}</div>
    <button class="btn" id="go" disabled>確定</button>`);
   app.querySelectorAll('.tog').forEach(b=>b.onclick=()=>{
     const k=b.dataset.k;if(sel.has(k))sel.delete(k);else if(sel.size<lost.length)sel.add(k);
