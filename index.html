@@ -1101,22 +1101,46 @@ const ev28=()=>{S.label='30歲';choiceScreen(ART.church,'教會中三團契缺�
 
 // Draw the result card on a canvas so it can be shared or saved as one image
 function cardImage(G,earned){
-  const W=1080,H=1560,c=document.createElement('canvas');c.width=W;c.height=H;
+  // 4:5 profile card: header band, pixel portrait, facts grid, badge grid and the ideals score
+  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;
   const x=c.getContext('2d'),F='"Noto Sans TC","PingFang HK","Microsoft JhengHei",sans-serif';
-  const T=(t,px,py,size,color,weight,align)=>{x.font=`${weight||500} ${size}px ${F}`;x.fillStyle=color||'#1F2350';x.textAlign=align||'left';x.fillText(t,px,py)};
+  const NAVY='#1F2350',MUTE='#585D8A',PUR='#5B4CD6',L=70,R=W-70;
+  // Text shrinks until it fits maxW
+  const T=(t,px,py,size,color,weight,align,maxW)=>{
+    do{x.font=`${weight||500} ${size}px ${F}`}while(maxW&&x.measureText(t).width>maxW&&--size>18);
+    x.fillStyle=color||NAVY;x.textAlign=align||'left';x.fillText(t,px,py)};
   const box=(bx,by,bw,bh,r,col)=>{x.fillStyle=col;x.beginPath();x.roundRect?x.roundRect(bx,by,bw,bh,r):x.rect(bx,by,bw,bh);x.fill()};
-  box(0,0,W,H,0,'#EEF0FA');box(50,50,W-100,H-100,48,'#FFFFFF');
-  ['#2F6BFF','#7C4DFF','#E8366F','#0E9F4F','#E07800'].forEach((col,i)=>box(100+i*180,110,160,14,7,col));
-  T('A11BLOOMS 揀科人生',100,200,34,'#585D8A');
-  T(`${S.name}嘅成就卡`,100,295,76,'#1F2350',900);
-  T(`${S.path.e} 30歲，做緊${S.path.job}（${S.path.n}）`,100,370,42);
-  let y=440,px=100;
-  S.subs.forEach(s=>{const t=`${s.n} ${GL[S.grades[s.k]]}`;x.font=`500 34px ${F}`;const w=x.measureText(t).width+50;if(px+w>W-100){px=100;y+=56}T(t,px,y,34,'#585D8A');px+=w});
-  y+=90;T('理想人生',100,y,34,'#585D8A');
-  G.forEach(g=>{y+=70;T(g.n,100,y,42);T(g.ok(S)?'✅ 達成':'— 未達成',W-100,y,38,g.ok(S)?'#0E9F4F':'#585D8A',700,'right')});
-  y+=100;T(`成就 ${earned.length}/${BADGES.length}`,100,y,34,'#585D8A');
-  BADGES.filter(b=>earned.includes(b.k)).forEach((b,i)=>{const cx=210+(i%4)*220,cy=y+110+Math.floor(i/4)*170;T(b.i,cx,cy,72,'#1F2350',500,'center');T(b.n,cx,cy+50,28,'#1F2350',700,'center')});
-  T('a11bloom.vercel.app',W/2,H-100,30,'#585D8A',500,'center');
+  box(0,0,W,H,0,'#F4F6FB');
+  box(0,0,W,120,0,NAVY);T('揀科人生',L,78,44,'#fff',900);T('A11BLOOMS',R,76,30,'#C9CCF2',700,'right');
+  T('成就卡',L,190,28,PUR,700);
+  // Pixel portrait of the player in their job outfit
+  const pc=document.createElement('canvas');pc.width=23;pc.height=32;const pg=pc.getContext('2d');
+  pg.fillStyle=SKY;pg.fillRect(0,0,23,32);pg.fillStyle=GRASS;pg.fillRect(0,28,23,4);
+  sprite((rx,ry,rw,rh,col)=>{pg.fillStyle=col;pg.fillRect(rx,ry,rw,rh)},5,31,look());
+  box(L-6,214,242,332,20,'#fff');x.imageSmoothingEnabled=false;x.drawImage(pc,L,220,230,320);x.imageSmoothingEnabled=true;
+  const tx=L+270,tw=R-tx;
+  T(`${S.sex==='f'?'女仔':'男仔'}・${S.path.n}`,tx,270,30,PUR,700,'left',tw);
+  T(S.name,tx,370,92,NAVY,900,'left',tw);
+  T(`中三 → 30歲・做緊${S.path.job}`,tx,440,36,NAVY,500,'left',tw);
+  T(S.subs.map(s=>s.n).join('＋'),tx,500,30,MUTE,500,'left',tw);
+  x.fillStyle='#D9DCEF';x.fillRect(L,590,R-L,2);
+  // Facts grid, two columns
+  const subs=S.subs.map(s=>`${s.n} ${GL[S.grades[s.k]]}`);
+  const facts=[['選修科成績',subs.slice(0,2).join('　')],[subs[2]?'　':'30歲職業',subs[2]||`${S.path.e} ${S.path.job}`],
+    ['身邊嘅人',PPL.map(([k,n])=>`${n.split(' ')[1]}${near(S.ppl[k]).split(' ')[1]}`).join('　')],[subs[2]?'30歲職業':'人生大事',subs[2]?`${S.path.e} ${S.path.job}`:(S.flags.family?'已結婚':S.flags.abroad?'移居海外':'留喺香港')],
+    ['搵到金句卡',`${(S.found||[]).length} 張`],['中五退修',S.dropped||'冇']];
+  const cw=(R-L)/2;
+  facts.forEach(([k,v],i)=>{const fx=L+(i%2)*cw,fy=650+Math.floor(i/2)*110;T(k,fx,fy,24,MUTE,500);T(v,fx,fy+46,34,NAVY,700,'left',cw-30)});
+  x.fillStyle='#D9DCEF';x.fillRect(L,960,R-L,2);
+  // Badge grid: earned badges are filled in
+  T(`成就 ${earned.length}/${BADGES.length}`,L,1010,24,MUTE,500);
+  BADGES.forEach((b,i)=>{const bx=L+(i%4)*112,by=1034+Math.floor(i/4)*76,on=earned.includes(b.k);
+    box(bx,by,100,64,12,on?'#E4E0FF':'#E6E8F2');if(on)T(b.i,bx+50,by+46,38,NAVY,500,'center')});
+  // Ideals score
+  const hit=G.filter(g=>g.ok(S)).length,gx=L+500;
+  T(`${hit}/3`,gx,1100,120,PUR,900);T('理想人生達成',gx+230,1060,28,MUTE,700);
+  G.forEach((g,i)=>T(`${g.ok(S)?'✅':'▫️'} ${g.n}`,gx,1150+i*40,28,g.ok(S)?NAVY:MUTE,500,'left',R-gx));
+  box(0,H-80,W,80,0,'#fff');T('你揀科又會行到邊？',L,H-30,30,NAVY,900);T('a11bloom.vercel.app',R,H-30,28,PUR,700,'right');
   return c;
 }
 const cardBlob=async(G,earned)=>{try{await document.fonts.ready}catch{}return new Promise(r=>cardImage(G,earned).toBlob(r,'image/png'))};
