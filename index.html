@@ -170,15 +170,15 @@ const HUNT=[
 ];
 
 // ===== 選修科（簡化）；t = 現實任務類型 =====
+// The school's own elective list, then Applied Learning (ApL) course examples
 const SUB=[
- {k:'phy',e:'⚛️',n:'物理',t:'quiz',q:'sci'},{k:'chem',e:'🧪',n:'化學',t:'quiz',q:'sci'},{k:'bio',e:'🧬',n:'生物',t:'quiz',q:'sci'},
- {k:'m1',e:'📐',n:'數學延伸 M1/M2',t:'math'},{k:'ict',e:'💻',n:'資訊及通訊科技',t:'quiz',q:'ict'},{k:'econ',e:'📈',n:'經濟',t:'quiz',q:'biz'},
- {k:'bafs',e:'💼',n:'企會財',t:'quiz',q:'biz'},{k:'geog',e:'🌏',n:'地理',t:'quiz',q:'geog'},{k:'hist',e:'🏛️',n:'歷史',t:'quiz',q:'hist'},
- {k:'chist',e:'🏯',n:'中國歷史',t:'quiz',q:'chist'},{k:'clit',e:'📜',n:'中國文學',t:'quiz',q:'chi'},{k:'ers',e:'🙏',n:'倫理與宗教',t:'quiz',q:'bible'},
- {k:'hmsc',e:'🏥',n:'健康管理與社會關懷',t:'quiz',q:'life'},{k:'thm',e:'🧳',n:'旅遊與款待',t:'quiz',q:'life'},{k:'va',e:'🎨',n:'視覺藝術',t:'draw'},
- {k:'dat',e:'🛠️',n:'設計與應用科技',t:'draw'},{k:'pe',e:'🏃',n:'體育',t:'run'},{k:'music',e:'🎵',n:'音樂',t:'perform'},
- {k:'elit',e:'📚',n:'英國文學',t:'quiz',q:'eng'},{k:'tl',e:'🍳',n:'科技與生活',t:'draw'},{k:'csci',e:'🔬',n:'組合科學',t:'quiz',q:'sci'},
- {k:'apl',e:'🧰',n:'應用學習（ApL）',t:'draw'},{k:'lang',e:'🗣️',n:'其他語言（日文、法文等）',t:'quiz',q:'eng'}
+ {k:'clit',e:'📜',n:'中國文學',t:'quiz',q:'chi'},{k:'econ',e:'📈',n:'經濟',t:'quiz',q:'biz'},{k:'hist',e:'🏛️',n:'歷史',t:'quiz',q:'hist'},
+ {k:'phy',e:'⚛️',n:'物理',t:'quiz',q:'sci'},{k:'thm',e:'🧳',n:'旅遊與款待',t:'quiz',q:'life'},{k:'va',e:'🎨',n:'視覺藝術',t:'draw'},
+ {k:'bafs',e:'💼',n:'企會財',t:'quiz',q:'biz'},{k:'bio',e:'🧬',n:'生物',t:'quiz',q:'sci'},{k:'chem',e:'🧪',n:'化學',t:'quiz',q:'sci'},
+ {k:'chist',e:'🏯',n:'中國歷史',t:'quiz',q:'chist'},{k:'geog',e:'🌏',n:'地理',t:'quiz',q:'geog'},{k:'ict',e:'💻',n:'資訊及通訊科技',t:'quiz',q:'ict'},
+ {k:'m1',e:'📐',n:'數學延伸 M2',t:'math'},{k:'lang',e:'🗣️',n:'日語',t:'mem'},
+ {k:'music',e:'🎵',n:'應用學習・流行音樂',t:'perform'},{k:'pe',e:'🏃',n:'應用學習・運動及體適能',t:'run'},{k:'dat',e:'🛠️',n:'應用學習・設計／動畫',t:'draw'},
+ {k:'tl',e:'🍰',n:'應用學習・甜品／酒店',t:'quiz',q:'life'},{k:'hmsc',e:'🏥',n:'應用學習・健康護理',t:'quiz',q:'life'}
 ];
 const TST={math:'math',mem:'mem',quiz:'quiz',draw:'art',perform:'art',run:'field'};
 const OTYPES=[['math','計數類'],['mem','記憶類'],['draw','創作類'],['run','體能類']];
@@ -483,9 +483,9 @@ function choose(){
   show(`${hud()}<h2>揀你5月真係諗緊揀嘅科</h2>
   <p class="muted small">揀2或3科。3科功課多啲、出路多啲；2科輕鬆啲，可以專心讀好。下面寫住讀呢科要去邊個站做任務。</p>
   <div class="grid">${SUB.map(s=>`<button class="tog" aria-pressed="false" data-k="${s.k}">${s.e} ${s.n}<small style="--c:var(--c-${TST[s.t]})"><i></i>${ST[TST[s.t]]}</small></button>`).join('')}
-   <button class="tog" aria-pressed="false" data-k="other">＋ 其他<small>表入面冇，自己填</small></button></div>
+   <button class="tog" aria-pressed="false" data-k="other">＋ 應用學習・其他課程<small>自己填課程名</small></button></div>
   <div id="oth" hidden>
-   <label for="on" class="small muted">科目名稱</label>
+   <label for="on" class="small muted">課程名稱</label>
    <input id="on" maxlength="16" autocomplete="off">
    <p class="small muted" style="margin:0">呢科比較似邊類？（決定去邊個站）</p>
    <div class="grid" style="margin-top:8px">${OTYPES.map(([t,n])=>`<button class="tog ot" aria-pressed="false" data-t="${t}">${n}<small style="--c:var(--c-${TST[t]})"><i></i>${ST[TST[t]]}</small></button>`).join('')}</div>
@@ -1189,14 +1189,6 @@ function end(){
    ${HUNT.filter(h=>(S.found||[]).includes(h.c)).map(h=>`<div class="verse"><blockquote>${h.v}</blockquote><cite>你搵到嘅金句：${h.r}（和合本）</cite></div>`).join('')}
    ${S.notes.length?`<h3 class="serif">你途中寫低嘅諗法</h3>${S.notes.map(n=>`<div class="outcome small"><b>${n.l}</b>　${esc(n.t)}</div>`).join('')}`:''}
    <div class="verse"><blockquote>${V.end.t}</blockquote><cite>${V.end.c}</cite></div>
-   <h3 class="serif" style="margin-top:0">小組分享</h3>
-   <ol class="qs">
-    <li>你揀科最大嘅理由係咩？興趣、前途、朋友，定屋企人？</li>
-    <li>邊一個站最難？邊一個最開心？同你揀嘅科有冇關係？</li>
-    <li>3個理想達成咗幾多？30歲嘅你，其實最在乎邊一樣？</li>
-    <li>「像是給主做的」：揀科同讀書，可以點樣做畀主？</li>
-    <li>講一樣你揀科最擔心嘅嘢，等組員為你祈禱。</li>
-   </ol>
    <button class="btn ghost" id="again" style="margin-top:18px">揀過另一個組合</button>
    <button class="btn ghost" id="home">返主頁</button>`);
   $('share').onclick=()=>shareCard(G,earned);$('savec').onclick=()=>saveCard(G,earned);
