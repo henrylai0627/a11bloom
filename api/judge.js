@@ -10,7 +10,7 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 export const config = { maxDuration: 30 };
 
 // Must stay in the same order as DRAW in index.html: the page sends only the index
-const TOPICS = ["一隻貓", "你理想中嘅屋企", "30歲嘅自己", "一部未來交通工具", "你最鍾意嘅食物", "你嘅團契"];
+const TOPICS = ["一個橙", "一隻貓", "一把雨遮", "一架單車", "一條魚", "一間屋", "一個十字架", "一隻手錶", "一棵樹", "一個雪糕筒"];
 const PREFIX = "data:image/png;base64,";
 const MAX_IMAGE_CHARS = 400000;
 const ORIGINS = /^https?:\/\/(a11bloom[a-z0-9-]*\.vercel\.app|localhost(:\d+)?)$/;

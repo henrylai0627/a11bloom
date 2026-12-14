@@ -630,7 +630,7 @@ function groupEvent(kind,label){
     outcome(kind==='hunt'?'你留喺課室繼續溫書。':'你冇參加，之後聽到大家講得好開心。')};
 }
 // Same order as TOPICS in api/judge.js: only the index is sent for scoring
-const DRAW=['一隻貓','你理想中嘅屋企','30歲嘅自己','一部未來交通工具','你最鍾意嘅食物','你嘅團契'];
+const DRAW=['一個橙', '一隻貓', '一把雨遮', '一架單車', '一條魚', '一間屋', '一個十字架', '一隻手錶', '一棵樹', '一個雪糕筒'];
 function doTask(t,title,cb,bank){
   if(t==='quiz')return goTo('quiz',title,'90秒內答5條選擇題',()=>quizTask(bank,title,cb));
   if(t==='math')return goTo('math',title,'45秒內答5條心算',()=>mathTask(title,cb));
