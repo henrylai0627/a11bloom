@@ -124,7 +124,7 @@ details li,.qs li{margin-bottom:6px}
 .profbtn{margin-top:8px;width:100%;display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:inherit;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer}
 .profwrap{position:fixed;inset:0;z-index:60;background:rgba(20,26,51,.4);display:flex;align-items:flex-end;justify-content:center;animation:in .2s ease-out}
 .profsheet{width:100%;max-width:560px;max-height:88dvh;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain}
-.profhead{display:flex;gap:14px;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.profhead{display:flex;gap:14px;align-items:center;padding:16px 0 12px;margin-top:-16px;border-bottom:1px solid var(--line);position:sticky;top:-16px;z-index:1;background:var(--bg)}
 .profhead img{width:51px;height:93px;image-rendering:pixelated;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px}
 .profhead>div{flex:1}.profhead .foldbtn{align-self:flex-start}
 .pname{font-size:22px;font-weight:800}
