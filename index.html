@@ -246,7 +246,8 @@ function countdown(secs,tick,done){
 const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(200)}catch{}};
 function show(html){clearTimers();app.innerHTML=`<div class="screen">${html}</div>`;window.scrollTo(0,0);const q=$('quit');if(q)q.onclick=home}
 // Meter changes are collected in `delta` so the next outcome screen can show them
-function apply(fx){for(const k in fx){if(k in S.m){const b=S.m[k];S.m[k]=clamp(b+fx[k],0,100);delta[k]=(delta[k]||0)+S.m[k]-b}else S.flags[k]=fx[k]}}
+// A meter already at 70 or more only takes half of any further gain, so it does not max out early
+function apply(fx){for(const k in fx){if(k in S.m){const b=S.m[k],v=fx[k]>0&&b>=70?Math.ceil(fx[k]/2):fx[k];S.m[k]=clamp(b+v,0,100);delta[k]=(delta[k]||0)+S.m[k]-b}else S.flags[k]=fx[k]}}
 const MN={h:'健康',b:'關係',r:'錢',p:'平安'};
 function chips(){
   const h=Object.keys(delta).filter(k=>delta[k]).map(k=>`<span class="chip ${delta[k]>0?'up':'down'}">${MN[k]} ${delta[k]>0?'+':''}${delta[k]}</span>`).join('');
@@ -274,7 +275,7 @@ function hud(){
 // ===== 主頁 =====
 function home(){
   const lives=store.get('a11-subject-lives',[]), got=store.get('a11-badges',[]);
-  let sv=store.get(SAVE,null);if(!sv||!sv.goals||!sv.subs||!sv.m)sv=null;
+  let sv=store.get(SAVE,null);if(!sv||!sv.goals||!sv.subs||!sv.m||!sv.now)sv=null; // saves without a profile predate the current step order
   show(`${demo?'<div class="outcome small" style="margin-bottom:18px"><b>🧪 導師試玩模式</b><br>唔使解鎖碼，任務自己揀評分。正式週會請用正常網址。<button class="link" id="exit" style="padding-top:6px;text-align:left">離開試玩模式</button></div>':''}<h1>揀科<br>人生</h1>
   <p style="font-size:18px;font-weight:700;margin:14px 0 0">A11BLOOMS 中三揀科週會</p>
   <div class="stripes">${Object.keys(ST).map(k=>`<span style="--c:var(--c-${k})"></span>`).join('')}</div>
@@ -378,9 +379,9 @@ function leader(){
 // What the player's life looks like now; more than one can apply
 const NOW=[
  {k:'good',n:'📈 成績幾好'},{k:'weak',n:'📉 成績麻麻'},{k:'stress',n:'😣 讀書壓力大',fx:{p:-10}},{k:'lost',n:'🤷 未知自己想點'},
- {k:'support',n:'🏠 屋企人支持我',fx:{p:5}},{k:'strict',n:'👨‍👩‍👧 屋企人管得嚴'},{k:'poor',n:'💸 零用錢唔多',fx:{r:-10}},
- {k:'dating',n:'💕 拍緊拖／有鍾意嘅人'},{k:'church',n:'⛪ 有返教會或團契',fx:{p:5}},{k:'team',n:'🏀 有玩校隊或課外活動',fx:{h:5,b:5}},
- {k:'friends',n:'🧑‍🤝‍🧑 有幾個好朋友',fx:{b:10}},{k:'alone',n:'😶 覺得冇乜人明白我',fx:{b:-10}}
+ {k:'support',n:'🏠 屋企人支持我',fx:{p:3}},{k:'strict',n:'👨‍👩‍👧 屋企人管得嚴'},{k:'poor',n:'💸 零用錢唔多',fx:{r:-10}},
+ {k:'dating',n:'💕 拍緊拖／有鍾意嘅人'},{k:'church',n:'⛪ 有返教會或團契',fx:{p:3}},{k:'team',n:'🏀 有玩校隊或課外活動',fx:{h:5,b:5}},
+ {k:'friends',n:'🧑‍🤝‍🧑 有幾個好朋友',fx:{b:5}},{k:'alone',n:'😶 覺得冇乜人明白我',fx:{b:-10}}
 ];
 const is=k=>!!(S.now&&S.now.includes(k));
 const base=()=>45+(is('good')?5:0)-(is('weak')?5:0);
@@ -878,7 +879,7 @@ function ev5(){
   const ch=[
    {l:'🙋 搵老師同學幫手',f:()=>{low.score+=10;apply({b:5});return `有同學放學陪你溫${low.n}，你慢慢跟得上。`}},
    {l:'😤 自己頂硬上',f:()=>{low.score+=4;apply({h:-5});return '你逐課慢慢追，好辛苦，但冇放棄。'}},
-   {l:'🙏 祈禱交畀天父，再約導師食飯傾',f:()=>{low.score+=6;apply({fel:true,p:10,b:3});return `導師請你食飯，聽你講晒${low.n}嘅煩惱，仲同你一齊祈禱。你冇咁驚。`}}];
+   {l:'🙏 祈禱交畀天父，再約導師食飯傾',f:()=>{low.score+=6;apply({fel:true,p:6,b:2});return `導師請你食飯，聽你講晒${low.n}嘅煩惱，仲同你一齊祈禱。你冇咁驚。`}}];
   if(S.subs.length===3)ch.push({l:`✂️ 退修${low.n}`,f:()=>{S.subs=S.subs.filter(s=>s!==low);addAll(8);S.dropped=low.n;return `你退咗${low.n}，其他科多咗時間溫，成績好返。`}});
   choiceScreen(ART.stuck,`中五，你發覺${low.n}愈嚟愈跟唔上，測驗卷愈嚟愈多紅筆。`,ch);
 }
@@ -890,30 +891,30 @@ const ev6=()=>choiceScreen(ART.night,'中六，mock 完又到 DSE，自修室坐
 
 // Family: pocket money stopped after a bad report card
 const evHome=()=>choiceScreen(ART.home,`${is('strict')?'屋企人一向管得嚴。今次':''}屋企人睇到你張成績表，話你退步咗，由今個月起唔畀零用錢。`,[
- {l:'🗣️ 冷靜同屋企人傾，講自己嘅難處',f:()=>{apply({b:8,p:5,r:-3});return '傾完之後，屋企人話睇多一個月先，仲問你使唔使幫手。'}},
- {l:'🙏 先祈禱交畀天父，再同屋企人講',f:()=>{apply({fel:true,p:10,b:6,r:-3});return '你祈完禱個心定咗，講嘢冇咁衝。屋企人第一次聽到你真正嘅諗法。'}},
+ {l:'🗣️ 冷靜同屋企人傾，講自己嘅難處',f:()=>{apply({b:5,p:3,r:-3});return '傾完之後，屋企人話睇多一個月先，仲問你使唔使幫手。'}},
+ {l:'🙏 先祈禱交畀天父，再同屋企人講',f:()=>{apply({fel:true,p:6,b:4,r:-3});return '你祈完禱個心定咗，講嘢冇咁衝。屋企人第一次聽到你真正嘅諗法。'}},
  {l:'🛵 自己搵兼職賺錢',f:()=>{addAll(-4);apply({r:10,h:-5});return '你有返錢使，但放學要返工，溫書時間少咗。'}},
  {l:'😠 嬲住唔講嘢',f:()=>{apply({b:-10,p:-5,r:-5});return '你同屋企人冷戰咗成個月，返到屋企都唔想出房。'}}]);
 // Romance in Form 5, with a follow-up before the DSE for those who are dating
 const evLove=()=>choiceScreen(ART.love,S.flags.dating?'你同佢拍咗拖一段時間。佢話想每日放學都見面，但你功課愈嚟愈多。':'有個同班同學約你單獨出街，仲話鍾意你。你對佢都有好感。',[
- {l:S.flags.dating?'💕 每日都見，拍拖行先':'💕 答應，開始拍拖',f:()=>{addAll(-3);apply({dating:true,b:8,p:5});return '你哋成日一齊，好開心，但溫書時間少咗。'}},
- {l:S.flags.dating?'📅 傾好一星期見兩次，其餘時間各自溫書':'🤝 做住好朋友先，畢業再算',f:()=>{addAll(2);apply({b:5,p:3});return S.flags.dating?'你哋定好時間表，見面嗰陣更加珍惜。':'你哋繼續做朋友，一齊溫書、一齊返團契。'}},
- {l:'🙏 祈禱，再搵導師傾吓點處理',f:()=>{apply({fel:true,p:8,b:3});return '導師冇話你應該點揀，只係陪你諗清楚：你想要一段點樣嘅關係。'}},
+ {l:S.flags.dating?'💕 每日都見，拍拖行先':'💕 答應，開始拍拖',f:()=>{addAll(-3);apply({dating:true,b:5,p:3});return '你哋成日一齊，好開心，但溫書時間少咗。'}},
+ {l:S.flags.dating?'📅 傾好一星期見兩次，其餘時間各自溫書':'🤝 做住好朋友先，畢業再算',f:()=>{addAll(2);apply({b:3,p:2});return S.flags.dating?'你哋定好時間表，見面嗰陣更加珍惜。':'你哋繼續做朋友，一齊溫書、一齊返團契。'}},
+ {l:'🙏 祈禱，再搵導師傾吓點處理',f:()=>{apply({fel:true,p:5,b:2});return '導師冇話你應該點揀，只係陪你諗清楚：你想要一段點樣嘅關係。'}},
  {l:S.flags.dating?'💔 分手，專心讀書':'🙅 婉拒，專心讀書',f:()=>{addAll(3);apply({dating:false,b:-3,p:-3});return '你有啲唔開心，但將時間放返喺讀書度。'}}]);
 const evLove6=()=>S.flags.dating?choiceScreen(ART.love,'DSE 前，你同另一半見面少咗，成日為小事嗌交。',[
- {l:'📚 約埋一齊去自修室，互相鼓勵',f:()=>{addAll(2);apply({b:5,p:3});return '你哋坐喺隔籬位各自溫書，小息先傾偈，反而關係好咗。'}},
- {l:'🙏 一齊祈禱，將關係同前路交畀天父',f:()=>{apply({fel:true,p:10,b:5});return '你哋學識先講自己嘅感受，唔再鬥嬲。'}},
+ {l:'📚 約埋一齊去自修室，互相鼓勵',f:()=>{addAll(2);apply({b:3,p:2});return '你哋坐喺隔籬位各自溫書，小息先傾偈，反而關係好咗。'}},
+ {l:'🙏 一齊祈禱，將關係同前路交畀天父',f:()=>{apply({fel:true,p:6,b:3});return '你哋學識先講自己嘅感受，唔再鬥嬲。'}},
  {l:'💔 分手',f:()=>{addAll(2);apply({dating:false,p:-10,b:-5});return '你喊咗幾晚，但朋友同導師一直陪住你。'}}]):next();
 // School team
 const evTeam=()=>choiceScreen(ART.sport,is('team')?'你玩開嘅校隊入咗學界決賽，教練要加操，每星期放學練四日。':'校隊教練見你打波有天份，叫你加入，每星期放學練三日。',[
- {l:'🏀 加入，落力練',f:()=>{addAll(-4);apply({h:12,b:8});return '你識咗一班好隊友，學界賽仲攞咗獎。不過功課要夜晚先做。'}},
+ {l:'🏀 加入，落力練',f:()=>{addAll(-4);apply({h:10,b:5});return '你識咗一班好隊友，學界賽仲攞咗獎。不過功課要夜晚先做。'}},
  {l:'⛹️ 間中同朋友打吓波就算',f:()=>{apply({h:5,b:3});return '你每個禮拜打一次波，流完汗溫書反而精神啲。'}},
  {l:'📚 推咗，專心溫書',f:()=>{addAll(3);apply({h:-3});return '你多咗時間溫書，但成日坐喺度，個人攰咗。'}}]);
 // Honesty in a test
 const evTest=()=>choiceScreen(ART.exam,'統測前一晚，同學喺 group 傳咗份「貼題」答案，話係上年嘅卷。',[
- {l:'✋ 唔睇，照自己進度溫',f:()=>{addAll(2);apply({p:8});return '你考得唔算好高分，但每一分都係自己嘅。'}},
+ {l:'✋ 唔睇，照自己進度溫',f:()=>{addAll(2);apply({p:5});return '你考得唔算好高分，但每一分都係自己嘅。'}},
  {l:'👀 睇咗先算',f:()=>{addAll(5);apply({p:-12});return '你高分咗，但老師話會查，你成個禮拜都瞓得唔好。'}},
- {l:'🙏 祈禱求天父幫你專心，再約同學一齊溫',f:()=>{addAll(3);apply({fel:true,p:10,b:5});return '你同兩個同學互相問書，發現原來大家都驚，一齊溫安心好多。'}}]);
+ {l:'🙏 祈禱求天父幫你專心，再約同學一齊溫',f:()=>{addAll(3);apply({fel:true,p:6,b:3});return '你同兩個同學互相問書，發現原來大家都驚，一齊溫安心好多。'}}]);
 
 // Random life events: one in secondary school, one in working life
 const CHANCE={
@@ -927,8 +928,8 @@ const CHANCE={
   {e:'📱',t:'你晚晚碌手機碌到凌晨，第二日上堂恰眼瞓。',fx:{h:-6},sub:-3},
   {e:'🧓',t:'學校義工服務，你去探訪獨居長者，傾咗成個下晝。',fx:{b:5,p:6}},
   {e:'🏠',t:'屋企地方細，夜晚冇位溫書，你改去自修室。',fx:{p:-4},sub:2},
-  {e:'🍜',t:'導師約你食飯，聽你講近況，仲為你祈禱。',fx:{p:8,b:4}},
-  {e:'🎤',t:'班際歌唱比賽，你同成班同學練咗成個月，攞咗季軍。',fx:{b:8}},
+  {e:'🍜',t:'導師約你食飯，聽你講近況，仲為你祈禱。',fx:{p:6,b:3}},
+  {e:'🎤',t:'班際歌唱比賽，你同成班同學練咗成個月，攞咗季軍。',fx:{b:6}},
   {e:'🗯️',t:'你同屋企人因為揀科嘅事嗌咗一場大交。',fx:{b:-6,p:-6}},
   {e:'📝',t:'默書連續三次唔合格，老師要你留堂重默。',fx:{p:-5},sub:-2}],
  adult:[
@@ -1008,8 +1009,8 @@ const ev27=()=>{S.label='27歲';choiceScreen(ART.life,'27歲，身邊嘅朋友�
 function task28(){
   S.label='28歲';
   show(`${hud()}<div class="scene">⏳</div><h2>28歲，你想將時間放喺邊？</h2>
-   <button class="choice" data-k="b">🤝 關係：喺站長面前，同一個團友講一句真心欣賞佢嘅說話<small>${ST.team}｜關係 +15</small></button>
-   <button class="choice" data-k="h">🏃 健康：平板支撐 30 秒<small>${ST.field}｜健康 +15</small></button>
+   <button class="choice" data-k="b">🤝 關係：喺站長面前，同一個團友講一句真心欣賞佢嘅說話<small>${ST.team}｜加關係</small></button>
+   <button class="choice" data-k="h">🏃 健康：平板支撐 30 秒<small>${ST.field}｜加健康</small></button>
    <button class="choice" data-k="help">🫶 幫人：陪一個未完成嘅團友去佢下一個站，幫佢打氣<small>${ST.team}｜幫到人</small></button>`);
   app.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
     const k=b.dataset.k;
