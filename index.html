@@ -69,11 +69,15 @@ textarea{width:100%;min-height:90px;border-radius:14px;border:1.5px solid var(--
 .hero{display:none}
 .screen{animation:in .3s ease-out}
 @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.hud{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:10px 0 12px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.hud{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:8px 0 10px;margin-bottom:16px;border-bottom:1px solid var(--line)}
 .lifebar{margin:-8px 0 16px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
 .lifebar img{display:block;width:100%;height:auto;image-rendering:pixelated}
 .lifebar p{margin:0;padding:8px 12px;font-size:14px;color:var(--ink)}
-.hud-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.steph{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px}
+.steph .link{padding:6px 0;width:auto;margin:0;text-align:left;display:inline}.steph span{white-space:nowrap}
+.steph~#go{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 6px 18px rgba(20,26,51,.18)}
+.steph~#go:disabled{opacity:1;background:#B9B4E8}
+.hud-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .age{font-weight:900;font-size:22px}
 .prog{height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-bottom:10px}
 .prog i{display:block;height:100%;background:var(--primary);transition:width .4s}
@@ -121,7 +125,7 @@ details li,.qs li{margin-bottom:6px}
 .card .bigcode{font-size:40px;margin:8px 0 0}
 .scene{font-size:64px;line-height:1.1;text-align:center;margin:4px 0 14px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:-8px 0 18px}
-.profbtn{margin-top:8px;width:100%;display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:inherit;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer}
+.profbtn{margin-left:10px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);font:inherit;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer}
 .profwrap{position:fixed;inset:0;z-index:60;background:rgba(20,26,51,.4);display:flex;align-items:flex-end;justify-content:center;animation:in .2s ease-out}
 .profsheet{width:100%;max-width:560px;max-height:88dvh;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain}
 .profhead{display:flex;gap:14px;align-items:center;padding:16px 0 12px;margin-top:-16px;border-bottom:1px solid var(--line);position:sticky;top:-16px;z-index:1;background:var(--bg)}
@@ -335,25 +339,28 @@ const addAll=n=>S.subs.forEach(s=>s.score+=n);
 function hud(){
   const M=[['健康','h','--c-art'],['關係','b','--c-field'],['錢','r','--c-team'],['平安','p','--c-mem']];
   const pct=Math.round(Math.max(0,S.i+1)/STEPS().length*100);
-  return `<div class="hud"><div class="prog" aria-hidden="true"><i style="width:${pct}%"></i></div><div class="hud-top"><span class="age">${S.label}</span><span class="small muted">${esc(S.name)}<button class="quit" id="quit">主頁</button></span></div>
+  return `<div class="hud"><div class="prog" aria-hidden="true"><i style="width:${pct}%"></i></div><div class="hud-top"><span class="age">${S.label}</span><span class="small muted">${esc(S.name)}<button class="quit" id="quit">主頁</button><button class="profbtn" id="profbtn">👤 檔案</button></span></div>
   <div class="meters">${M.map(([n,k,c])=>`<div class="meter">${n} ${S.m[k]}<div class="bar"><i style="width:${S.m[k]}%;background:var(${c})"></i></div></div>`).join('')}</div>
-  ${S.subs.length?`<div class="subs">${S.subs.map(s=>`<span>${s.n}${S.grades?' '+GL[S.grades[s.k]]:''}</span>`).join('')}</div>`:''}
-  <button class="profbtn" id="profbtn">👤 我嘅檔案 <span aria-hidden="true">›</span></button></div>${lifeBar()}`;
+</div>${lifeBar()}`;
 }
 
 // ===== 主頁 =====
 function home(){
   const lives=store.get('a11-subject-lives',[]), got=store.get('a11-badges',[]);
+  // Runs from earlier versions may name subjects the school no longer offers here
+  const OLD=['數學延伸 M1/M2','健康管理與社會關懷','倫理與宗教','英國文學','組合科學','科技與生活','設計與應用科技','體育','音樂'];
+  const seen=lives.filter(l=>!l.split(' → ')[0].split('＋').some(n=>OLD.includes(n))).slice(-3);
   let sv=store.get(SAVE,null);if(!sv||sv.v!==SAVE_V)sv=null; // saves from another step order would resume on the wrong step
   show(`${demo?'<div class="outcome small" style="margin-bottom:18px"><b>🧪 導師試玩模式</b><br>唔使解鎖碼，任務自己揀評分。正式週會請用正常網址。<button class="link" id="exit" style="padding-top:6px;text-align:left">離開試玩模式</button></div>':''}<h1>揀科<br>人生</h1>
   <p style="font-size:18px;font-weight:700;margin:14px 0 0">A11BLOOMS 中三揀科週會</p>
   <div class="stripes">${Object.keys(ST).map(k=>`<span style="--c:var(--c-${k})"></span>`).join('')}</div>
   <div class="legend">${Object.keys(ST).map(k=>`<span style="--c:var(--c-${k})"><i></i>${ST[k].slice(ST[k].indexOf(' ')+1)}</span>`).join('')}</div>
-  <p class="muted">揀你嘅選修科，快轉到30歲。選擇題、心算同記憶喺自己手機完成；實體任務就要跑去搵站長導師，由導師解鎖先可以行下一步。</p>
+  <div class="lifebar" style="margin:16px 0 12px"><img src="${homeArt()}" alt="" width="${LBW}" height="${LBH}"></div>
+  <p class="muted" style="margin:0">揀 2 至 3 科，快轉到 30 歲，睇吓你嘅選擇帶你去邊。<br>手機任務自己做；實體任務要搵站長解鎖。</p>
   ${sv&&!sv.done?`<button class="btn" id="cont" style="margin-top:18px">繼續上次（${esc(sv.name)}・${sv.label}）</button><button class="btn ghost" id="go">由頭開始</button>`
    :`<button class="btn" id="go" style="margin-top:18px">開始</button>${sv?'<button class="btn ghost" id="cont">睇返上次成就卡</button>':''}`}
   ${got.length?`<p class="small muted" style="margin:18px 0 0">你嘅成就簿：${BADGES.filter(b=>got.includes(b.k)).map(b=>b.i).join(' ')}（${got.length}/${BADGES.length}）</p>`:''}
-  ${lives.length?`<p class="small muted" style="margin:6px 0 0">你玩過：${lives.slice(-3).map(l=>esc(l)).join('；')}</p>`:''}
+  ${seen.length?`<p class="small muted" style="margin:6px 0 0">你玩過：${seen.map(l=>esc(l)).join('；')}</p>`:''}
   <p class="center" style="margin:22px 0 0"><button class="link" id="leader">導師入口</button></p>
   <p class="small muted" style="margin-top:22px">遊戲經過簡化。實際科目組合、大學入學要求，以學校同 JUPAS 資料為準，記得同班主任或升學輔導老師傾。</p>`);
   $('go').onclick=()=>{if(sv&&!sv.done&&!confirm('由頭開始會刪走上次未玩完嘅進度，確定？'))return;setup()};
@@ -469,17 +476,19 @@ const near=v=>v>=65?'😊 親近':v>=40?'🙂 平順':'😟 疏遠';
 const pplRows=()=>PPL.map(([k,n])=>`<li><span>${n}</span><span>${near(S.ppl[k])}</span></li>`).join('')+(S.flags.family?'<li><span>💍 另一半</span><span>已結婚</span></li>':S.flags.dating?'<li><span>💕 另一半</span><span>拍緊拖</span></li>':'');
 const logRows=a=>a.map(e=>`<li><span class="muted">${e.l}</span><span>${esc(e.t)}</span></li>`).join('');
 const base=()=>45+(is('good')?5:0)-(is('weak')?5:0);
-function setup(){
-  const now=new Set();let sex='';
-  show(`<h2>先講吓而家嘅你</h2>
+// The four setup screens show where the player is and can go back one screen
+const stepHead=n=>`<div class="steph"><button class="link" id="back">‹ 返回</button><span class="small muted">第 ${n}／4 步</span></div>`;
+function setup(pre={}){
+  const now=new Set(pre.now||[]);let sex=pre.sex||'';
+  show(`${stepHead(1)}<h2>先講吓而家嘅你</h2>
   <label for="nm" class="small muted">你個名</label>
   <input id="nm" maxlength="12" autocomplete="off" value="${esc(store.get('a11-name',''))}">
   <p class="small muted" style="margin:0">你係：</p>
-  <div class="grid" style="margin-top:8px"><button class="tog sx" aria-pressed="false" data-x="m">👦 男仔</button><button class="tog sx" aria-pressed="false" data-x="f">👧 女仔</button></div>
+  <div class="grid" style="margin-top:8px"><button class="tog sx" aria-pressed="${sex==='m'}" data-x="m">👦 男仔</button><button class="tog sx" aria-pressed="${sex==='f'}" data-x="f">👧 女仔</button></div>
   <p class="small muted" style="margin:0">而家嘅你係點？可以揀多過一樣：</p>
-  <div class="grid">${NOW.map(g=>`<button class="tog nw" aria-pressed="false" data-k="${g.k}">${g.n}</button>`).join('')}</div>
+  <div class="grid">${NOW.map(g=>`<button class="tog nw" aria-pressed="${now.has(g.k)}" data-k="${g.k}">${g.n}</button>`).join('')}</div>
   <button class="btn" id="go" disabled>下一步</button>`);
-  const check=()=>{$('go').disabled=!sex||!now.size};
+  const check=()=>{$('go').disabled=!sex||!now.size};check();$('back').onclick=home;
   app.querySelectorAll('.sx').forEach(b=>b.onclick=()=>{sex=b.dataset.x;app.querySelectorAll('.sx').forEach(x=>x.setAttribute('aria-pressed',x===b));check()});
   app.querySelectorAll('.nw').forEach(b=>b.onclick=()=>{
     const k=b.dataset.k,other={good:'weak',weak:'good',dating:'crush',crush:'dating'}[k];
@@ -488,12 +497,13 @@ function setup(){
   });
   $('go').onclick=()=>{const nm=$('nm').value.trim()||'無名氏';store.set('a11-name',nm);ideals(nm,sex,[...now])};
 }
-function ideals(nm,sex,now){
-  const sel=new Set();
-  show(`<h2>30歲嘅你，理想人生係點？</h2>
-  <p class="small muted" style="margin:0">揀3樣你最想擁有嘅（<span id="cnt">0</span>/3）：</p>
-  <div class="grid">${GOALS.map(g=>`<button class="tog" aria-pressed="false" data-k="${g.k}">${g.n}</button>`).join('')}</div>
-  <button class="btn" id="go" disabled>下一步</button>`);
+function ideals(nm,sex,now,pre=[]){
+  const sel=new Set(pre);
+  show(`${stepHead(2)}<h2>30歲嘅你，理想人生係點？</h2>
+  <p class="small muted" style="margin:0">揀3樣你最想擁有嘅（<span id="cnt">${sel.size}</span>/3）：</p>
+  <div class="grid">${GOALS.map(g=>`<button class="tog" aria-pressed="${sel.has(g.k)}" data-k="${g.k}">${g.n}</button>`).join('')}</div>
+  <button class="btn" id="go" ${sel.size===3?'':'disabled'}>下一步</button>`);
+  $('back').onclick=()=>setup({sex,now});
   app.querySelectorAll('.tog').forEach(b=>b.onclick=()=>{
     const k=b.dataset.k;if(sel.has(k))sel.delete(k);else if(sel.size<3)sel.add(k);
     app.querySelectorAll('.tog').forEach(x=>x.setAttribute('aria-pressed',sel.has(x.dataset.k)));
@@ -523,18 +533,19 @@ const commit=()=>{S.i++;save();return run};
 
 function reflect(k){
   const v=V[k];
-  show(`${hud()}<p class="muted small">停一停，諗一諗</p>
+  show(`${hud()}${k==='gift'?stepHead(3):''}<p class="muted small">停一停，諗一諗</p>
    <div class="verse"><blockquote>${v.t}</blockquote><cite>${v.c}</cite></div>
    <p class="serif" style="font-size:20px">${v.q}</p>
    <label for="note" class="small muted">寫低你嘅諗法（只留喺你部手機，可以留空）</label>
    <textarea id="note"></textarea><button class="btn" id="n">繼續</button>`);
   $('n').onclick=()=>{const t=$('note').value.trim();if(t)S.notes.push({l:S.label,t});next()};
+  if(k==='gift')$('back').onclick=()=>ideals(S.name,S.sex,S.now,S.goals);
 }
 
 // ===== 2. 揀科 =====
 function choose(){
   const sel=new Set();
-  show(`${hud()}<h2>揀你5月真係諗緊揀嘅科</h2>
+  show(`${hud()}${stepHead(4)}<h2>揀你5月真係諗緊揀嘅科</h2>
   <p class="muted small">揀2或3科。3科功課多啲、出路多啲；2科輕鬆啲，可以專心讀好。下面寫住讀呢科要去邊個站做任務。</p>
   <div class="grid">${SUB.map(s=>`<button class="tog" aria-pressed="false" data-k="${s.k}">${s.e} ${s.n}<small style="--c:var(--c-${TST[s.t]})"><i></i>${ST[TST[s.t]]}</small></button>`).join('')}
    <button class="tog" aria-pressed="false" data-k="other">＋ 應用學習・其他課程<small>自己填課程名</small></button></div>
@@ -546,7 +557,8 @@ function choose(){
   </div>
   <button class="btn" id="go" disabled>確定</button>`);
   let ot='';
-  const check=()=>{const okOther=!sel.has('other')||($('on').value.trim()&&ot);$('go').disabled=sel.size<2||!okOther};
+  const check=()=>{const okOther=!sel.has('other')||($('on').value.trim()&&ot);$('go').disabled=sel.size<2||!okOther;
+    $('go').textContent=sel.size<2?`再揀 ${2-sel.size} 科（已揀 ${sel.size} 科）`:!okOther?'填好課程名同類別':`確定（已揀 ${sel.size} 科）`};
   app.querySelectorAll('.tog:not(.ot)').forEach(b=>b.onclick=()=>{
     const k=b.dataset.k;if(sel.has(k))sel.delete(k);else if(sel.size<3)sel.add(k);
     app.querySelectorAll('.tog:not(.ot)').forEach(x=>x.setAttribute('aria-pressed',sel.has(x.dataset.k)));
@@ -554,7 +566,8 @@ function choose(){
     check();
   });
   app.querySelectorAll('.ot').forEach(b=>b.onclick=()=>{ot=b.dataset.t;app.querySelectorAll('.ot').forEach(x=>x.setAttribute('aria-pressed',x===b));check()});
-  $('on').oninput=check;
+  $('on').oninput=check;check();
+  $('back').onclick=()=>{S.i=0;save();run()};
   $('go').onclick=()=>{
     S.subs=SUB.filter(s=>sel.has(s.k)).map(s=>({...s,score:base(),reason:''}));
     if(sel.has('other'))S.subs.push({k:'other',n:esc($('on').value.trim()),t:ot,...(ot==='quiz'?{q:'life'}:{}),score:base(),reason:''});
@@ -1069,6 +1082,18 @@ function lifeStage(){
   if(S.flags.abroad)return 'abroad';
   if(S.flags.family)return 'home';
   return S.path?'work':'school';
+}
+function homeArt(){
+  if(!lbCache.home0){
+    const c=document.createElement('canvas');c.width=LBW;c.height=LBH;const g=c.getContext('2d');
+    const R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+    R(0,0,LBW,LBH,SKY);cloud(R,70,5);cloud(R,122,9);R(0,36,LBW,8,'#9AA3B5');for(let i=0;i<LBW;i+=12)R(i,39,6,1,'#fff');
+    R(4,8,40,28,'#F1E6D6');R(4,8,40,3,'#C24B5A');for(let r=0;r<3;r++)for(let k=0;k<4;k++)R(8+k*9,14+r*7,5,4,'#8FB8E8');R(20,29,8,7,WOOD);R(44,16,1,20,'#888');R(45,16,6,4,'#E8366F');
+    [UNI,UNI2,{shirt:'#FFFFFF',hair:'#15131F'},{shirt:'#FFFFFF',hair:'#2B1D17',long:true}].forEach((o,i)=>sprite(R,62+i*22,36,o));
+    bm(R,151,4,G.q,'#5B4CD6');
+    lbCache.home0=c.toDataURL();
+  }
+  return lbCache.home0;
 }
 function lifeBar(){
   if(!S||!S.subs||!S.subs.length)return '';
