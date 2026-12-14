@@ -124,6 +124,10 @@ details li,.qs li{margin-bottom:6px}
 .rows{list-style:none;padding:0;margin:0}
 .rows li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line);margin:0}
 .rows.log li{justify-content:flex-start}
+.foldbtn{display:block;background:none;border:0;color:var(--muted);font:inherit;font-size:14px;padding:2px 0 10px;cursor:pointer;text-decoration:underline}
+.foldview{display:none}.folded>.foldview{display:block}.folded>:not(.hud):not(.foldview){display:none}
+.waitbar{position:sticky;bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:2px solid var(--primary);border-radius:16px;padding:12px 14px;margin-top:16px;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.waitbar .btn{width:auto;flex:none;margin:0;padding:10px 18px}
 .rows.log li span:first-child{flex:0 0 4.5em}
 .chip{font-size:14px;font-weight:700;border-radius:999px;padding:3px 12px;background:color-mix(in srgb,var(--c-field) 16%,var(--card));color:var(--c-field)}
 .chip.down{background:color-mix(in srgb,var(--err) 14%,var(--card));color:var(--err)}
@@ -265,7 +269,19 @@ function countdown(secs,tick,done){
   timers.push(setInterval(f,250));
 }
 const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(200)}catch{}};
-function show(html){clearTimers();app.innerHTML=`<div class="screen">${html}</div>`;window.scrollTo(0,0);const q=$('quit');if(q)q.onclick=home}
+function show(html){clearTimers();app.innerHTML=`<div class="screen">${html}</div>`;window.scrollTo(0,0);const q=$('quit');if(q)q.onclick=home;addFold()}
+// On a choice screen the choices can be folded away to read the life log, with a bar at the bottom to bring them back
+function addFold(){
+  const sc=app.querySelector('.screen'),first=sc.querySelector('.choice');
+  if(!first||!sc.querySelector('.hud')||!S||!S.log||!S.log.length)return;
+  const b=document.createElement('button');b.className='foldbtn';b.textContent='▾ 收埋選擇，睇返人生紀錄';first.before(b);
+  const v=document.createElement('div');v.className='foldview';
+  v.innerHTML=`<h3>人生紀錄</h3><p class="small muted" style="margin:0 0 6px">最新嘅喺最頂</p><ul class="rows log">${logRows(S.log.slice().reverse())}</ul>
+   <div class="waitbar"><div><b>有一個抉擇正在等你</b><br><span class="small muted">${S.label}</span></div><button class="btn" id="unfold">重新展開</button></div>`;
+  sc.append(v);
+  b.onclick=()=>{sc.classList.add('folded');window.scrollTo(0,0)};
+  $('unfold').onclick=()=>{sc.classList.remove('folded');window.scrollTo(0,0)};
+}
 // Meter changes are collected in `delta` so the next outcome screen can show them
 // A meter already at 70 or more only takes half of any further gain, so it does not max out early
 function apply(fx){for(const k in fx){if(k in S.m){const b=S.m[k],v=fx[k]>0&&b>=70?Math.ceil(fx[k]/2):fx[k];S.m[k]=clamp(b+v,0,100);delta[k]=(delta[k]||0)+S.m[k]-b}else if(k in S.ppl)S.ppl[k]=clamp(S.ppl[k]+fx[k],0,100);else S.flags[k]=fx[k]}}
