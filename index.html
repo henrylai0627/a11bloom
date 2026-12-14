@@ -121,10 +121,16 @@ details li,.qs li{margin-bottom:6px}
 .card .bigcode{font-size:40px;margin:8px 0 0}
 .scene{font-size:64px;line-height:1.1;text-align:center;margin:4px 0 14px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:-8px 0 18px}
-.prof{margin-top:8px;padding:6px 12px;border-radius:12px;font-size:14px}
-.prof summary{font-size:14px}
-.prof .pbody{max-height:42vh;overflow:auto}
-.prof p{margin:8px 0 2px}
+.profbtn{margin-top:8px;width:100%;display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:inherit;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer}
+.profwrap{position:fixed;inset:0;z-index:60;background:rgba(20,26,51,.4);display:flex;align-items:flex-end;justify-content:center;animation:in .2s ease-out}
+.profsheet{width:100%;max-width:560px;max-height:88dvh;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain}
+.profhead{display:flex;gap:14px;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.profhead img{width:51px;height:93px;image-rendering:pixelated;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px}
+.profhead>div{flex:1}.profhead .foldbtn{align-self:flex-start}
+.pname{font-size:22px;font-weight:800}
+.profsheet h4{margin:16px 0 6px;font-size:14px;color:var(--muted)}
+.rows.ppl li{align-items:center}.rows.ppl li>span:first-child{flex:0 0 6.5em}
+.pbar{flex:1;height:8px;border-radius:999px;background:var(--line);overflow:hidden}.pbar i{display:block;height:100%;background:var(--c-field)}
 .ptags{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
 .ptags span{white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--bg)}
 .rows{list-style:none;padding:0;margin:0}
@@ -332,12 +338,7 @@ function hud(){
   return `<div class="hud"><div class="prog" aria-hidden="true"><i style="width:${pct}%"></i></div><div class="hud-top"><span class="age">${S.label}</span><span class="small muted">${esc(S.name)}<button class="quit" id="quit">主頁</button></span></div>
   <div class="meters">${M.map(([n,k,c])=>`<div class="meter">${n} ${S.m[k]}<div class="bar"><i style="width:${S.m[k]}%;background:var(${c})"></i></div></div>`).join('')}</div>
   ${S.subs.length?`<div class="subs">${S.subs.map(s=>`<span>${s.n}${S.grades?' '+GL[S.grades[s.k]]:''}</span>`).join('')}</div>`:''}
-  <details class="prof"><summary>👤 我嘅檔案</summary><div class="pbody">
-   <p><b>而家嘅你</b></p><div class="ptags"><span>${S.sex==='f'?'👧 女仔':'👦 男仔'}</span>${S.now.map(k=>`<span>${NOW.find(n=>n.k===k).n}</span>`).join('')}</div>
-   <p><b>理想</b></p><div class="ptags">${S.goals.map(k=>`<span>${GOALS.find(g=>g.k===k).n}</span>`).join('')}</div>
-   <p><b>身邊嘅人</b></p><ul class="rows">${pplRows()}</ul>
-   ${S.log.length?`<p><b>人生紀錄</b>（最近 6 項）</p><ul class="rows log">${logRows(S.log.slice(-6).reverse())}</ul>`:''}
-  </div></details></div>${lifeBar()}`;
+  <button class="profbtn" id="profbtn">👤 我嘅檔案 <span aria-hidden="true">›</span></button></div>${lifeBar()}`;
 }
 
 // ===== 主頁 =====
@@ -1031,6 +1032,36 @@ Object.keys(SCENES).forEach(k=>Object.defineProperty(ART,k,{enumerable:true,get(
   const id=k+look().id;
   return pxCache[id]||(pxCache[id]=`<img src="${sceneCanvas(k).toDataURL()}" alt="${SCENES[k][0]}" width="${PXW}" height="${PXH}" style="width:min(100%,256px);height:auto;image-rendering:pixelated;border-radius:12px;display:block;margin:0 auto">`);
 }}));
+
+// ===== Profile sheet: who the player is, their subjects, ideals, people and full life log =====
+let portraitCache={};
+function portrait(){
+  const me=look();
+  if(!portraitCache[me.id]){const c=document.createElement('canvas');c.width=17;c.height=31;const g=c.getContext('2d');
+    sprite((x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)},2,30,{...me,prop:undefined});portraitCache[me.id]=c.toDataURL()}
+  return portraitCache[me.id];
+}
+function openProfile(){
+  if(document.querySelector('.profwrap'))return;
+  const prevOverflow=document.body.style.overflow;
+  const ppl=PPL.map(([k,n])=>`<li><span>${n}</span><span class="pbar"><i style="width:${S.ppl[k]}%"></i></span><span class="small">${near(S.ppl[k])}</span></li>`).join('')
+    +(S.flags.family?'<li><span>💍 另一半</span><span class="pbar"><i style="width:90%"></i></span><span class="small">😊 親近</span></li>':S.flags.dating?'<li><span>💕 另一半</span><span class="pbar"><i style="width:75%"></i></span><span class="small">😊 拍緊拖</span></li>':'');
+  const subs=S.subs.map(x=>`<span>${x.e||''} ${esc(x.n)}${S.grades?` <b>${GL[S.grades[x.k]]}</b>`:''}</span>`).join('');
+  const w=document.createElement('div');w.className='profwrap';
+  w.innerHTML=`<div class="profsheet" role="dialog" aria-label="我嘅檔案">
+   <div class="profhead"><img src="${portrait()}" alt="" width="17" height="31"><div><div class="small muted">${S.sex==='f'?'👧 女仔':'👦 男仔'}・${esc(S.label)}</div><div class="pname">${esc(S.name)}</div><div class="small muted">${S.path?`${S.path.e||''} ${esc(S.path.job||S.path.n)}`:'中學生'}</div></div><button class="foldbtn" id="profx" aria-label="關閉">✕</button></div>
+   <h4>選修科</h4><div class="ptags">${subs}</div>
+   <h4>30歲嘅理想</h4><div class="ptags">${S.goals.map(k=>`<span>${GOALS.find(g=>g.k===k).n}</span>`).join('')}</div>
+   <h4>開始嗰陣嘅你</h4><div class="ptags">${S.now.map(k=>`<span>${NOW.find(n=>n.k===k).n}</span>`).join('')}</div>
+   <h4>身邊嘅人</h4><ul class="rows ppl">${ppl}</ul>
+   ${S.found&&S.found.length?`<h4>金句卡</h4><p class="small" style="margin:0">📖 搵到 ${S.found.length} 張</p>`:''}
+   ${S.log.length?`<h4>人生紀錄</h4><ul class="rows log">${logRows(S.log.slice().reverse())}</ul>`:''}
+  </div>`;
+  document.body.append(w);document.body.style.overflow='hidden';
+  const close=()=>{w.remove();document.body.style.overflow=prevOverflow};
+  w.onclick=e=>{if(e.target===w||e.target.id==='profx')close()};
+}
+app.addEventListener('click',e=>{if(e.target.closest('#profbtn'))openProfile()});
 
 // ===== Life banner: a wide strip under the HUD showing where the player is and who is with them =====
 const LBW=160,LBH=44,lbCache={};
