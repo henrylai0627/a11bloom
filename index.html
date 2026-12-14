@@ -181,11 +181,10 @@ const SUB=[
  {k:'bafs',e:'💼',n:'企會財',t:'quiz',q:'biz'},{k:'bio',e:'🧬',n:'生物',t:'quiz',q:'sci'},{k:'chem',e:'🧪',n:'化學',t:'quiz',q:'sci'},
  {k:'chist',e:'🏯',n:'中國歷史',t:'quiz',q:'chist'},{k:'geog',e:'🌏',n:'地理',t:'quiz',q:'geog'},{k:'ict',e:'💻',n:'資訊及通訊科技',t:'quiz',q:'ict'},
  {k:'m1',e:'📐',n:'數學延伸 M2',t:'math'},{k:'lang',e:'🗣️',n:'日語',t:'mem'},
- {k:'music',e:'🎵',n:'應用學習・流行音樂',t:'perform'},{k:'pe',e:'🏃',n:'應用學習・運動及體適能',t:'run'},{k:'dat',e:'🛠️',n:'應用學習・設計／動畫',t:'draw'},
- {k:'tl',e:'🍰',n:'應用學習・甜品／酒店',t:'quiz',q:'life'},{k:'hmsc',e:'🏥',n:'應用學習・健康護理',t:'quiz',q:'life'}
+ {k:'pe',e:'🏃',n:'應用學習・運動及體適能',t:'run'}
 ];
 const TST={math:'math',mem:'mem',quiz:'quiz',draw:'art',perform:'art',run:'field'};
-const OTYPES=[['math','計數類'],['mem','記憶類'],['draw','創作類'],['run','體能類']];
+const OTYPES=[['quiz','常識類'],['math','計數類'],['mem','記憶類'],['draw','畫畫類'],['perform','音樂表演類'],['run','體能類']];
 const REASONS=['興趣','將來搵工','成績好','朋友都揀','屋企人想','未諗過'];
 const GOALS=[
  {k:'uni',n:'🎓 讀大學',ok:S=>S.path&&S.path.uni},
@@ -520,7 +519,7 @@ function choose(){
   $('on').oninput=check;
   $('go').onclick=()=>{
     S.subs=SUB.filter(s=>sel.has(s.k)).map(s=>({...s,score:base(),reason:''}));
-    if(sel.has('other'))S.subs.push({k:'other',n:esc($('on').value.trim()),t:ot,score:base(),reason:''});
+    if(sel.has('other'))S.subs.push({k:'other',n:esc($('on').value.trim()),t:ot,...(ot==='quiz'?{q:'life'}:{}),score:base(),reason:''});
     S.real=S.subs.map(s=>s.n);next();
   };
 }
