@@ -118,6 +118,15 @@ details li,.qs li{margin-bottom:6px}
 .chip{font-size:14px;font-weight:700;border-radius:999px;padding:3px 12px;background:color-mix(in srgb,var(--c-field) 16%,var(--card));color:var(--c-field)}
 .chip.down{background:color-mix(in srgb,var(--err) 14%,var(--card));color:var(--err)}
 .timer.low{color:var(--err)}
+.segs{display:flex;gap:6px}
+.segs i{flex:1;height:14px;border-radius:999px;background:var(--card);border:1.5px solid var(--line)}
+.segs i.ok{background:var(--c-field);border-color:var(--c-field)}
+.segs i.bad{background:var(--err);border-color:var(--err)}
+.opt{padding:18px 16px;font-weight:500;box-shadow:0 3px 0 var(--line)}
+.opt[aria-pressed=true]{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 12%,var(--card));box-shadow:0 3px 0 var(--primary)}
+.opt.right{border-color:var(--c-field);background:color-mix(in srgb,var(--c-field) 16%,var(--card));box-shadow:0 3px 0 var(--c-field)}
+.opt.wrong{border-color:var(--err);background:color-mix(in srgb,var(--err) 12%,var(--card));box-shadow:0 3px 0 var(--err)}
+.btn.ok{background:var(--c-field);box-shadow:0 4px 0 color-mix(in srgb,var(--c-field) 70%,#000)}
 .dots{display:flex;justify-content:center;gap:8px;margin:12px 0 0}
 .dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}
 .dots i.ok{background:var(--c-field)}
@@ -319,7 +328,7 @@ function leader(){
    <p class="small" style="margin:0">團友揀 2–3 科選修，由中三快轉到 30 歲，睇吓揀科點影響人生，最後有一張成就卡。全程大約 50 分鐘。</p>
    <p class="small" style="margin:10px 0 4px"><b>兩類任務</b></p>
    <ul class="small">
-    <li><b>手機任務</b>（唔使搵導師）：選擇題 60 秒答 5 題（中三學過嘅嘢）、心算 45 秒答 5 題、記憶記 5 個圖案次序。App 自動計分，做完即過。</li>
+    <li><b>手機任務</b>（唔使搵導師）：選擇題 90 秒答 5 題（中三學過嘅嘢）、心算 45 秒答 5 題、記憶記 5 個圖案次序。App 自動計分，做完即過。</li>
     <li><b>實體任務</b>（要導師批准）：創作站畫畫，音樂科會邀請導師一齊夾 band 表演；操場站跑圈、掌上壓；團隊站二人三足、欣賞團友、幫人。</li>
    </ul>
    <p class="small" style="margin:10px 0 4px"><b>實體任務點批准</b></p>
@@ -586,7 +595,7 @@ function groupEvent(kind,label){
 }
 const DRAW=['一隻貓','你理想中嘅屋企','30歲嘅自己','一部未來交通工具','你最鍾意嘅食物','你嘅團契'];
 function doTask(t,title,cb,bank){
-  if(t==='quiz')return goTo('quiz',title,'60秒內答5條選擇題',()=>quizTask(bank,title,cb));
+  if(t==='quiz')return goTo('quiz',title,'90秒內答5條選擇題',()=>quizTask(bank,title,cb));
   if(t==='math')return goTo('math',title,'45秒內答5條心算',()=>mathTask(title,cb));
   if(t==='mem')return goTo('mem',title,'記住5個圖案嘅次序',()=>memTask(title,cb));
   if(t==='draw')return station('art',`30秒內喺紙上畫「${DRAW[Math.floor(R()*DRAW.length)]}」`,'畫完畀站長評分',title,cb,30);
@@ -673,22 +682,29 @@ const QB={
 };
 function quizTask(bank,title,cb){
   const qs=shuffle(QB[bank]||Object.values(QB).flat()).slice(0,5).map(q=>({t:q[0],ans:q[1],opts:shuffle(q.slice(1))}));
-  let i=0,right=0,over=false,busy=false;
-  show(`${hud()}<div class="timer" id="tm" aria-live="polite">60</div>
-   <p class="serif" id="q" style="font-size:20px;line-height:1.6;min-height:3.2em"></p><div id="os"></div>
-   <div class="dots" aria-hidden="true">${'<i></i>'.repeat(5)}</div><p class="fb" id="fb" aria-live="polite"></p>`);
+  let i=0,right=0,over=false,busy=false,pick=-1;
+  show(`${hud()}<p class="center" style="font-weight:700;font-size:18px;margin:0">${title}</p>
+   <p class="center small muted" style="margin:10px 0 6px;font-weight:700"><span id="qn">1/5</span>　⏱ <span id="tm" aria-live="polite">90</span></p>
+   <div class="segs" aria-hidden="true">${'<i></i>'.repeat(5)}</div>
+   <p id="q" style="font-size:21px;font-weight:700;line-height:1.5;min-height:3em;margin:22px 0 14px"></p><div id="os"></div>
+   <p class="fb" id="fb" aria-live="polite"></p><button class="btn ok" id="cf" disabled>確認答案</button>`);
   const fin=()=>{if(over)return;over=true;clearTimers();selfDone('quiz',`答啱 ${right}/5 題`,right/5,cb)};
-  const ask=()=>{busy=false;$('q').textContent=qs[i].t;
-    $('os').innerHTML=qs[i].opts.map((o,j)=>`<button class="choice" data-j="${j}">${esc(o)}</button>`).join('');
-    app.querySelectorAll('#os .choice').forEach(b=>b.onclick=()=>{
-      if(busy||over)return;busy=true;
-      const ok=qs[i].opts[+b.dataset.j]===qs[i].ans;if(ok)right++;
-      app.querySelectorAll('.dots i')[i].className=ok?'ok':'bad';
-      $('fb').textContent=ok?'✓ 啱':`✗ 答案：${qs[i].ans}`;$('fb').style.color=ok?'var(--c-field)':'var(--err)';
-      setTimeout(()=>{if(over)return;if(++i>=5)return fin();ask()},ok?350:900);
+  const ask=()=>{busy=false;pick=-1;$('q').textContent=qs[i].t;$('qn').textContent=`${i+1}/5`;$('fb').textContent='';$('cf').disabled=true;
+    $('os').innerHTML=qs[i].opts.map((o,j)=>`<button class="choice opt" aria-pressed="false" data-j="${j}">${esc(o)}</button>`).join('');
+    app.querySelectorAll('#os .opt').forEach(b=>b.onclick=()=>{
+      if(busy||over)return;pick=+b.dataset.j;$('cf').disabled=false;
+      app.querySelectorAll('#os .opt').forEach(x=>x.setAttribute('aria-pressed',x===b));
     })};
+  $('cf').onclick=()=>{
+    if(busy||over||pick<0)return;busy=true;$('cf').disabled=true;
+    const ok=qs[i].opts[pick]===qs[i].ans;if(ok)right++;
+    app.querySelectorAll('#os .opt').forEach(x=>{const o=qs[i].opts[+x.dataset.j];if(o===qs[i].ans)x.classList.add('right');else if(+x.dataset.j===pick)x.classList.add('wrong')});
+    app.querySelectorAll('.segs i')[i].className=ok?'ok':'bad';
+    $('fb').textContent=ok?'✓ 啱':`✗ 答案：${qs[i].ans}`;$('fb').style.color=ok?'var(--c-field)':'var(--err)';
+    setTimeout(()=>{if(over)return;if(++i>=5)return fin();ask()},ok?600:1300);
+  };
   ask();
-  countdown(60,s=>{$('tm').textContent=s;$('tm').classList.toggle('low',s<=10)},()=>{buzz();fin()});
+  countdown(90,s=>{$('tm').textContent=s;$('tm').style.color=s<=10?'var(--err)':''},()=>{buzz();fin()});
 }
 const EMO=['🍎','🚌','📖','⚽','🎧','🌙','🐱','✏️','☕','🌈','🔑','🎈'];
 function memTask(title,cb){
