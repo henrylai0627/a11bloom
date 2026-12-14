@@ -45,7 +45,7 @@ button:active:not(:disabled){transform:scale(.98)}
 .btn+.btn{margin-top:10px}
 :focus-visible{outline:3px solid var(--primary);outline-offset:3px}
 .choice{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:15px 16px;margin-bottom:10px;font-size:17px;line-height:1.5;transition:border-color .15s}
-.choice:hover{border-color:var(--primary)}
+@media(hover:hover){.choice:hover{border-color:var(--primary)}}
 .choice small{display:block;color:var(--muted);font-size:14px;margin-top:4px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 20px}
 .tog{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px;font-size:15px;text-align:left;line-height:1.4;font-weight:500}
@@ -1214,7 +1214,9 @@ function end(){
    <button class="btn ghost" id="again" style="margin-top:18px">揀過另一個組合</button>
    <button class="btn ghost" id="home">返主頁</button>`);
   let ready=null;cardBlob(G,earned).then(b=>{ready=new File([b],'a11blooms-card.png',{type:'image/png'})});
-  $('share').onclick=()=>shareCard(G,earned,ready);$('savec').onclick=()=>saveCard(G,earned);
+  // Ignore taps in the first moment: the tap on the previous screen's button can land here on iPhone.
+  const shown=Date.now(),late=()=>Date.now()-shown>700;
+  $('share').onclick=()=>late()&&shareCard(G,earned,ready);$('savec').onclick=()=>late()&&saveCard(G,earned);
   $('again').onclick=setup;$('home').onclick=home;
 }
 home();
