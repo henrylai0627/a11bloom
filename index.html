@@ -1095,25 +1095,18 @@ function cardImage(G,earned){
   T('a11bloom.vercel.app',W/2,H-100,30,'#585D8A',500,'center');
   return c;
 }
-// Text version of the result, for chat apps
-const shareText=(hit,earned)=>`🎓 揀科人生｜A11BLOOMS
-${S.name}：${S.subs.map(s=>s.n).join('＋')}
-${S.path.e} 30歲做咗${S.path.job}
-🎯 理想人生達成 ${hit}/3
-🏅 ${BADGES.filter(b=>earned.includes(b.k)).map(b=>b.i).join('')}
-你揀科又會行到邊？ https://a11bloom.vercel.app`;
 const cardBlob=async(G,earned)=>{try{await document.fonts.ready}catch{}return new Promise(r=>cardImage(G,earned).toBlob(r,'image/png'))};
 async function saveCard(G,earned){
   const a=document.createElement('a');a.href=URL.createObjectURL(await cardBlob(G,earned));a.download='a11blooms-card.png';a.click();
 }
-// Other apps (Signal, Instagram...) go through the phone's share sheet, with the card image when the browser allows files
-async function shareCard(G,earned,hit){
-  const text=shareText(hit,earned),file=new File([await cardBlob(G,earned)],'a11blooms-card.png',{type:'image/png'});
+// Sends the card as an image through the phone's share sheet (WhatsApp, Signal, Instagram...).
+// Browsers that cannot share files save the image instead.
+async function shareCard(G,earned){
+  const file=new File([await cardBlob(G,earned)],'a11blooms-card.png',{type:'image/png'});
   try{
-    if(navigator.canShare&&navigator.canShare({files:[file]}))return await navigator.share({files:[file],text});
-    if(navigator.share)return await navigator.share({text});
+    if(navigator.canShare&&navigator.canShare({files:[file]}))return await navigator.share({files:[file]});
   }catch(e){if(e.name==='AbortError')return}
-  try{await navigator.clipboard.writeText(text);alert('已經複製分享文字，可以貼去任何 App。')}catch{saveCard(G,earned)}
+  await saveCard(G,earned);alert('呢個瀏覽器唔支援直接分享圖片，已經幫你儲存張成就卡。喺 WhatsApp／Signal 揀返張相就 send 得。');
 }
 
 // ===== 7. 結局＋成就卡 =====
@@ -1137,8 +1130,7 @@ function end(){
     <div class="badges">${BADGES.map(b=>{const on=earned.includes(b.k);return `<div class="badge ${on?'on':'off'} ${S.newB.includes(b.k)?'new':''}"><b>${b.i}</b>${b.n}</div>`}).join('')}</div>
    </div>
    <p class="small muted center" style="margin-bottom:10px">理想人生達成 ${hit}/3</p>
-   <button class="btn" id="wa" style="background:#128C7E;color:#fff">WhatsApp 分享</button>
-   <button class="btn ghost" id="share">📤 分享去 Signal／其他 App</button>
+   <button class="btn" id="share" style="background:#128C7E;color:#fff">📤 分享成就卡圖片（WhatsApp／Signal）</button>
    <button class="btn ghost" id="savec">🖼️ 儲存成就卡圖片</button>
    <h3 class="serif">你嘅揀科</h3>
    <table>${S.subs.map(s=>`<tr><td>${s.n}<br><span class="small muted">理由：${s.reason}</span></td><td>${GL[S.grades[s.k]]}</td></tr>`).join('')}</table>
@@ -1157,8 +1149,7 @@ function end(){
    </ol>
    <button class="btn ghost" id="again" style="margin-top:18px">揀過另一個組合</button>
    <button class="btn ghost" id="home">返主頁</button>`);
-  $('wa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(shareText(hit,earned)),'_blank');
-  $('share').onclick=()=>shareCard(G,earned,hit);$('savec').onclick=()=>saveCard(G,earned);
+  $('share').onclick=()=>shareCard(G,earned);$('savec').onclick=()=>saveCard(G,earned);
   $('again').onclick=setup;$('home').onclick=home;
 }
 home();
