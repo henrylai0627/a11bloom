@@ -317,8 +317,14 @@ function addFold(){
 // A meter already at 70 or more only takes half of any further gain, so it does not max out early
 function apply(fx){for(const k in fx){if(k in S.m){const b=S.m[k],v=fx[k]>0&&b>=70?Math.ceil(fx[k]/2):fx[k];S.m[k]=clamp(b+v,0,100);delta[k]=(delta[k]||0)+S.m[k]-b}else if(k in S.ppl)S.ppl[k]=clamp(S.ppl[k]+fx[k],0,100);else S.flags[k]=fx[k]}}
 const MN={h:'健康',b:'關係',r:'錢',p:'平安'};
+// Until DSE the bar shows 學業 (average of the electives) in place of 錢; money is still counted behind the scenes
+const atSchool=()=>!!(S&&S.subs&&!S.path);
+const study=()=>S.subs.length?clamp(Math.round(S.subs.reduce((a,x)=>a+x.score,0)/S.subs.length),0,100):0;
+let studyBase=0;
 function chips(){
-  const h=Object.keys(delta).filter(k=>delta[k]).map(k=>`<span class="chip ${delta[k]>0?'up':'down'}">${MN[k]} ${delta[k]>0?'+':''}${delta[k]}</span>`).join('');
+  const school=atSchool();
+  let h=Object.keys(delta).filter(k=>delta[k]&&!(school&&k==='r')).map(k=>`<span class="chip ${delta[k]>0?'up':'down'}">${MN[k]} ${delta[k]>0?'+':''}${delta[k]}</span>`).join('');
+  if(school){const d=study()-studyBase;if(d)h+=`<span class="chip ${d>0?'up':'down'}">學業 ${d>0?'+':''}${d}</span>`;studyBase=study()}
   delta={};return h?`<div class="chips">${h}</div>`:'';
 }
 // Progress is saved at every step so a reload or a closed tab can resume
@@ -337,10 +343,11 @@ function outcome(html,title,pre,ico){
 }
 const addAll=n=>S.subs.forEach(s=>s.score+=n);
 function hud(){
-  const M=[['健康','h','--c-art'],['關係','b','--c-field'],['錢','r','--c-team'],['平安','p','--c-mem']];
+  const M=[['健康','h','--c-art'],['關係','b','--c-field'],atSchool()?['學業','study','--c-quiz']:['錢','r','--c-team'],['平安','p','--c-mem']];
+  const val=k=>k==='study'?(S.subs.length?study():'–'):S.m[k];
   const pct=Math.round(Math.max(0,S.i+1)/STEPS().length*100);
   return `<div class="hud"><div class="prog" aria-hidden="true"><i style="width:${pct}%"></i></div><div class="hud-top"><span class="age">${S.label}</span><span class="small muted">${esc(S.name)}<button class="quit" id="quit">主頁</button><button class="profbtn" id="profbtn">👤 檔案</button></span></div>
-  <div class="meters">${M.map(([n,k,c])=>`<div class="meter">${n} ${S.m[k]}<div class="bar"><i style="width:${S.m[k]}%;background:var(${c})"></i></div></div>`).join('')}</div>
+  <div class="meters">${M.map(([n,k,c])=>`<div class="meter">${n} ${val(k)}<div class="bar"><i style="width:${+val(k)||0}%;background:var(${c})"></i></div></div>`).join('')}</div>
 </div>${lifeBar()}`;
 }
 
@@ -526,7 +533,7 @@ const STEPS=()=>[
  ()=>subjEvent(2,'中六'), evTest, ()=>groupEvent('hunt','中六'), evLove6, ev6,
  dse, path, ()=>reflect('dse'), job, life23, workTask, bud25, ev25, ()=>chance('adult'), ev27, task28, life29, ev28, ()=>reflect('r30'), end
 ];
-const run=()=>{delta={};STEPS()[S.i]()};
+const run=()=>{delta={};studyBase=atSchool()?study():0;STEPS()[S.i]()};
 const next=()=>{S.i++;save();run()};
 // Advance and save now, return the function that opens the next step
 const commit=()=>{S.i++;save();return run};
