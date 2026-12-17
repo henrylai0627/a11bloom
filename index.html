@@ -396,7 +396,7 @@ function leader(){
     <button data-s="0">✓</button>${[1,2,3,4,5].map(n=>`<button data-s="${n}">${n}</button>`).join('')}</div>
    <button class="link" data-s="${SKIP}" style="padding:0 0 14px">學生做唔到？出「跳過碼」（當冇做）</button>
    <div id="uc"></div>
-   <button class="btn ghost" id="cards">金句卡</button><button class="btn ghost" id="back">返主頁</button>
+   <button class="btn ghost" id="stats">全班統計</button><button class="btn ghost" id="cards">金句卡</button><button class="btn ghost" id="back">返主頁</button>
   <details><summary>導師簡介（點玩、點批准）</summary>
    <p class="small" style="margin:10px 0 4px"><b>遊戲係咩</b></p>
    <p class="small" style="margin:0">團友揀 2–3 科選修，由中三快轉到 30 歲，睇吓揀科點影響人生，最後有一張成就卡。全程大約 50 分鐘。</p>
@@ -459,12 +459,36 @@ function leader(){
     $('uc').innerHTML=`<p class="small muted center" style="margin:6px 0 0">${s===SKIP?'跳過碼':`解鎖碼（${s?s+'分':'確認'}）`}</p><div class="bigcode">${unlockCode(c,s)}</div>`;
   });
   $('back').onclick=home;
+  $('stats').onclick=classStats;
   $('cards').onclick=()=>{
     show(`<h2>金句卡</h2><p class="small muted">截圖或者抄落卡紙，收埋喺學校唔同地方。學生搵到就輸入卡上嘅碼。</p>
      ${HUNT.map(h=>`<div class="card"><div class="serif">${h.v}</div><div class="small muted">${h.r}（和合本）</div><div class="bigcode">${h.c}</div></div>`).join('')}
      <button class="btn ghost" id="back">返導師解鎖</button>`);
     $('back').onclick=leader;
   };
+}
+
+// Leader view of the anonymous class stats; labels come from the game's own lists, never from the server
+async function classStats(){
+  show(`<h2>全班統計</h2><div id="sx"><p class="small muted">載入緊…</p></div>
+   <button class="btn" id="rf">重新整理</button><button class="btn ghost" id="rs">清零</button><button class="btn ghost" id="back">返導師解鎖</button>`);
+  $('back').onclick=leader;$('rf').onclick=classStats;
+  const call=op=>fetch('/api/stats',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:LEADER_PIN,op})}).then(r=>{if(!r.ok)throw 0;return r.json()});
+  $('rs').onclick=async()=>{if(!confirm('清除所有統計？清咗就冇得返轉頭。'))return;try{await call('reset');classStats()}catch{$('sx').innerHTML='<p class="err">清唔到，檢查吓網絡再試</p>'}};
+  let d;try{d=await call('get')}catch{$('sx').innerHTML='<p class="err">載入唔到，檢查吓網絡再試</p>';return}
+  const n=+d.n||0;
+  if(n<5){$('sx').innerHTML=`<p><b>${n}</b> 人玩完</p><p class="small muted">少過 5 個人，為咗保護私隱暫時只顯示人數。</p>`;return}
+  const rows=(c,label)=>Object.entries(c||{}).map(([k,v])=>[label(k),+v||0]).filter(x=>x[0]).sort((a,b)=>b[1]-a[1])
+    .map(([l,v])=>`<li><span>${l}</span><span>${v} 人</span></li>`).join('')||'<li><span class="muted">未有</span></li>';
+  const sub=k=>k==='other'?'其他課程':(SUB.find(x=>x.k===k)||{}).n;
+  const path=k=>{const p=PATHS[+k];return p&&`${p.e} ${p.job}（${p.n}）`};
+  const goal=k=>(GOALS.find(g=>g.k===k)||{}).n;
+  const goalRows=Object.entries(d.goals||{}).map(([k,v])=>[goal(k),+v||0,+(d.goalHit||{})[k]||0]).filter(x=>x[0]).sort((a,b)=>b[1]-a[1])
+    .map(([l,v,h])=>`<li><span>${l}</span><span>${v} 人揀・${h} 人達成</span></li>`).join('');
+  $('sx').innerHTML=`<p><b>${n}</b> 人玩完・平均達成理想 <b>${+d.avgHit||0}</b>/3・平均搵到金句卡 <b>${+d.avgFound||0}</b> 張・<b>${+d.dropped||0}</b> 人中五退修</p>
+   <h3 class="serif">揀科</h3><ul class="rows">${rows(d.subs,sub)}</ul>
+   <h3 class="serif">30歲做緊咩</h3><ul class="rows">${rows(d.paths,path)}</ul>
+   <h3 class="serif">理想</h3><ul class="rows">${goalRows}</ul>`;
 }
 
 // ===== 1. 理想人生 =====
@@ -1403,6 +1427,15 @@ async function shareCard(G,earned,ready){
 }
 
 // ===== 7. 結局＋成就卡 =====
+// Anonymous class stats: subject keys only (typed course names count as 'other'), never names or notes
+function sendStats(G){
+  let rid=store.get('a11-rid','');
+  if(!rid){rid=Math.random().toString(36).slice(2,12)+Date.now().toString(36);store.set('a11-rid',rid)}
+  const rec={rid,subs:S.real.map(n=>(SUB.find(x=>x.n===n)||{k:'other'}).k),path:PATHS.indexOf(S.path),
+    goals:G.map(g=>g.k),hit:G.filter(g=>g.ok(S)).map(g=>g.k),found:(S.found||[]).length,dropped:!!S.dropped};
+  fetch('/api/stats',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(rec),keepalive:true})
+   .then(r=>{if(r.ok){S.sent=true;save()}}).catch(()=>{});
+}
 function end(){
   const G=S.goals.map(k=>GOALS.find(g=>g.k===k)), hit=G.filter(g=>g.ok(S)).length;
   const earned=BADGES.filter(b=>b.ok(S)).map(b=>b.k);
@@ -1414,6 +1447,7 @@ function end(){
     lives.push(`${S.real.join('＋')} → ${S.path.n}（${hit}/3）`);store.set('a11-subject-lives',lives.slice(-10));
     S.newB=earned.filter(k=>!before.includes(k));S.done=true;save();
   }
+  if(!S.sent&&!demo)sendStats(G);
   show(`<div class="result">
     <p class="small muted" style="margin:0">A11BLOOMS 揀科人生</p>
     <h2 style="margin:0 0 4px">${esc(S.name)}嘅成就卡</h2>
