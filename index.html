@@ -472,12 +472,12 @@ function leader(){
 async function classStats(){
   show(`<h2>全班統計</h2><div id="sx"><p class="small muted">載入緊…</p></div>
    <button class="btn" id="rf">重新整理</button><button class="btn ghost" id="rs">清零</button><button class="btn ghost" id="back">返導師解鎖</button>`);
-  $('back').onclick=leader;$('rf').onclick=classStats;
+  const sx=$('sx');$('back').onclick=leader;$('rf').onclick=classStats;
   const call=op=>fetch('/api/stats',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:LEADER_PIN,op})}).then(r=>{if(!r.ok)throw 0;return r.json()});
-  $('rs').onclick=async()=>{if(!confirm('清除所有統計？清咗就冇得返轉頭。'))return;try{await call('reset');classStats()}catch{$('sx').innerHTML='<p class="err">清唔到，檢查吓網絡再試</p>'}};
-  let d;try{d=await call('get')}catch{$('sx').innerHTML='<p class="err">載入唔到，檢查吓網絡再試</p>';return}
+  $('rs').onclick=async()=>{if(!confirm('清除所有統計？清咗就冇得返轉頭。'))return;try{await call('reset');classStats()}catch{sx.innerHTML='<p class="err">清唔到，檢查吓網絡再試</p>'}};
+  let d;try{d=await call('get')}catch{sx.innerHTML='<p class="err">載入唔到，檢查吓網絡再試</p>';return}
   const n=+d.n||0;
-  if(n<5){$('sx').innerHTML=`<p><b>${n}</b> 人玩完</p><p class="small muted">少過 5 個人，為咗保護私隱暫時只顯示人數。</p>`;return}
+  if(n<5){sx.innerHTML=`<p><b>${n}</b> 人玩完</p><p class="small muted">少過 5 個人，為咗保護私隱暫時只顯示人數。</p>`;return}
   const rows=(c,label)=>Object.entries(c||{}).map(([k,v])=>[label(k),+v||0]).filter(x=>x[0]).sort((a,b)=>b[1]-a[1])
     .map(([l,v])=>`<li><span>${l}</span><span>${v} 人</span></li>`).join('')||'<li><span class="muted">未有</span></li>';
   const sub=k=>k==='other'?'其他課程':(SUB.find(x=>x.k===k)||{}).n;
@@ -485,7 +485,7 @@ async function classStats(){
   const goal=k=>(GOALS.find(g=>g.k===k)||{}).n;
   const goalRows=Object.entries(d.goals||{}).map(([k,v])=>[goal(k),+v||0,+(d.goalHit||{})[k]||0]).filter(x=>x[0]).sort((a,b)=>b[1]-a[1])
     .map(([l,v,h])=>`<li><span>${l}</span><span>${v} 人揀・${h} 人達成</span></li>`).join('');
-  $('sx').innerHTML=`<p><b>${n}</b> 人玩完・平均達成理想 <b>${+d.avgHit||0}</b>/3・平均搵到金句卡 <b>${+d.avgFound||0}</b> 張・<b>${+d.dropped||0}</b> 人中五退修</p>
+  sx.innerHTML=`<p><b>${n}</b> 人玩完・平均達成理想 <b>${+d.avgHit||0}</b>/3・平均搵到金句卡 <b>${+d.avgFound||0}</b> 張・<b>${+d.dropped||0}</b> 人中五退修</p>
    <h3 class="serif">揀科</h3><ul class="rows">${rows(d.subs,sub)}</ul>
    <h3 class="serif">30歲做緊咩</h3><ul class="rows">${rows(d.paths,path)}</ul>
    <h3 class="serif">理想</h3><ul class="rows">${goalRows}</ul>`;
@@ -1431,10 +1431,10 @@ async function shareCard(G,earned,ready){
 function sendStats(G){
   let rid=store.get('a11-rid','');
   if(!rid){rid=Math.random().toString(36).slice(2,12)+Date.now().toString(36);store.set('a11-rid',rid)}
-  const rec={rid,subs:S.real.map(n=>(SUB.find(x=>x.n===n)||{k:'other'}).k),path:PATHS.indexOf(S.path),
+  const s=S,rec={rid,subs:(S.real||S.subs.map(x=>x.n)).map(n=>(SUB.find(x=>x.n===n)||{k:'other'}).k),path:PATHS.indexOf(S.path),
     goals:G.map(g=>g.k),hit:G.filter(g=>g.ok(S)).map(g=>g.k),found:(S.found||[]).length,dropped:!!S.dropped};
   fetch('/api/stats',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(rec),keepalive:true})
-   .then(r=>{if(r.ok){S.sent=true;save()}}).catch(()=>{});
+   .then(r=>{if(r.ok&&s===S){s.sent=true;save()}}).catch(()=>{});
 }
 function end(){
   const G=S.goals.map(k=>GOALS.find(g=>g.k===k)), hit=G.filter(g=>g.ok(S)).length;
@@ -1447,7 +1447,7 @@ function end(){
     lives.push(`${S.real.join('＋')} → ${S.path.n}（${hit}/3）`);store.set('a11-subject-lives',lives.slice(-10));
     S.newB=earned.filter(k=>!before.includes(k));S.done=true;save();
   }
-  if(!S.sent&&!demo)sendStats(G);
+  if(!S.sent&&!demo)try{sendStats(G)}catch{}
   show(`<div class="result">
     <p class="small muted" style="margin:0">A11BLOOMS 揀科人生</p>
     <h2 style="margin:0 0 4px">${esc(S.name)}嘅成就卡</h2>
