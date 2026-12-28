@@ -21,7 +21,7 @@
 :root{
   --bg:#EEF0FA;--card:#FFFFFF;--ink:#1F2350;--muted:#585D8A;--line:#D5D8EE;
   --primary:#5B4CD6;--on-primary:#FFFFFF;--err:#D92D5B;
-  --c-math:#2F6BFF;--c-mem:#7C4DFF;--c-art:#E8366F;--c-field:#0E9F4F;--c-team:#E07800;--c-hunt:#0898AE;--c-quiz:#B4478F;
+  --c-math:#2F6BFF;--c-mem:#7C4DFF;--c-art:#E8366F;--c-field:#0E9F4F;--c-team:#E07800;--c-hunt:#0898AE;--c-quiz:#B4478F;--c-music:#D9822B;
   color-scheme:light;box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 }
@@ -100,10 +100,17 @@ textarea{width:100%;min-height:90px;border-radius:14px;border:1.5px solid var(--
 .timer{font-weight:900;font-size:60px;text-align:center;line-height:1.1;margin:6px 0;font-variant-numeric:tabular-nums}
 .q{font-weight:900;font-size:46px;text-align:center;margin:10px 0;font-variant-numeric:tabular-nums}
 .q.long{font-size:24px;line-height:1.5}
+.qsvg{display:flex;justify-content:center;margin:0 0 6px;color:var(--ink)}.qsvg svg{max-width:100%;height:auto}
 .seq{font-size:42px;text-align:center;letter-spacing:.15em;margin:16px 0}
 .pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 16px}
 .pad button{font-size:34px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 0}
 .pad button:disabled{opacity:.25}
+.mpad{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 16px}
+.mpad button{font:inherit;font-size:24px;font-weight:800;padding:26px 0;border-radius:18px;border:2px solid var(--line);background:var(--card);color:var(--ink);transition:transform .08s,background .08s}
+.mpad button:nth-child(1){--k:#E8546B}.mpad button:nth-child(2){--k:#F2A93B}.mpad button:nth-child(3){--k:#2FA86A}.mpad button:nth-child(4){--k:#4C6FE0}
+.mpad button{border-color:var(--k)}
+.mpad button.on{background:var(--k);color:#fff;transform:scale(.96)}
+.mpad button:disabled:not(.on){opacity:.55}
 .score{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:6px 0 14px}
 .score button{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 0;font-size:20px;font-weight:700}
 .score button[aria-pressed="true"]{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 18%,var(--card))}
@@ -198,7 +205,7 @@ details li,.qs li{margin-bottom:6px}
 <script>
 // ===== 設定（組長可改）=====
 const LEADER_PIN='20251128';
-const ST={math:'📐 心算（手機）',mem:'🧠 記憶（手機）',quiz:'📝 選擇題（手機）',art:'🎨 創作站',field:'🏃 操場站',team:'🤝 團隊站'};
+const ST={math:'📐 數學（手機）',mem:'🧠 記憶（手機）',quiz:'📝 選擇題（手機）',music:'🎵 音樂（手機）',art:'🎨 創作站',field:'🏃 操場站',team:'🤝 團隊站'};
 // 尋寶卡：印出嚟收埋喺學校，卡上嘅碼學生自己輸入
 const HUNT=[
  {c:'3188',v:'你的話是我腳前的燈，是我路上的光。',r:'詩篇 119:105',x:'燈照住腳前嗰一步，光照住前面條路。神嘅話未必一次過話晒你十年後會點，但足夠帶你行好而家呢一步，好似今次揀科咁。'},
@@ -218,7 +225,7 @@ const SUB=[
  {k:'m1',e:'📐',n:'數學延伸 M2',t:'math'},{k:'lang',e:'🗣️',n:'日語',t:'mem'},
  {k:'pe',e:'🏃',n:'應用學習・運動及體適能',t:'run'}
 ];
-const TST={math:'math',mem:'mem',quiz:'quiz',draw:'art',perform:'art',run:'field'};
+const TST={math:'math',mem:'mem',quiz:'quiz',draw:'art',perform:'music',run:'field'};
 const OTYPES=[['quiz','常識類'],['math','計數類'],['mem','記憶類'],['draw','畫畫類'],['perform','音樂表演類'],['run','體能類']];
 const REASONS=['興趣','將來搵工','成績好','朋友都揀','屋企人想','未諗過'];
 const GOALS=[
@@ -235,7 +242,7 @@ const GOALS=[
  {k:'family',n:'💍 成家立室',ok:S=>S.flags.family},
  {k:'abroad',n:'✈️ 去外國生活',ok:S=>S.flags.abroad},
  {k:'sporty',n:'⚽ 運動叻',ok:S=>S.tk.some(t=>t.st==='field')&&S.tk.filter(t=>t.st==='field').every(t=>t.p>=.8)},
- {k:'creative',n:'💡 有創意',ok:S=>S.tk.some(t=>t.st==='art'&&t.p>=.8)}
+ {k:'creative',n:'💡 有創意',ok:S=>S.tk.some(t=>(t.st==='art'||t.st==='music')&&t.p>=.8)}
 ];
 const GL=['','1','2','3','4','5','5*','5**'];
 const lvl=s=>s<20?1:s<35?2:s<50?3:s<65?4:s<78?5:s<90?6:7;
@@ -268,7 +275,7 @@ const BADGES=[
  {k:'run',i:'🏃',n:'跑手',ok:S=>S.tk.some(t=>t.st==='field')&&S.tk.filter(t=>t.st==='field').every(t=>t.p>=.6)},
  {k:'math',i:'🧠',n:'心算王',ok:S=>S.tk.some(t=>t.st==='math'&&t.p===1)},
  {k:'mem',i:'🐘',n:'記憶大師',ok:S=>S.tk.some(t=>t.st==='mem'&&t.p===1)},
- {k:'art',i:'🎨',n:'創作人',ok:S=>S.tk.some(t=>t.st==='art'&&t.p===1)},
+ {k:'art',i:'🎨',n:'創作人',ok:S=>S.tk.some(t=>(t.st==='art'||t.st==='music')&&t.p===1)},
  {k:'team',i:'🤝',n:'好隊友',ok:S=>S.helped>=1||S.tk.some(t=>t.st==='team'&&t.p>=.8)},
  {k:'hunt',i:'📖',n:'追求信仰',ok:S=>S.hunt},
  {k:'top',i:'📚',n:'學霸',ok:S=>S.grades&&Object.values(S.grades).includes(7)},
@@ -405,8 +412,8 @@ function leader(){
    <p class="small" style="margin:0">團友揀 2–3 科選修，由中三快轉到 30 歲，睇吓揀科點影響人生，最後有一張成就卡。全程大約 50 分鐘。</p>
    <p class="small" style="margin:10px 0 4px"><b>兩類任務</b></p>
    <ul class="small">
-    <li><b>手機任務</b>（唔使搵導師）：選擇題 90 秒答 5 題（中三學過嘅嘢）、數學 60 秒答 5 題（心算、百分比、代數、數列、圖形）、記憶記 5 個圖案次序。App 自動計分，做完即過。</li>
-    <li><b>實體任務</b>（要導師批准）：創作科喺手機畫畫，AI 一路畫一路估（畫板載入唔到先搵導師）；音樂類課程玩節奏模仿（站長拍一段，團友拍返，共 3 段，唔使唱歌）；操場站跑圈、射籃、掌上壓；團隊站同步包剪揼、欣賞團友、幫人。另外有 4 個任務要搵另一個團友一齊做（鏡子模仿、你畫我估、同步開合跳、盲人帶路，全部唔使掂到對方），兩個人做完一齊搵站長。</li>
+    <li><b>手機任務</b>（唔使搵導師）：選擇題 90 秒答 5 題（中三學過嘅嘢）、數學 60 秒答 5 題（心算、百分比、代數、數列、圖形）、記憶記 5 個圖案次序；音樂類課程玩音樂記憶（跟住手機播嘅音撳返）。App 自動計分，做完即過。</li>
+    <li><b>實體任務</b>（要導師批准）：創作科喺手機畫畫，AI 一路畫一路估（畫板載入唔到先搵導師）；操場站跑圈、射籃、掌上壓；團隊站同步包剪揼、欣賞團友、幫人。另外有 4 個任務要搵另一個團友一齊做（鏡子模仿、你畫我估、同步開合跳、盲人帶路，全部唔使掂到對方），兩個人做完一齊搵站長。</li>
    </ul>
    <p class="small" style="margin:10px 0 4px"><b>實體任務點批准</b></p>
    <ol class="small">
@@ -440,7 +447,7 @@ function leader(){
   <details><summary>組長流程（2小時）</summary>
    <p class="small" style="margin:10px 0 4px"><b>站點（每站一位導師）</b></p>
    <ol class="small">
-    <li>${ST.art}：同音樂類團友玩節奏模仿（拍 3 段節奏畀佢跟）；兩人「你畫我估」（預備紙筆）；畫板載入唔到時幫手評畫畫</li>
+    <li>${ST.art}：兩人「你畫我估」（預備紙筆）；畫板載入唔到時幫手評畫畫</li>
     <li>${ST.field}：操場，跑圈、射籃（預備籃球）、掌上壓、平板支撐；兩人同步開合跳</li>
     <li>${ST.team}：同步包剪揼、欣賞團友、幫人；兩人鏡子模仿、盲人帶路（預備起點同終點）</li>
    </ol>
@@ -662,7 +669,7 @@ function allocate(perf,res){
 // 過渡：解釋高中三年點玩
 function intro4(){
   S.label='中四開學';
-  const phone=t=>t==='math'||t==='mem'||t==='quiz';
+  const phone=t=>t==='math'||t==='mem'||t==='quiz'||t==='perform';
   show(`${hud()}<div class="scene">${ART.school}</div><h2>中四開學喇！</h2>
    <p>接住落嚟三年，你會遇到唔同事情：測驗、交作品、陸運會、模擬試…… <b>遇到嗰陣先要做任務</b>。認真應戰會令成績上升，求其就會跌。</p>
    <h3>你嘅科目</h3>
@@ -744,7 +751,7 @@ function doTask(t,title,cb,bank){
   if(t==='math')return goTo('math',title,'60秒內答5條數學題',()=>mathTask(title,cb));
   if(t==='mem')return goTo('mem',title,'記住5個圖案嘅次序',()=>memTask(title,cb));
   if(t==='draw')return goTo('art',title,'60秒內喺手機畫 3 樣嘢，AI 估中就過',()=>drawTask(title,cb),'喺自己手機畫，AI 會一路估你畫緊乜')
-  if(t==='perform')return station('art','節奏模仿：站長拍一段節奏，你用手拍返一樣嘅出嚟，一共 3 段','搵創作站站長，拍啱幾多段決定分數',title,cb);
+  if(t==='perform')return goTo('music',title,'音樂記憶：聽住同睇住手機播嘅音，跟住撳返出嚟，一共 3 段',()=>musicTask(title,cb),'喺自己手機完成，唔使搵導師；開咗靜音都玩得，個掣會亮');
   if(t==='run')return station('field','喺罰球線射 5 球籃','入幾多球，站長就畀幾多分（入 0 球都畀 1 分）',title,cb);
 }
 // App 自動計分嘅任務：先去站，喺導師面前開始
@@ -857,32 +864,41 @@ function unlock(st,title,appText,scored,cb,appPerf){
     cb(p,scored?(sc?`${what}：導師畀咗你 <b>${sc}/5</b> 分`:`${what}：導師確認咗你完成`):appText);
   };
 }
-// Form 3 maths, one question per type. Answers are positive whole numbers: phone number pads have no minus key.
+// Form 3 maths without a calculator: small numbers, one or two mental steps. One question per type. Answers are positive whole numbers: phone number pads have no minus key.
 // Word questions set long:true so they show in a smaller font.
 const ri=(a,b)=>a+Math.floor(R()*(b-a+1));
 const MATHQ=[
- ()=>{const a=ri(13,49),b=ri(3,9);return {t:`${a} × ${b}`,ans:a*b}},
- ()=>{const b=ri(4,12),c=ri(6,15);return {t:`${b*c} ÷ ${b}`,ans:c}},
- ()=>{const p=[10,20,25,50,75][ri(0,4)],n=20*ri(2,10);return {t:`${n} 嘅 ${p}%`,ans:n*p/100}},
- ()=>{const n=ri(11,15);return {t:`${n}²`,ans:n*n}},
- ()=>{const a=ri(3,19),b=a+ri(2,30);return {t:`−${a} + ${b}`,ans:b-a}},
- ()=>{const a=ri(2,6),x=ri(2,12),b=ri(1,20);return {t:`${a}x + ${b} = ${a*x+b}，x = ?`,ans:x,long:true}},
+ ()=>{const a=ri(11,19),b=ri(2,6);return {t:`${a} × ${b}`,ans:a*b}},
+ ()=>{const b=ri(3,9),c=ri(3,12);return {t:`${b*c} ÷ ${b}`,ans:c}},
+ ()=>{const p=[10,25,50,75][ri(0,3)],n=20*ri(1,5);return {t:`${n} 嘅 ${p}%`,ans:n*p/100}},
+ ()=>{const n=ri(6,12);return {t:`${n}²`,ans:n*n}},
+ ()=>{const a=ri(3,12),b=a+ri(2,15);return {t:`−${a} + ${b}`,ans:b-a}},
+ ()=>{const a=ri(2,4),x=ri(2,9),b=ri(1,10);return {t:`${a}x + ${b} = ${a*x+b}，x = ?`,ans:x,long:true}},
  ()=>{const k=ri(0,2);
-   if(k===0){const a=ri(2,9),d=ri(3,8);return {t:`${[0,1,2,3].map(i=>a+i*d).join('，')}，？`,ans:a+4*d,long:true}}
-   if(k===1){const a=ri(1,5);return {t:`${[0,1,2,3].map(i=>(a+i)**2).join('，')}，？`,ans:(a+4)**2,long:true}}
-   const a=ri(2,5);return {t:`${[0,1,2,3].map(i=>a*2**i).join('，')}，？`,ans:a*16,long:true}},
+   if(k===0){const a=ri(2,9),d=ri(2,5);return {t:`${[0,1,2,3].map(i=>a+i*d).join('，')}，？`,ans:a+4*d,long:true}}
+   if(k===1){const a=ri(1,4);return {t:`${[0,1,2,3].map(i=>(a+i)**2).join('，')}，？`,ans:(a+4)**2,long:true}}
+   const a=ri(2,3);return {t:`${[0,1,2,3].map(i=>a*2**i).join('，')}，？`,ans:a*16,long:true}},
  ()=>{const k=ri(0,5);
    if(k===0){const h=ri(1,6);return {t:`${h} 點正，時針同分針夾角幾多度？`,ans:30*h,long:true}}
-   if(k===1){const a=ri(30,80),b=ri(30,80);return {t:`三角形兩隻角係 ${a}° 同 ${b}°，第三隻角幾多度？`,ans:180-a-b,long:true}}
-   if(k===2){const l=ri(6,15),w=ri(3,9);return {t:`長方形長 ${l}cm、闊 ${w}cm，面積幾多 cm²？`,ans:l*w,long:true}}
-   if(k===3){const n=ri(2,5);return {t:`邊長 ${n}cm 嘅正方體，體積幾多 cm³？`,ans:n**3,long:true}}
+   if(k===1){const a=10*ri(3,8),b=10*ri(3,8);return {t:`三角形兩隻角係 ${a}° 同 ${b}°，第三隻角幾多度？`,ans:180-a-b,long:true}}
+   if(k===2){const l=ri(4,9),w=ri(3,7);return {t:`長方形長 ${l}cm、闊 ${w}cm，面積幾多 cm²？`,ans:l*w,long:true}}
+   if(k===3){const n=ri(2,4);return {t:`邊長 ${n}cm 嘅正方體，體積幾多 cm³？`,ans:n**3,long:true}}
    return [{t:'一個正方體有幾多條邊？',ans:12,long:true},{t:'一個正方體有幾多個頂點？',ans:8,long:true},{t:'一個正六邊形有幾多條對稱軸？',ans:6,long:true},{t:'一個三角柱有幾多個面？',ans:5,long:true}][ri(0,3)]}
 ];
+// Picture questions: count every square in a grid, or every triangle in a fan
+const gridSvg=(c,r)=>{const u=36,w=c*u,h=r*u;let l='';for(let i=0;i<=c;i++)l+=`<line x1="${i*u}" y1="0" x2="${i*u}" y2="${h}"/>`;for(let j=0;j<=r;j++)l+=`<line x1="0" y1="${j*u}" x2="${w}" y2="${j*u}"/>`;
+  return `<svg viewBox="-3 -3 ${w+6} ${h+6}" width="${w+6}" height="${h+6}" stroke="currentColor" stroke-width="3">${l}</svg>`};
+const fanSvg=k=>{let l='<polygon points="70,6 6,118 134,118" fill="none"/>';for(let i=1;i<k;i++)l+=`<line x1="70" y1="6" x2="${6+128*i/k}" y2="118"/>`;
+  return `<svg viewBox="0 0 140 124" width="150" height="133" stroke="currentColor" stroke-width="3" stroke-linejoin="round">${l}</svg>`};
+MATHQ.push(()=>{const k=ri(0,5);
+  if(k<3){const [c,r]=[[2,2],[3,2],[3,3]][k];let n=0;for(let z=1;z<=Math.min(c,r);z++)n+=(c-z+1)*(r-z+1);return {t:'呢個圖入面有幾多個正方形？（大細都計）',ans:n,long:true,svg:gridSvg(c,r)}}
+  const p=k-1;return {t:'呢個圖入面有幾多個三角形？（大細都計）',ans:p*(p+1)/2,long:true,svg:fanSvg(p)}});
+const qHtml=q=>(q.svg?`<div class="qsvg">${q.svg}</div>`:'')+q.t;
 function mathTask(title,cb){
   const qs=shuffle(MATHQ).slice(0,5).map(f=>f());
   let i=0,right=0,t=60,over=false,busy=false;
   show(`${hud()}<p class="center small muted" style="margin:0;font-weight:700" id="qn">1/5</p><div class="timer" id="tm" aria-live="polite">⏱ ${t}</div>
-   <div class="q${qs[0].long?' long':''}" id="q">${qs[0].t}</div>
+   <div class="q${qs[0].long?' long':''}" id="q">${qHtml(qs[0])}</div>
    <input id="ans" inputmode="numeric" autocomplete="off" aria-label="答案">
    <button class="btn" id="sub">答</button>
    <div class="dots" aria-hidden="true">${'<i></i>'.repeat(5)}</div><p class="fb" id="fb" aria-live="polite"></p>`);
@@ -891,11 +907,11 @@ function mathTask(title,cb){
   const sub=()=>{if(busy||over)return;const v=$('ans').value.trim();if(v==='')return;busy=true;
     const ok=+v===qs[i].ans;if(ok)right++;
     app.querySelectorAll('.dots i')[i].className=ok?'ok':'bad';
-    $('q').innerHTML=qs[i].long?`${qs[i].t}<br>你答 ${esc(v)} <span class="mk ${ok?'y':'n'}">${ok?'✓':'✗'}</span>`:`${qs[i].t} = ${esc(v)} <span class="mk ${ok?'y':'n'}">${ok?'✓':'✗'}</span>`;
+    $('q').innerHTML=qs[i].long?`${qHtml(qs[i])}<br>你答 ${esc(v)} <span class="mk ${ok?'y':'n'}">${ok?'✓':'✗'}</span>`:`${qs[i].t} = ${esc(v)} <span class="mk ${ok?'y':'n'}">${ok?'✓':'✗'}</span>`;
     $('fb').textContent=ok?'答啱！':`答錯，答案係 ${qs[i].ans}`;$('fb').style.color=ok?'var(--c-field)':'var(--err)';
     $('ans').disabled=$('sub').disabled=true;
     timers.push(setTimeout(()=>{if(over)return;if(++i>=5)return fin();busy=false;
-      $('q').textContent=qs[i].t;$('q').classList.toggle('long',!!qs[i].long);$('qn').textContent=`${i+1}/5`;$('fb').textContent='';$('ans').value='';$('ans').disabled=$('sub').disabled=false;$('ans').focus()},ok?700:1400))};
+      $('q').innerHTML=qHtml(qs[i]);$('q').classList.toggle('long',!!qs[i].long);$('qn').textContent=`${i+1}/5`;$('fb').textContent='';$('ans').value='';$('ans').disabled=$('sub').disabled=false;$('ans').focus()},ok?700:1400))};
   $('sub').onclick=sub;$('ans').onkeydown=e=>{if(e.key==='Enter')sub()};$('ans').focus();
   countdown(t,s=>{$('tm').textContent='⏱ '+s;$('tm').classList.toggle('low',s<=10)},()=>{buzz();fin()});
 }
@@ -956,6 +972,40 @@ function memTask(title,cb){
     });
   };
   countdown(t,s=>{$('tm').textContent=s},recall);
+}
+// Music memory: the phone plays Do Re Mi So one by one and lights the pad; the player taps them back.
+// Three rounds of 3, 4 and 5 notes, scored by rounds right. The lit pads make it work with the phone on silent.
+function musicTask(title,cb){
+  const N=[['Do',262],['Re',294],['Mi',330],['So',392]],LEN=[3,4,5];
+  let ac=null;try{ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}
+  const beep=f=>{if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type='triangle';
+    g.gain.setValueAtTime(.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.4);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.42)}catch{}};
+  let r=0,right=0,seq=[],got=[],phase='play';
+  show(`${hud()}<p class="center small muted" style="margin:0;font-weight:700" id="mr">第 1／3 段</p>
+   <p class="center" id="mst" data-phase="play">聽住、睇住…</p>
+   <div class="mpad">${N.map(([n],i)=>`<button data-i="${i}" disabled>${n}</button>`).join('')}</div>
+   <div class="dots" aria-hidden="true">${'<i></i>'.repeat(3)}</div><p class="fb" id="fb" aria-live="polite"></p>`);
+  const pads=[...app.querySelectorAll('.mpad button')];
+  const setPhase=p=>{phase=p;$('mst').dataset.phase=p;pads.forEach(b=>b.disabled=p!=='input')};
+  const flash=i=>{pads[i].classList.add('on');beep(N[i][1]);timers.push(setTimeout(()=>pads[i].classList.remove('on'),380))};
+  const play=()=>{
+    seq=Array.from({length:LEN[r]},()=>Math.floor(R()*4));got=[];setPhase('play');
+    $('mr').textContent=`第 ${r+1}／3 段（${LEN[r]} 粒音）`;$('mst').textContent='聽住、睇住…';$('fb').textContent='';
+    seq.forEach((n,k)=>timers.push(setTimeout(()=>flash(n),600+k*650)));
+    timers.push(setTimeout(()=>{setPhase('input');$('mst').textContent='到你，跟住撳返'},600+seq.length*650));
+  };
+  const endRound=ok=>{
+    setPhase('wait');if(ok)right++;
+    app.querySelectorAll('.dots i')[r].className=ok?'ok':'bad';
+    $('fb').textContent=ok?'跟啱！':`唔啱，正確係 ${seq.map(n=>N[n][0]).join(' ')}`;$('fb').style.color=ok?'var(--c-field)':'var(--err)';
+    timers.push(setTimeout(()=>{if(++r>=3){try{ac&&ac.close()}catch{}return selfDone('music',`跟啱 ${right}/3 段`,right/3,cb)}play()},ok?900:1800));
+  };
+  pads.forEach((b,i)=>b.onclick=()=>{
+    if(phase!=='input')return;flash(i);got.push(i);
+    if(got[got.length-1]!==seq[got.length-1])return endRound(false);
+    if(got.length===seq.length)endRound(true);
+  });
+  play();
 }
 // 尋寶：搵到實體經文卡，輸入卡上嘅碼
 function hunt(){
