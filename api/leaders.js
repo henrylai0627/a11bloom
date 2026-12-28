@@ -1,8 +1,8 @@
 // Which leader is at which station. Entered in leader mode, shown on every student's station screen.
-// GET returns {field, team, art}; POST {pin, names} replaces them.
+// GET returns {ball, fit, team, art} (ball and fit are the two playground posts); POST {pin, names} replaces them.
 const PIN = '20251128';
 const KEY = process.env.VERCEL_ENV === 'production' ? 'a11:leaders' : 'a11:leaders:preview';
-const STATIONS = ['field', 'team', 'art'];
+const STATIONS = ['ball', 'fit', 'team', 'art'];
 const MAX = 30;
 
 async function redis(cmd) {

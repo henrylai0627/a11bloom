@@ -505,12 +505,12 @@ function leader(){
 
 // Leader names per station: saved on the server so every student's phone shows them
 async function leaderNames(){
-  show(`<h2>站長名單</h2><p class="small muted">邊個守邊個站，團友去到站就會見到。未定可以留空，隨時返嚟改。一個站多過一位就用「、」分開。</p>
+  show(`<h2>站長名單</h2><p class="small muted">邊個守邊個站，團友去到站就會見到。未定可以留空，隨時返嚟改。</p>
    <div id="nx"><p class="small muted">載入緊…</p></div><button class="btn ghost" id="back">返導師解鎖</button>`);
   const nx=$('nx');$('back').onclick=leader;
   let d;try{d=await getLeaders()}catch{nx.innerHTML='<p class="err">載入唔到，檢查吓網絡再試</p>';return}
-  const F=['field','team','art'];
-  nx.innerHTML=F.map(k=>`<label for="n-${k}">${ST[k]}</label><input id="n-${k}" maxlength="30" autocomplete="off" placeholder="未定" value="${esc(d[k]||'')}">`).join('')
+  const F=['ball','fit','team','art'],LB={ball:[ST.field+'・籃球','射籃、跑圈'],fit:[ST.field+'・體能','掌上壓、平板支撐、開合跳'],team:[ST.team,'包剪揼、鏡子模仿、盲人帶路、欣賞團友、幫人'],art:[ST.art,'你畫我估、畫板出事幫手評分']};
+  nx.innerHTML=F.map(k=>`<label for="n-${k}"><b>${LB[k][0]}</b><br><span class="small muted">${LB[k][1]}</span></label><input id="n-${k}" maxlength="30" autocomplete="off" placeholder="未定" value="${esc(d[k]||'')}">`).join('')
    +'<button class="btn" id="sv">儲存</button><p class="small" id="sm" aria-live="polite"></p>';
   const el=k=>nx.querySelector('#n-'+k),sm=nx.querySelector('#sm'),sv=nx.querySelector('#sv');
   sv.onclick=async()=>{
@@ -779,7 +779,7 @@ function groupEvent(kind,label){
    <button class="choice" id="b">${E.no}</button>`);
   $('a').onclick=()=>{
     if(kind==='hunt')return hunt();
-    if(kind==='field')return station('field','跑一個操場圈','跑完畀站長評分',`${label}・陸運會`,(p,res,skipped)=>{apply(skipped?{b:-5}:{h:Math.round(10*p)+2,b:5});outcome(res)});
+    if(kind==='field')return station('field','跑一個操場圈','跑完畀站長評分',`${label}・陸運會`,(p,res,skipped)=>{apply(skipped?{b:-5}:{h:Math.round(10*p)+2,b:5});outcome(res)},0,'ball');
     station('team','同一個團友玩「同步包剪揼」：兩個人一齊數「1、2、3」再出手，要出同一樣，連續 3 次出得一樣就過關','兩個人一齊搵站長',`${label}・默契大考驗`,(p,res,skipped)=>{apply(skipped?{b:-5}:{b:Math.round(10*p)+2});outcome(res)});
   };
   $('b').onclick=()=>{apply(kind==='hunt'?{}:{b:-5});
@@ -797,7 +797,7 @@ function doTask(t,title,cb,bank){
   if(t==='mem')return goTo('mem',title,'記住5個圖案嘅次序',()=>memTask(title,cb));
   if(t==='draw')return goTo('art',title,'60秒內喺手機畫 3 樣嘢，AI 估中就過',()=>drawTask(title,cb),'喺自己手機畫，AI 會一路估你畫緊乜')
   if(t==='perform')return goTo('music',title,'音樂記憶：聽住同睇住手機播嘅音，跟住撳返出嚟，一共 3 段',()=>musicTask(title,cb),'喺自己手機完成，唔使搵導師；開咗靜音都玩得，個掣會亮');
-  if(t==='run')return station('field','喺罰球線射 5 球籃','入幾多球，站長就畀幾多分（入 0 球都畀 1 分）',title,cb);
+  if(t==='run')return station('field','喺罰球線射 5 球籃','入幾多球，站長就畀幾多分（入 0 球都畀 1 分）',title,cb,0,'ball');
 }
 // App 自動計分嘅任務：先去站，喺導師面前開始
 function goTo(st,title,desc,start,note){
@@ -879,21 +879,22 @@ const whoText=st=>{const n=(store.get('a11-leaders',{})||{})[st];return n?`🙋 
 const who=st=>`<p class="who" data-who="${st}"${whoText(st)?'':' hidden'}>${whoText(st)}</p>`;
 const getLeaders=()=>fetch('/api/leaders').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{store.set('a11-leaders',d);return d});
 const refreshWho=()=>getLeaders().then(()=>app.querySelectorAll('[data-who]').forEach(e=>{e.innerHTML=whoText(e.dataset.who);e.hidden=!e.innerHTML})).catch(()=>{});
+// `post`: which leader to find. The playground has two: 'ball' (hoop and track) and 'fit' (exercises)
 // 導師評分嘅實體任務
-function station(st,desc,hint,title,cb,secs){
-  show(`${hud()}<p class="small muted">${title}</p><span class="station" style="--c:var(--c-${st})">${ST[st]}</span>${who(st)}
+function station(st,desc,hint,title,cb,secs,post=st==='field'?'fit':st){
+  show(`${hud()}<p class="small muted">${title}</p><span class="station" style="--c:var(--c-${st})">${ST[st]}</span>${who(post)}
    <div class="task" style="--c:var(--c-${st})"><div class="big">${desc}</div>${hint?`<div class="note">${hint}</div>`:''}</div>
    ${secs?`<div class="timer" id="tm" aria-live="polite">${secs}</div><button class="btn ghost" id="st">開始計時</button>`:''}
    <button class="btn" id="done" ${secs?'hidden':''}>做完，搵導師解鎖</button>`);
   refreshWho();
   if(secs)$('st').onclick=()=>{$('st').disabled=true;
     countdown(secs,t=>{$('tm').textContent=t>0?t:'夠鐘！';$('tm').classList.toggle('low',t>0&&t<=5)},()=>{$('st').hidden=true;$('done').hidden=false;buzz()})};
-  $('done').onclick=()=>unlock(st,title,'',true,cb);
+  $('done').onclick=()=>unlock(st,title,'',true,cb,0,post);
 }
 // 導師解鎖：任務碼 → 導師手機出解鎖碼 → 導師親手輸入
-function unlock(st,title,appText,scored,cb,appPerf){
+function unlock(st,title,appText,scored,cb,appPerf,post=st){
   const ch=pad4(Math.floor(R()*10000));
-  show(`${hud()}<p class="small muted">${title}</p><span class="station" style="--c:var(--c-${st})">${ST[st]}</span>${who(st)}
+  show(`${hud()}<p class="small muted">${title}</p><span class="station" style="--c:var(--c-${st})">${ST[st]}</span>${who(post)}
    ${appText?`<div class="outcome"><b>${appText}</b></div>`:''}
    <p class="center" style="margin:0">畀導師睇你嘅任務碼</p>
    <div class="bigcode">${ch}</div>
