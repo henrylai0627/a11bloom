@@ -194,6 +194,11 @@ details li,.qs li{margin-bottom:6px}
 .link{display:block;width:100%;background:none;border:0;padding:14px 0 0;font-size:14px;color:var(--muted);text-decoration:underline}
 .result{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:18px 16px 6px;margin-bottom:10px}
 .hsec{display:flex;justify-content:space-between;align-items:baseline;margin:26px 0 8px}.hsec h3{margin:0}
+/* Test mode: a yellow bar stays on top of every page so it is never mistaken for a real game */
+body.demo{border-top:26px solid transparent}
+body.demo::before{content:"🧪 試玩模式・唔計入統計";height:calc(26px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);z-index:70;background:#FFD45E;color:#1F2350;font-size:13px;font-weight:700;line-height:26px;text-align:center}
+.demo .hud{top:calc(26px + env(safe-area-inset-top,0px))}
+.demo .sheetwrap{padding-top:40px}.demo .sheet{max-height:calc(100dvh - 54px)}
 .badges.mini{grid-template-columns:repeat(4,1fr);gap:6px;margin:0}
 .mini .badge{padding:8px 2px;font-size:12px;border-radius:12px;border-width:1px}.mini .badge b{font-size:22px}
 .lives{list-style:none;padding:0;margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px}
@@ -308,6 +313,7 @@ const unlockCode=(ch,sc)=>pad4(((+ch*9973+sc*7919+4241)*31)%10000);
 const SKIP=9; // score slot for the leader-issued skip code
 // Test mode for leaders: opening the site with ?test lets them play without unlock codes
 const demo=(()=>{let d=new URLSearchParams(location.search).has('test');try{if(d)sessionStorage.setItem('a11-test','1');d=sessionStorage.getItem('a11-test')==='1'}catch{}return d})();
+if(demo)document.body.classList.add('demo');
 let S,timers=[],leaderOK=false,delta={};
 const clearTimers=()=>{timers.forEach(clearInterval);timers=[]};
 // Wall-clock countdown: stays correct when the phone locks or the tab sleeps
