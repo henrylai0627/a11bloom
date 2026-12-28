@@ -154,8 +154,9 @@ details li,.qs li{margin-bottom:6px}
 .sheet{margin:auto;width:100%;max-width:560px;max-height:calc(100dvh - 28px);overflow:auto;background:var(--bg);border-radius:20px;padding:12px 18px 18px;box-shadow:0 12px 40px rgba(0,0,0,.25);overscroll-behavior:contain}
 .sheethead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-bottom:6px}
 .foldbtn{background:var(--card);border:1px solid var(--line);border-radius:999px;color:var(--ink);font:inherit;font-size:13px;padding:4px 12px;cursor:pointer}
-/* One picture per page: the life banner is the picture, so pages under it and the choice sheet have none */
-.sheet .scene{display:none}
+.sheet .scene canvas,.sheet .scene img{max-height:22vh;width:auto}
+/* One picture at a time: the choice sheet has its own, other pages use the life banner */
+.who{margin:-4px 0 14px;font-size:18px}.who[hidden]{display:none}
 .lifebar~.scene img{display:none!important}
 .lifebg{opacity:.55}.folded .lifebg{opacity:1}.folded .sheetwrap{display:none}
 .waitbar{display:none}.folded .waitbar{display:flex}
@@ -408,7 +409,7 @@ function leader(){
     <button data-s="0">✓</button>${[1,2,3,4,5].map(n=>`<button data-s="${n}">${n}</button>`).join('')}</div>
    <button class="link" data-s="${SKIP}" style="padding:0 0 14px">學生做唔到？出「跳過碼」（當冇做）</button>
    <div id="uc"></div>
-   <button class="btn ghost" id="stats">全班統計</button><button class="btn ghost" id="cards">金句卡</button><button class="btn ghost" id="back">返主頁</button>
+   <button class="btn ghost" id="names">站長名單</button><button class="btn ghost" id="stats">全班統計</button><button class="btn ghost" id="cards">金句卡</button><button class="btn ghost" id="back">返主頁</button>
   <details><summary>導師簡介（點玩、點批准）</summary>
    <p class="small" style="margin:10px 0 4px"><b>遊戲係咩</b></p>
    <p class="small" style="margin:0">團友揀 2–3 科選修，由中三快轉到 30 歲，睇吓揀科點影響人生，最後有一張成就卡。全程大約 50 分鐘。</p>
@@ -472,11 +473,32 @@ function leader(){
   });
   $('back').onclick=home;
   $('stats').onclick=classStats;
+  $('names').onclick=leaderNames;
   $('cards').onclick=()=>{
     show(`<h2>金句卡</h2><p class="small muted">截圖或者抄落卡紙，收埋喺學校唔同地方。學生搵到就輸入卡上嘅碼。</p>
      ${HUNT.map(h=>`<div class="card"><div class="serif">${h.v}</div><div class="small muted">${h.r}（和合本）</div><p class="small" style="margin:8px 0 0">💡 ${h.x}</p><div class="bigcode">${h.c}</div></div>`).join('')}
      <button class="btn ghost" id="back">返導師解鎖</button>`);
     $('back').onclick=leader;
+  };
+}
+
+// Leader names per station: saved on the server so every student's phone shows them
+async function leaderNames(){
+  show(`<h2>站長名單</h2><p class="small muted">邊個守邊個站，團友去到站就會見到。未定可以留空，隨時返嚟改。一個站多過一位就用「、」分開。</p>
+   <div id="nx"><p class="small muted">載入緊…</p></div><button class="btn ghost" id="back">返導師解鎖</button>`);
+  const nx=$('nx');$('back').onclick=leader;
+  let d;try{d=await getLeaders()}catch{nx.innerHTML='<p class="err">載入唔到，檢查吓網絡再試</p>';return}
+  const F=['field','team','art'];
+  nx.innerHTML=F.map(k=>`<label for="n-${k}">${ST[k]}</label><input id="n-${k}" maxlength="30" autocomplete="off" placeholder="未定" value="${esc(d[k]||'')}">`).join('')
+   +'<button class="btn" id="sv">儲存</button><p class="small" id="sm" aria-live="polite"></p>';
+  const el=k=>nx.querySelector('#n-'+k),sm=nx.querySelector('#sm'),sv=nx.querySelector('#sv');
+  sv.onclick=async()=>{
+    sv.disabled=true;sm.textContent='儲存緊…';
+    try{
+      const r=await fetch('/api/leaders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:LEADER_PIN,names:Object.fromEntries(F.map(k=>[k,el(k).value]))})});
+      if(!r.ok)throw 0;store.set('a11-leaders',await r.json());sm.textContent='✓ 儲存咗，團友下次去到站就見到';
+    }catch{sm.textContent='儲存唔到，檢查吓網絡再試'}
+    sv.disabled=false;
   };
 }
 
@@ -831,12 +853,18 @@ function drawTask(title,cb){
 }
 // 手機任務：App 自動計分，唔使解鎖
 function selfDone(st,text,perf,cb){S.tk.push({st,p:perf});cb(perf,`<b>${text}</b>`)}
+// Leader names per station, entered in leader mode. The last known names show at once, then the latest replace them.
+const whoText=st=>{const n=(store.get('a11-leaders',{})||{})[st];return n?`🙋 搵 <b>${esc(n)}</b>`:''};
+const who=st=>`<p class="who" data-who="${st}"${whoText(st)?'':' hidden'}>${whoText(st)}</p>`;
+const getLeaders=()=>fetch('/api/leaders').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{store.set('a11-leaders',d);return d});
+const refreshWho=()=>getLeaders().then(()=>app.querySelectorAll('[data-who]').forEach(e=>{e.innerHTML=whoText(e.dataset.who);e.hidden=!e.innerHTML})).catch(()=>{});
 // 導師評分嘅實體任務
 function station(st,desc,hint,title,cb,secs){
-  show(`${hud()}<p class="small muted">${title}</p><span class="station" style="--c:var(--c-${st})">${ST[st]}</span>
+  show(`${hud()}<p class="small muted">${title}</p><span class="station" style="--c:var(--c-${st})">${ST[st]}</span>${who(st)}
    <div class="task" style="--c:var(--c-${st})"><div class="big">${desc}</div>${hint?`<div class="note">${hint}</div>`:''}</div>
    ${secs?`<div class="timer" id="tm" aria-live="polite">${secs}</div><button class="btn ghost" id="st">開始計時</button>`:''}
    <button class="btn" id="done" ${secs?'hidden':''}>做完，搵導師解鎖</button>`);
+  refreshWho();
   if(secs)$('st').onclick=()=>{$('st').disabled=true;
     countdown(secs,t=>{$('tm').textContent=t>0?t:'夠鐘！';$('tm').classList.toggle('low',t>0&&t<=5)},()=>{$('st').hidden=true;$('done').hidden=false;buzz()})};
   $('done').onclick=()=>unlock(st,title,'',true,cb);
@@ -844,7 +872,7 @@ function station(st,desc,hint,title,cb,secs){
 // 導師解鎖：任務碼 → 導師手機出解鎖碼 → 導師親手輸入
 function unlock(st,title,appText,scored,cb,appPerf){
   const ch=pad4(Math.floor(R()*10000));
-  show(`${hud()}<p class="small muted">${title}</p><span class="station" style="--c:var(--c-${st})">${ST[st]}</span>
+  show(`${hud()}<p class="small muted">${title}</p><span class="station" style="--c:var(--c-${st})">${ST[st]}</span>${who(st)}
    ${appText?`<div class="outcome"><b>${appText}</b></div>`:''}
    <p class="center" style="margin:0">畀導師睇你嘅任務碼</p>
    <div class="bigcode">${ch}</div>
@@ -853,6 +881,7 @@ function unlock(st,title,appText,scored,cb,appPerf){
    <p class="err" id="ue" hidden>解鎖碼唔啱，問返導師</p>
    <button class="btn" id="go">解鎖</button>
    ${demo?`<p class="small muted center" style="margin:18px 0 6px">🧪 試玩模式：自己揀評分</p><div class="score" style="grid-template-columns:repeat(6,1fr)"><button data-d="0">✓</button>${[1,2,3,4,5].map(n=>`<button data-d="${n}">${n}</button>`).join('')}</div>`:''}`);
+  refreshWho();
   app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{$('uk').value=unlockCode(ch,+b.dataset.d);$('go').click()});
   $('go').onclick=()=>{
     const v=$('uk').value.trim();
