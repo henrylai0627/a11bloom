@@ -99,6 +99,7 @@ textarea{width:100%;min-height:90px;border-radius:14px;border:1.5px solid var(--
 .task .note{font-size:14px;color:var(--muted);margin-top:10px}
 .timer{font-weight:900;font-size:60px;text-align:center;line-height:1.1;margin:6px 0;font-variant-numeric:tabular-nums}
 .q{font-weight:900;font-size:46px;text-align:center;margin:10px 0;font-variant-numeric:tabular-nums}
+.q.long{font-size:24px;line-height:1.5}
 .seq{font-size:42px;text-align:center;letter-spacing:.15em;margin:16px 0}
 .pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 16px}
 .pad button{font-size:34px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 0}
@@ -404,8 +405,8 @@ function leader(){
    <p class="small" style="margin:0">團友揀 2–3 科選修，由中三快轉到 30 歲，睇吓揀科點影響人生，最後有一張成就卡。全程大約 50 分鐘。</p>
    <p class="small" style="margin:10px 0 4px"><b>兩類任務</b></p>
    <ul class="small">
-    <li><b>手機任務</b>（唔使搵導師）：選擇題 90 秒答 5 題（中三學過嘅嘢）、心算 45 秒答 5 題、記憶記 5 個圖案次序。App 自動計分，做完即過。</li>
-    <li><b>實體任務</b>（要導師批准）：創作科喺手機畫畫，AI 一路畫一路估（畫板載入唔到先搵導師）；音樂科喺站長面前自己唱或者彈一首歌；操場站跑圈、掌上壓；團隊站同步包剪揼、欣賞團友、幫人。另外有 4 個任務要搵另一個團友一齊做（鏡子模仿、你畫我估、同步開合跳、盲人帶路，全部唔使掂到對方），兩個人做完一齊搵站長。</li>
+    <li><b>手機任務</b>（唔使搵導師）：選擇題 90 秒答 5 題（中三學過嘅嘢）、數學 60 秒答 5 題（心算、百分比、代數、數列、圖形）、記憶記 5 個圖案次序。App 自動計分，做完即過。</li>
+    <li><b>實體任務</b>（要導師批准）：創作科喺手機畫畫，AI 一路畫一路估（畫板載入唔到先搵導師）；音樂類課程玩節奏模仿（站長拍一段，團友拍返，共 3 段，唔使唱歌）；操場站跑圈、射籃、掌上壓；團隊站同步包剪揼、欣賞團友、幫人。另外有 4 個任務要搵另一個團友一齊做（鏡子模仿、你畫我估、同步開合跳、盲人帶路，全部唔使掂到對方），兩個人做完一齊搵站長。</li>
    </ul>
    <p class="small" style="margin:10px 0 4px"><b>實體任務點批准</b></p>
    <ol class="small">
@@ -439,8 +440,8 @@ function leader(){
   <details><summary>組長流程（2小時）</summary>
    <p class="small" style="margin:10px 0 4px"><b>站點（每站一位導師）</b></p>
    <ol class="small">
-    <li>${ST.art}：睇音樂科團友表演；兩人「你畫我估」（預備紙筆）；畫板載入唔到時幫手評畫畫</li>
-    <li>${ST.field}：操場，跑圈、掌上壓、平板支撐；兩人同步開合跳</li>
+    <li>${ST.art}：同音樂類團友玩節奏模仿（拍 3 段節奏畀佢跟）；兩人「你畫我估」（預備紙筆）；畫板載入唔到時幫手評畫畫</li>
+    <li>${ST.field}：操場，跑圈、射籃（預備籃球）、掌上壓、平板支撐；兩人同步開合跳</li>
     <li>${ST.team}：同步包剪揼、欣賞團友、幫人；兩人鏡子模仿、盲人帶路（預備起點同終點）</li>
    </ol>
    <p class="small" style="margin:10px 0 4px"><b>時間表</b></p>
@@ -696,7 +697,7 @@ const SEV={
  mem:['{n}第一次測驗，要記好多資料。','{n}考試範圍好闊，重點要記熟。','{n}模擬試，要記嘅嘢多到爆。'],
  draw:['{n}要交第一份作品，限時完成。','{n}要準備 SBA 作品集。','{n}模擬試，即場創作。'],
  perform:['{n}要喺全班面前表演。','{n}要準備演奏考試。','{n}模擬試，即場表演。'],
- run:['{n}術科考試：跑圈加掌上壓。','{n}要考體適能。','{n}模擬試，術科部分。']
+ run:['{n}術科考試：射籃。','{n}要考體適能。','{n}模擬試，術科部分。']
 };
 function subjEvent(yi,label){
   S.label=label;
@@ -740,11 +741,11 @@ const NEAR={'t-shirt':['sweater','jacket'],mug:['cup','coffee_cup'],cake:['birth
 const GUESS_ZH={"flashlight":"電筒","belt":"皮帶","mushroom":"蘑菇","pond":"池塘","strawberry":"士多啤梨","pineapple":"菠蘿","sun":"太陽","cow":"牛","ear":"耳仔","bush":"樹叢","pliers":"鉗","watermelon":"西瓜","apple":"蘋果","baseball":"棒球","feather":"羽毛","shoe":"鞋","leaf":"葉","lollipop":"波板糖","crown":"皇冠","ocean":"海","horse":"馬","mountain":"山","mosquito":"蚊","mug":"杯","hospital":"醫院","saw":"鋸","castle":"城堡","angel":"天使","underwear":"底褲","traffic_light":"紅綠燈","cruise_ship":"郵輪","marker":"箱頭筆","blueberry":"藍莓","flamingo":"火烈鳥","face":"塊面","hockey_stick":"曲棍球棍","bucket":"水桶","campfire":"營火","asparagus":"露筍","skateboard":"滑板","door":"門","suitcase":"行李箱","skull":"骷髏頭","cloud":"雲","paint_can":"油漆罐","hockey_puck":"冰球","steak":"牛扒","house_plant":"盆栽","sleeping_bag":"睡袋","bench":"長櫈","snowman":"雪人","arm":"手臂","crayon":"蠟筆","fan":"風扇","shovel":"鏟","leg":"腳","washing_machine":"洗衣機","harp":"豎琴","toothbrush":"牙刷","tree":"樹","bear":"熊","rake":"耙","megaphone":"大聲公","knee":"膝頭","guitar":"結他","calculator":"計數機","hurricane":"颶風","grapes":"提子","paintbrush":"畫筆","couch":"梳化","nose":"鼻","square":"正方形","wristwatch":"手錶","penguin":"企鵝","bridge":"橋","octagon":"八邊形","submarine":"潛水艇","screwdriver":"螺絲批","rollerskates":"雪屐","ladder":"梯","wine_bottle":"酒樽","cake":"蛋糕","bracelet":"手鐲","broom":"掃把","yoga":"瑜伽","finger":"手指","fish":"魚","line":"一條線","truck":"貨車","snake":"蛇","bus":"巴士","stitches":"縫線","snorkel":"潛水管","shorts":"短褲","bowtie":"煲呔","pickup_truck":"貨van","tooth":"牙","snail":"蝸牛","foot":"腳板","crab":"蟹","school_bus":"校巴","train":"火車","dresser":"櫃","sock":"襪","tractor":"拖拉機","map":"地圖","hedgehog":"箭豬","coffee_cup":"咖啡杯","computer":"電腦","matches":"火柴","beard":"鬚","frog":"青蛙","crocodile":"鱷魚","bathtub":"浴缸","rain":"雨","moon":"月亮","bee":"蜜蜂","knife":"刀","boomerang":"回力鏢","lighthouse":"燈塔","chandelier":"水晶燈","jail":"監獄","pool":"泳池","stethoscope":"聽筒","frying_pan":"煎鑊","cell_phone":"手機","binoculars":"望遠鏡","purse":"銀包","lantern":"燈籠","birthday_cake":"生日蛋糕","clarinet":"單簧管","palm_tree":"椰樹","aircraft_carrier":"航空母艦","vase":"花樽","eraser":"擦膠","shark":"鯊魚","skyscraper":"摩天大廈","bicycle":"單車","sink":"洗手盆","teapot":"茶壺","circle":"圓形","tornado":"龍捲風","bird":"雀仔","stereo":"音響","mouth":"口","key":"鎖匙","hot_dog":"熱狗","spoon":"匙羹","laptop":"手提電腦","cup":"杯","bottlecap":"樽蓋","The_Great_Wall_of_China":"萬里長城","The_Mona_Lisa":"蒙娜麗莎","smiley_face":"笑臉","waterslide":"滑水梯","eyeglasses":"眼鏡","ceiling_fan":"吊扇","lobster":"龍蝦","moustache":"鬍鬚","carrot":"紅蘿蔔","garden":"花園","police_car":"警車","postcard":"明信片","necklace":"頸鏈","helmet":"頭盔","blackberry":"黑莓","beach":"沙灘","golf_club":"高爾夫球棍","car":"車","panda":"熊貓","alarm_clock":"鬧鐘","t-shirt":"T恤","dog":"狗","bread":"麵包","wine_glass":"酒杯","lighter":"火機","flower":"花","bandage":"膠布","drill":"電鑽","butterfly":"蝴蝶","swan":"天鵝","owl":"貓頭鷹","raccoon":"浣熊","squiggle":"亂線","calendar":"日曆","giraffe":"長頸鹿","elephant":"大象","trumpet":"小號","rabbit":"兔仔","trombone":"長號","sheep":"羊","onion":"洋蔥","church":"教堂","flip_flops":"人字拖","spreadsheet":"試算表","pear":"梨","clock":"時鐘","roller_coaster":"過山車","parachute":"降落傘","kangaroo":"袋鼠","duck":"鴨","remote_control":"遙控","compass":"指南針","monkey":"馬騮","rainbow":"彩虹","tennis_racquet":"網球拍","lion":"獅子","pencil":"鉛筆","string_bean":"豆角","oven":"焗爐","star":"星星","cat":"貓","pizza":"薄餅","soccer_ball":"足球","syringe":"針筒","flying_saucer":"飛碟","eye":"眼","cookie":"曲奇","floor_lamp":"座地燈","mouse":"老鼠","toilet":"廁所","toaster":"多士爐","The_Eiffel_Tower":"巴黎鐵塔","airplane":"飛機","stove":"爐頭","cello":"大提琴","stop_sign":"停車牌","tent":"帳篷","diving_board":"跳台","light_bulb":"燈膽","hammer":"鎚","scorpion":"蠍子","headphones":"耳筒","basket":"籃","spider":"蜘蛛","paper_clip":"萬字夾","sweater":"毛衣","ice_cream":"雪糕筒","envelope":"信封","sea_turtle":"海龜","donut":"冬甩","hat":"帽","hourglass":"沙漏","broccoli":"西蘭花","jacket":"外套","backpack":"背囊","book":"書","lightning":"閃電","drums":"鼓","snowflake":"雪花","radio":"收音機","banana":"香蕉","camel":"駱駝","canoe":"獨木舟","toothpaste":"牙膏","chair":"櫈","picture_frame":"相架","parrot":"鸚鵡","sandwich":"三文治","lipstick":"唇膏","pants":"褲","violin":"小提琴","brain":"腦","power_outlet":"插座","triangle":"三角形","hamburger":"漢堡包","dragon":"龍","bulldozer":"推土機","cannon":"大炮","dolphin":"海豚","zebra":"斑馬","animal_migration":"動物遷徙","camouflage":"迷彩","scissors":"剪刀","basketball":"籃球","elbow":"手肘","umbrella":"雨遮","windmill":"風車","table":"枱","rifle":"長槍","hexagon":"六邊形","potato":"薯仔","anvil":"鐵砧","sword":"劍","peanut":"花生","axe":"斧頭","television":"電視","rhinoceros":"犀牛","baseball_bat":"棒球棍","speedboat":"快艇","sailboat":"帆船","zigzag":"鋸齒線","garden_hose":"水喉","river":"河","house":"屋","pillow":"枕頭","ant":"螞蟻","tiger":"老虎","stairs":"樓梯","cooler":"冰箱","see_saw":"蹺蹺板","piano":"鋼琴","fireplace":"壁爐","popsicle":"雪條","dumbbell":"啞鈴","mailbox":"信箱","barn":"穀倉","hot_tub":"按摩池","teddy-bear":"啤啤熊","fork":"叉","dishwasher":"洗碗機","peas":"豌豆","hot_air_balloon":"熱氣球","keyboard":"鍵盤","microwave":"微波爐","wheel":"車轆","fire_hydrant":"消防栓","van":"客貨車","camera":"相機","whale":"鯨魚","candle":"蠟燭","octopus":"八爪魚","pig":"豬","swing_set":"韆鞦","helicopter":"直升機","saxophone":"色士風","passport":"護照","bat":"蝙蝠","ambulance":"救護車","diamond":"鑽石","goatee":"山羊鬚","fence":"圍欄","grass":"草","mermaid":"美人魚","motorbike":"電單車","microphone":"咪","toe":"腳趾","cactus":"仙人掌","nail":"釘","telephone":"電話","hand":"手","squirrel":"松鼠","streetlight":"街燈","bed":"床","firetruck":"消防車"};
 function doTask(t,title,cb,bank){
   if(t==='quiz')return goTo('quiz',title,'90秒內答5條選擇題',()=>quizTask(bank,title,cb));
-  if(t==='math')return goTo('math',title,'45秒內答5條心算',()=>mathTask(title,cb));
+  if(t==='math')return goTo('math',title,'60秒內答5條數學題',()=>mathTask(title,cb));
   if(t==='mem')return goTo('mem',title,'記住5個圖案嘅次序',()=>memTask(title,cb));
   if(t==='draw')return goTo('art',title,'60秒內喺手機畫 3 樣嘢，AI 估中就過',()=>drawTask(title,cb),'喺自己手機畫，AI 會一路估你畫緊乜')
-  if(t==='perform')return station('art','喺站長面前自己唱或者彈奏一首歌（最少四句）','搵創作站站長睇你表演',title,cb);
-  if(t==='run')return station('field','跑一個操場圈，再做10下掌上壓（可以跪住做）','站長睇住你做',title,cb);
+  if(t==='perform')return station('art','節奏模仿：站長拍一段節奏，你用手拍返一樣嘅出嚟，一共 3 段','搵創作站站長，拍啱幾多段決定分數',title,cb);
+  if(t==='run')return station('field','喺罰球線射 5 球籃','入幾多球，站長就畀幾多分（入 0 球都畀 1 分）',title,cb);
 }
 // App 自動計分嘅任務：先去站，喺導師面前開始
 function goTo(st,title,desc,start,note){
@@ -856,15 +857,32 @@ function unlock(st,title,appText,scored,cb,appPerf){
     cb(p,scored?(sc?`${what}：導師畀咗你 <b>${sc}/5</b> 分`:`${what}：導師確認咗你完成`):appText);
   };
 }
+// Form 3 maths, one question per type. Answers are positive whole numbers: phone number pads have no minus key.
+// Word questions set long:true so they show in a smaller font.
+const ri=(a,b)=>a+Math.floor(R()*(b-a+1));
+const MATHQ=[
+ ()=>{const a=ri(13,49),b=ri(3,9);return {t:`${a} × ${b}`,ans:a*b}},
+ ()=>{const b=ri(4,12),c=ri(6,15);return {t:`${b*c} ÷ ${b}`,ans:c}},
+ ()=>{const p=[10,20,25,50,75][ri(0,4)],n=20*ri(2,10);return {t:`${n} 嘅 ${p}%`,ans:n*p/100}},
+ ()=>{const n=ri(11,15);return {t:`${n}²`,ans:n*n}},
+ ()=>{const a=ri(3,19),b=a+ri(2,30);return {t:`−${a} + ${b}`,ans:b-a}},
+ ()=>{const a=ri(2,6),x=ri(2,12),b=ri(1,20);return {t:`${a}x + ${b} = ${a*x+b}，x = ?`,ans:x,long:true}},
+ ()=>{const k=ri(0,2);
+   if(k===0){const a=ri(2,9),d=ri(3,8);return {t:`${[0,1,2,3].map(i=>a+i*d).join('，')}，？`,ans:a+4*d,long:true}}
+   if(k===1){const a=ri(1,5);return {t:`${[0,1,2,3].map(i=>(a+i)**2).join('，')}，？`,ans:(a+4)**2,long:true}}
+   const a=ri(2,5);return {t:`${[0,1,2,3].map(i=>a*2**i).join('，')}，？`,ans:a*16,long:true}},
+ ()=>{const k=ri(0,5);
+   if(k===0){const h=ri(1,6);return {t:`${h} 點正，時針同分針夾角幾多度？`,ans:30*h,long:true}}
+   if(k===1){const a=ri(30,80),b=ri(30,80);return {t:`三角形兩隻角係 ${a}° 同 ${b}°，第三隻角幾多度？`,ans:180-a-b,long:true}}
+   if(k===2){const l=ri(6,15),w=ri(3,9);return {t:`長方形長 ${l}cm、闊 ${w}cm，面積幾多 cm²？`,ans:l*w,long:true}}
+   if(k===3){const n=ri(2,5);return {t:`邊長 ${n}cm 嘅正方體，體積幾多 cm³？`,ans:n**3,long:true}}
+   return [{t:'一個正方體有幾多條邊？',ans:12,long:true},{t:'一個正方體有幾多個頂點？',ans:8,long:true},{t:'一個正六邊形有幾多條對稱軸？',ans:6,long:true},{t:'一個三角柱有幾多個面？',ans:5,long:true}][ri(0,3)]}
+];
 function mathTask(title,cb){
-  const qs=Array.from({length:5},()=>{
-    const op=['+','−','×'][Math.floor(R()*3)];let a,b;
-    if(op==='×'){a=3+Math.floor(R()*9);b=3+Math.floor(R()*9)}else{a=12+Math.floor(R()*80);b=5+Math.floor(R()*40);if(op==='−'&&b>a)[a,b]=[b,a]}
-    return {t:`${a} ${op} ${b}`,ans:op==='+'?a+b:op==='−'?a-b:a*b};
-  });
-  let i=0,right=0,t=45,over=false,busy=false;
+  const qs=shuffle(MATHQ).slice(0,5).map(f=>f());
+  let i=0,right=0,t=60,over=false,busy=false;
   show(`${hud()}<p class="center small muted" style="margin:0;font-weight:700" id="qn">1/5</p><div class="timer" id="tm" aria-live="polite">⏱ ${t}</div>
-   <div class="q" id="q">${qs[0].t}</div>
+   <div class="q${qs[0].long?' long':''}" id="q">${qs[0].t}</div>
    <input id="ans" inputmode="numeric" autocomplete="off" aria-label="答案">
    <button class="btn" id="sub">答</button>
    <div class="dots" aria-hidden="true">${'<i></i>'.repeat(5)}</div><p class="fb" id="fb" aria-live="polite"></p>`);
@@ -873,11 +891,11 @@ function mathTask(title,cb){
   const sub=()=>{if(busy||over)return;const v=$('ans').value.trim();if(v==='')return;busy=true;
     const ok=+v===qs[i].ans;if(ok)right++;
     app.querySelectorAll('.dots i')[i].className=ok?'ok':'bad';
-    $('q').innerHTML=`${qs[i].t} = ${esc(v)} <span class="mk ${ok?'y':'n'}">${ok?'✓':'✗'}</span>`;
+    $('q').innerHTML=qs[i].long?`${qs[i].t}<br>你答 ${esc(v)} <span class="mk ${ok?'y':'n'}">${ok?'✓':'✗'}</span>`:`${qs[i].t} = ${esc(v)} <span class="mk ${ok?'y':'n'}">${ok?'✓':'✗'}</span>`;
     $('fb').textContent=ok?'答啱！':`答錯，答案係 ${qs[i].ans}`;$('fb').style.color=ok?'var(--c-field)':'var(--err)';
     $('ans').disabled=$('sub').disabled=true;
     timers.push(setTimeout(()=>{if(over)return;if(++i>=5)return fin();busy=false;
-      $('q').textContent=qs[i].t;$('qn').textContent=`${i+1}/5`;$('fb').textContent='';$('ans').value='';$('ans').disabled=$('sub').disabled=false;$('ans').focus()},ok?700:1400))};
+      $('q').textContent=qs[i].t;$('q').classList.toggle('long',!!qs[i].long);$('qn').textContent=`${i+1}/5`;$('fb').textContent='';$('ans').value='';$('ans').disabled=$('sub').disabled=false;$('ans').focus()},ok?700:1400))};
   $('sub').onclick=sub;$('ans').onkeydown=e=>{if(e.key==='Enter')sub()};$('ans').focus();
   countdown(t,s=>{$('tm').textContent='⏱ '+s;$('tm').classList.toggle('low',s<=10)},()=>{buzz();fin()});
 }
