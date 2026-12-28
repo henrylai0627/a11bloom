@@ -61,7 +61,7 @@ input{width:100%;border-radius:14px;border:1.5px solid var(--line);background:va
 input:focus{border-color:var(--primary);outline:none}
 textarea{width:100%;min-height:90px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;padding:12px 14px;margin:4px 0 16px;resize:vertical}
 /* 主頁：五個站嘅顏色就係呢個遊戲嘅記認 */
-.stripes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:22px 0 10px}
+.stripes{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:22px 0 10px}
 .stripes span{height:10px;border-radius:5px;background:var(--c)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);margin-bottom:22px}
 .legend span{display:flex;align-items:center;gap:6px}
@@ -193,6 +193,13 @@ details li,.qs li{margin-bottom:6px}
 .quit{background:none;border:0;padding:4px 0 4px 12px;font-size:13px;color:var(--muted);text-decoration:underline}
 .link{display:block;width:100%;background:none;border:0;padding:14px 0 0;font-size:14px;color:var(--muted);text-decoration:underline}
 .result{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:18px 16px 6px;margin-bottom:10px}
+.hsec{display:flex;justify-content:space-between;align-items:baseline;margin:26px 0 8px}.hsec h3{margin:0}
+.badges.mini{grid-template-columns:repeat(4,1fr);gap:6px;margin:0}
+.mini .badge{padding:8px 2px;font-size:12px;border-radius:12px;border-width:1px}.mini .badge b{font-size:22px}
+.lives{list-style:none;padding:0;margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.lives li{display:flex;align-items:center;gap:12px;padding:10px 14px;margin:0}.lives li+li{border-top:1px solid var(--line)}
+.lives .le{font-size:26px;line-height:1}.lives div{flex:1;min-width:0}.lives small{display:block;color:var(--muted);font-size:13px;line-height:1.4}
+.lives .lg{font-size:13px;color:var(--muted);white-space:nowrap}.lives .lg b{color:var(--primary);font-size:15px}
 .result .badges{grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0 12px}
 .result .badge{padding:8px 2px;font-size:11px;border-radius:12px}
 .result .badge b{font-size:24px}
@@ -365,11 +372,17 @@ function hud(){
 }
 
 // ===== 主頁 =====
+// A finished run is stored as "subjects → path（n/3）"; show it as a row with the job first
+function pastLife(l){
+  const m=l.match(/^(.*) → (.*)（(\d)\/3）$/);if(!m)return '';
+  const p=PATHS.find(x=>x.n===m[2]);
+  return `<li><span class="le">${p?p.e:'🌱'}</span><div><b>${esc(p?p.job:m[2])}</b><small>${esc(m[1].split('＋').join('、'))}</small></div><span class="lg">理想 <b>${m[3]}/3</b></span></li>`;
+}
 function home(){
   const lives=store.get('a11-subject-lives',[]), got=store.get('a11-badges',[]);
   // Runs from earlier versions may name subjects the school no longer offers here
   const OLD=['數學延伸 M1/M2','健康管理與社會關懷','倫理與宗教','英國文學','組合科學','科技與生活','設計與應用科技','體育','音樂'];
-  const seen=lives.filter(l=>!l.split(' → ')[0].split('＋').some(n=>OLD.includes(n))).slice(-3);
+  const seen=lives.filter(l=>!l.split(' → ')[0].split('＋').some(n=>OLD.includes(n))).slice(-3).reverse();
   let sv=store.get(SAVE,null);if(!sv||sv.v!==SAVE_V)sv=null; // saves from another step order would resume on the wrong step
   show(`${demo?'<div class="outcome small" style="margin-bottom:18px"><b>🧪 導師試玩模式</b><br>唔使解鎖碼，任務自己揀評分。正式週會請用正常網址。<button class="link" id="exit" style="padding-top:6px;text-align:left">離開試玩模式</button></div>':''}<h1>揀科<br>人生</h1>
   <p style="font-size:18px;font-weight:700;margin:14px 0 0">A11BLOOMS 中三揀科週會</p>
@@ -379,8 +392,9 @@ function home(){
   <p class="muted" style="margin:0">揀 2 至 3 科，快轉到 30 歲，睇吓你嘅選擇帶你去邊。<br>手機任務自己做；實體任務要搵站長解鎖。</p>
   ${sv&&!sv.done?`<button class="btn" id="cont" style="margin-top:18px">繼續上次（${esc(sv.name)}・${sv.label}）</button><button class="btn ghost" id="go">由頭開始</button>`
    :`<button class="btn" id="go" style="margin-top:18px">開始</button>${sv?'<button class="btn ghost" id="cont">睇返上次成就卡</button>':''}`}
-  ${got.length?`<p class="small muted" style="margin:18px 0 0">你嘅成就簿：${BADGES.filter(b=>got.includes(b.k)).map(b=>b.i).join(' ')}（${got.length}/${BADGES.length}）</p>`:''}
-  ${seen.length?`<p class="small muted" style="margin:6px 0 0">你玩過：${seen.map(l=>esc(l)).join('；')}</p>`:''}
+  ${got.length?`<div class="hsec"><h3>成就簿</h3><span class="small muted">${got.length}/${BADGES.length}</span></div>
+   <div class="badges mini">${BADGES.map(b=>`<div class="badge ${got.includes(b.k)?'on':'off'}"><b>${b.i}</b>${b.n}</div>`).join('')}</div>`:''}
+  ${seen.length?`<div class="hsec"><h3>你試過嘅人生</h3></div><ul class="lives">${seen.map(pastLife).join('')}</ul>`:''}
   <p class="center" style="margin:22px 0 0"><button class="link" id="leader">導師入口</button></p>
   <p class="small muted" style="margin-top:22px">遊戲經過簡化。實際科目組合、大學入學要求，以學校同 JUPAS 資料為準，記得同班主任或升學輔導老師傾。</p>`);
   $('go').onclick=()=>{if(sv&&!sv.done&&!confirm('由頭開始會刪走上次未玩完嘅進度，確定？'))return;setup()};
