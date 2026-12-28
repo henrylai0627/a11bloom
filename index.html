@@ -154,8 +154,8 @@ details li,.qs li{margin-bottom:6px}
 .sheet{margin:auto;width:100%;max-width:560px;max-height:calc(100dvh - 28px);overflow:auto;background:var(--bg);border-radius:20px;padding:12px 18px 18px;box-shadow:0 12px 40px rgba(0,0,0,.25);overscroll-behavior:contain}
 .sheethead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-bottom:6px}
 .foldbtn{background:var(--card);border:1px solid var(--line);border-radius:999px;color:var(--ink);font:inherit;font-size:13px;padding:4px 12px;cursor:pointer}
-.sheet .scene canvas,.sheet .scene img{max-height:22vh;width:auto}
-/* One picture per page: the life banner is the picture, so the event picture under it is hidden */
+/* One picture per page: the life banner is the picture, so pages under it and the choice sheet have none */
+.sheet .scene{display:none}
 .lifebar~.scene img{display:none!important}
 .lifebg{opacity:.55}.folded .lifebg{opacity:1}.folded .sheetwrap{display:none}
 .waitbar{display:none}.folded .waitbar{display:flex}
