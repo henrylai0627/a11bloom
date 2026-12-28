@@ -90,6 +90,8 @@ textarea{width:100%;min-height:90px;border-radius:14px;border:1.5px solid var(--
 .verse{background:var(--card);border-radius:18px;padding:20px 20px 16px;margin:16px 0 18px;border:1px solid var(--line)}
 .verse blockquote{margin:0 0 8px;font-family:"Noto Serif TC","Songti TC",serif;font-size:19px;line-height:1.9}
 .verse cite{font-style:normal;font-size:14px;color:var(--muted)}
+.sheet .subs span{font-size:15px;padding:4px 12px}
+.vx{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:15px;line-height:1.7}
 .outcome{background:var(--card);border-radius:16px;padding:16px;border:1px solid var(--line);margin:6px 0 18px}
 .station{display:inline-flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--c,var(--primary)) 14%,var(--card));color:var(--c,var(--primary));border-radius:999px;padding:4px 14px;font-weight:700;font-size:15px;margin-bottom:12px}
 .task{background:color-mix(in srgb,var(--c,var(--primary)) 7%,var(--card));border:2px solid var(--c,var(--primary));border-radius:22px;padding:26px 18px;text-align:center;margin:4px 0 18px}
@@ -198,11 +200,11 @@ const LEADER_PIN='20251128';
 const ST={math:'📐 心算（手機）',mem:'🧠 記憶（手機）',quiz:'📝 選擇題（手機）',art:'🎨 創作站',field:'🏃 操場站',team:'🤝 團隊站'};
 // 尋寶卡：印出嚟收埋喺學校，卡上嘅碼學生自己輸入
 const HUNT=[
- {c:'3188',v:'你的話是我腳前的燈，是我路上的光。',r:'詩篇 119:105'},
- {c:'7240',v:'耶和華說：我知道我向你們所懷的意念是賜平安的意念，不是降災禍的意念，要叫你們末後有指望。',r:'耶利米書 29:11'},
- {c:'5316',v:'你要專心仰賴耶和華，不可倚靠自己的聰明，在你一切所行的事上都要認定他，他必指引你的路。',r:'箴言 3:5–6'},
- {c:'8421',v:'我靠着那加給我力量的，凡事都能做。',r:'腓立比書 4:13'},
- {c:'2659',v:'但那等候耶和華的必從新得力。他們必如鷹展翅上騰；他們奔跑卻不困倦，行走卻不疲乏。',r:'以賽亞書 40:31'}
+ {c:'3188',v:'你的話是我腳前的燈，是我路上的光。',r:'詩篇 119:105',x:'燈照住腳前嗰一步，光照住前面條路。神嘅話未必一次過話晒你十年後會點，但足夠帶你行好而家呢一步，好似今次揀科咁。'},
+ {c:'7240',v:'耶和華說：我知道我向你們所懷的意念是賜平安的意念，不是降災禍的意念，要叫你們末後有指望。',r:'耶利米書 29:11',x:'呢句係神對被擄去巴比倫嘅以色列人講嘅，佢哋要喺異地等七十年先返到屋企。環境唔似預期，神對佢嘅子民仍然有美好嘅計劃。揀科結果唔似你想像，都唔代表人生冇希望。'},
+ {c:'5316',v:'你要專心仰賴耶和華，不可倚靠自己的聰明，在你一切所行的事上都要認定他，他必指引你的路。',r:'箴言 3:5–6',x:'「專心仰賴」唔係唔使諗，而係諗完、計完之後，都將決定交畀神，唔淨係靠自己估。揀科前可以問吓自己：我有冇同神傾過呢件事？'},
+ {c:'8421',v:'我靠着那加給我力量的，凡事都能做。',r:'腓立比書 4:13',x:'保羅寫呢句時被關喺監牢。佢講嘅「凡事」，係指無論飽足定飢餓、富足定缺乏，都學識知足（4:12）。意思唔係「我咩科都攞到 5**」，而係無論成績好壞，靠住神都可以面對。'},
+ {c:'2659',v:'但那等候耶和華的必從新得力。他們必如鷹展翅上騰；他們奔跑卻不困倦，行走卻不疲乏。',r:'以賽亞書 40:31',x:'讀書同 DSE 好似長跑，總有攰嘅時候。「等候」唔係坐喺度乜都唔做，而係繼續信靠神、親近神，佢會畀你重新有力行落去。'}
 ];
 
 // ===== 選修科（簡化）；t = 現實任務類型 =====
@@ -462,7 +464,7 @@ function leader(){
   $('stats').onclick=classStats;
   $('cards').onclick=()=>{
     show(`<h2>金句卡</h2><p class="small muted">截圖或者抄落卡紙，收埋喺學校唔同地方。學生搵到就輸入卡上嘅碼。</p>
-     ${HUNT.map(h=>`<div class="card"><div class="serif">${h.v}</div><div class="small muted">${h.r}（和合本）</div><div class="bigcode">${h.c}</div></div>`).join('')}
+     ${HUNT.map(h=>`<div class="card"><div class="serif">${h.v}</div><div class="small muted">${h.r}（和合本）</div><p class="small" style="margin:8px 0 0">💡 ${h.x}</p><div class="bigcode">${h.c}</div></div>`).join('')}
      <button class="btn ghost" id="back">返導師解鎖</button>`);
     $('back').onclick=leader;
   };
@@ -599,10 +601,25 @@ function choose(){
   app.querySelectorAll('.ot').forEach(b=>b.onclick=()=>{ot=b.dataset.t;app.querySelectorAll('.ot').forEach(x=>x.setAttribute('aria-pressed',x===b));check()});
   $('on').oninput=check;check();
   $('back').onclick=()=>{S.i=0;save();run()};
-  $('go').onclick=()=>{
+  const commitSubs=()=>{
     S.subs=SUB.filter(s=>sel.has(s.k)).map(s=>({...s,score:base(),reason:''}));
     if(sel.has('other'))S.subs.push({k:'other',n:esc($('on').value.trim()),t:ot,...(ot==='quiz'?{q:'life'}:{}),score:base(),reason:''});
     S.real=S.subs.map(s=>s.n);next();
+  };
+  $('go').onclick=()=>{
+    const names=[...SUB.filter(s=>sel.has(s.k)).map(s=>`${s.e} ${s.n}`),...(sel.has('other')?[`＋ ${esc($('on').value.trim())}`]:[])];
+    const wrap=document.createElement('div');wrap.className='sheetwrap';
+    wrap.innerHTML=`<div class="sheet" role="dialog" aria-label="確認揀科"><h2 style="margin:8px 0 6px">確定揀呢 ${names.length} 科？</h2>
+     <div class="subs" style="margin:0 0 10px">${names.map(n=>`<span>${n}</span>`).join('')}</div>
+     <p class="small muted" style="margin:0 0 14px">交咗揀科表就唔可以再改。</p>
+     <button class="btn" id="cfmok">確定，交揀科表</button><button class="btn ghost" id="cfmno">再諗吓</button></div>`;
+    app.append(wrap);document.body.style.overflow='hidden';
+    // Ignore taps in the first moment so the tap on 確定 can't land on the sheet's buttons
+    const t0=Date.now(),late=()=>Date.now()-t0>400;
+    const close=()=>{wrap.remove();document.body.style.overflow=''};
+    $('cfmno').onclick=()=>late()&&close();
+    wrap.onclick=e=>{if(e.target===wrap&&late())close()};
+    $('cfmok').onclick=()=>{if(!late())return;close();commitSubs()};
   };
 }
 // Form 3 exam: many schools allocate electives by Form 3 ranking, so popular subjects can be full
@@ -937,7 +954,7 @@ function hunt(){
     if(!h||S.found.includes(h.c)){$('he').textContent=h?'呢張卡你搵過喇，搵第二張':'唔係呢個碼，再搵吓';$('he').hidden=false;return}
     S.hunt=h;S.found.push(h.c);apply({fel:true,p:6});S.tk.push({st:'hunt',p:1});S.log.push({l:S.label,t:`📖 搵到金句卡：${h.r}`});
     const go=commit(),c=chips();
-    show(`${hud()}<h2>你搵到咗！</h2><div class="verse"><blockquote>${h.v}</blockquote><cite>${h.r}（和合本）</cite></div>
+    show(`${hud()}<h2>你搵到咗！</h2><div class="verse"><blockquote>${h.v}</blockquote><cite>${h.r}（和合本）</cite><p class="vx">💡 ${h.x}</p></div>
      ${c}<p class="small muted">你已經搵到 ${S.found.length} 張金句卡。記住呢節金句，分享時講畀組員聽。</p><button class="btn" id="n">繼續</button>`);
     $('n').onclick=go;
   };
@@ -1466,7 +1483,7 @@ function end(){
    <h3 class="serif">你嘅人生紀錄</h3><ul class="rows log small">${logRows(S.log)}</ul>
    ${S.dropped?`<p class="small muted">中五退修咗：${S.dropped}</p>`:''}
    ${S.art?`<p class="small muted">畫畫：AI 認得出你畫嘅「${esc(S.art.n)}」</p>`:''}
-   ${HUNT.filter(h=>(S.found||[]).includes(h.c)).map(h=>`<div class="verse"><blockquote>${h.v}</blockquote><cite>你搵到嘅金句：${h.r}（和合本）</cite></div>`).join('')}
+   ${HUNT.filter(h=>(S.found||[]).includes(h.c)).map(h=>`<div class="verse"><blockquote>${h.v}</blockquote><cite>你搵到嘅金句：${h.r}（和合本）</cite><p class="vx">💡 ${h.x}</p></div>`).join('')}
    ${S.notes.length?`<h3 class="serif">你途中寫低嘅諗法</h3>${S.notes.map(n=>`<div class="outcome small"><b>${n.l}</b>　${esc(n.t)}</div>`).join('')}`:''}
    <div class="verse"><blockquote>${V.end.t}</blockquote><cite>${V.end.c}</cite></div>
    <button class="btn ghost" id="again" style="margin-top:18px">揀過另一個組合</button>
