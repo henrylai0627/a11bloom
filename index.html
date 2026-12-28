@@ -439,7 +439,7 @@ function leader(){
    <p class="small" style="margin:10px 0 4px"><b>兩類任務</b></p>
    <ul class="small">
     <li><b>手機任務</b>（唔使搵導師）：選擇題 90 秒答 5 題（中三學過嘅嘢）、數學 60 秒答 5 題（心算、百分比、代數、數列、圖形）、記憶記 5 個圖案次序；畫畫 60 秒畫 3 樣嘢畀 AI 估；音樂類課程玩音樂記憶（跟住手機播嘅音撳返）。App 自動計分，做完即過。</li>
-    <li><b>實體任務</b>（要導師評分）：操場站射籃、跑圈、掌上壓、平板支撐；團隊站欣賞團友、幫人。另外有 5 個任務要兩個團友一齊做：同步包剪揼、鏡子模仿、盲人帶路、同步開合跳、你畫我估，全部唔使掂到對方。</li>
+    <li><b>實體任務</b>（要導師評分）：操場站射籃、跑圈、掌上壓（男仔）、送外賣（女仔：單手托書同水行 10 米來回，冇跌 5 分，跌一次扣 1 分，最少 1 分）、平板支撐；團隊站欣賞團友、幫人。另外有 5 個任務要兩個團友一齊做：同步包剪揼、鏡子模仿、盲人帶路、同步開合跳、你畫我估，全部唔使掂到對方。</li>
    </ul>
    <p class="small" style="margin:10px 0 4px"><b>實體任務點評分</b></p>
    <ol class="small">
@@ -474,7 +474,7 @@ function leader(){
    <p class="small" style="margin:10px 0 4px"><b>站點（4 位導師，每人一格）</b></p>
    <ol class="small">
     <li>${ST.field}・籃球：射籃、跑圈（預備籃球）</li>
-    <li>${ST.field}・體能：掌上壓、平板支撐；兩人同步開合跳</li>
+    <li>${ST.field}・體能：掌上壓（男仔）、送外賣（女仔，預備一本硬皮書同一支細水）、平板支撐；兩人同步開合跳</li>
     <li>${ST.team}：同步包剪揼、欣賞團友、幫人；兩人鏡子模仿、盲人帶路（預備起點同終點）</li>
     <li>${ST.art}：兩人「你畫我估」（預備紙筆）；畫板載入唔到時幫手評畫畫</li>
    </ol>
@@ -512,7 +512,7 @@ async function leaderNames(){
    <div id="nx"><p class="small muted">載入緊…</p></div><button class="btn ghost" id="back">返導師解鎖</button>`);
   const nx=$('nx');$('back').onclick=leader;
   let d;try{d=await getLeaders()}catch{nx.innerHTML='<p class="err">載入唔到，檢查吓網絡再試</p>';return}
-  const F=['ball','fit','team','art'],LB={ball:[ST.field+'・籃球','射籃、跑圈'],fit:[ST.field+'・體能','掌上壓、平板支撐、開合跳'],team:[ST.team,'包剪揼、鏡子模仿、盲人帶路、欣賞團友、幫人'],art:[ST.art,'你畫我估、畫板載入唔到時幫手評分']};
+  const F=['ball','fit','team','art'],LB={ball:[ST.field+'・籃球','射籃、跑圈'],fit:[ST.field+'・體能','掌上壓（男）、送外賣（女）、平板支撐、開合跳'],team:[ST.team,'包剪揼、鏡子模仿、盲人帶路、欣賞團友、幫人'],art:[ST.art,'你畫我估、畫板載入唔到時幫手評分']};
   nx.innerHTML=F.map(k=>`<label for="n-${k}"><b>${LB[k][0]}</b><br><span class="small muted">${LB[k][1]}</span></label><input id="n-${k}" maxlength="30" autocomplete="off" placeholder="未定" value="${esc(d[k]||'')}">`).join('')
    +'<button class="btn" id="sv">儲存</button><p class="small" id="sm" aria-live="polite"></p>';
   const el=k=>nx.querySelector('#n-'+k),sm=nx.querySelector('#sm'),sv=nx.querySelector('#sv');
@@ -1476,7 +1476,8 @@ function job(){
   S.label='22歲';apply({r:S.path.r,p:S.flags.love?10:0});
   outcome(S.flags.love?'你做緊同自己興趣有關嘅嘢，返工有動力。':'呢份工同你鍾意嘅嘢冇乜關係，你諗緊係咪要咁做落去。',`你做咗${S.path.job}`,'',S.path.e);
 }
-const workTask=()=>{S.label='24歲';station('field','返工：做10下掌上壓（可以跪住做）','喺站長面前做，表現決定你幾多人工','24歲・返工',(p,res,skipped)=>{if(!skipped)apply({r:Math.round(p*20)});outcome(res)})};
+// Girls get a task that works in a school skirt
+const workTask=()=>{S.label='24歲';const f=S.sex==='f';station('field',f?'返工送外賣：單手托住書同水，行 10 米來回':'返工：做10下掌上壓（可以跪住做）',f?'水放喺書上面，跌一次扣 1 分，表現決定你幾多人工':'喺站長面前做，表現決定你幾多人工','24歲・返工',(p,res,skipped)=>{if(!skipped)apply({r:Math.round(p*20)});outcome(res)})};
 function ev25(){
   S.label='26歲';
   if(S.flags.love)choiceScreen(ART.office,'有份工人工高三成搵你，但同你興趣冇關。',[
