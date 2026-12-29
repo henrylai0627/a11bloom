@@ -615,7 +615,10 @@ const STEPS=()=>[
  ()=>subjEvent(2,'中六'), evTest, ()=>groupEvent('hunt','中六'), evLove6, ev6,
  dse, path, ()=>reflect('dse'), job, life23, workTask, bud25, ev25, ()=>chance('adult'), ev27, task28, life29, ev28, ()=>reflect('r30'), end
 ];
-const run=()=>{delta={};studyBase=atSchool()?study():0;STEPS()[S.i]()};
+const run=()=>{delta={};studyBase=atSchool()?study():0;
+  // Fetch the drawing board early, so a slow network has time before the task. A failure is retried on the next step.
+  if(atSchool()&&S.subs&&S.subs.some(x=>x.t==='draw'))loadDoodle().catch(()=>{});
+  STEPS()[S.i]()};
 const next=()=>{S.i++;save();run()};
 // Advance and save now, return the function that opens the next step
 const commit=()=>{S.i++;save();return run};
